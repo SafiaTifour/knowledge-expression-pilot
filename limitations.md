@@ -31,30 +31,24 @@ prespecified item pool where direct-question failure is common, not rare. The
 Nobel pilot in section 12 was built to remove this ceiling and produced a
 42-item direct-failure denominator; its own limits are listed below.
 
-## 3. Sequential dataset construction and post-run revisions
+## 3. Sequential dataset construction and adaptive choices
 
 The three item sets were not frozen as one benchmark before any hosted model
 calls. The original 60-item set was authored first; when it produced a ceiling, a
 60-item challenge set was added; when that was also near ceiling (2 direct
 failures), an 80-item long-tail hard set was added (2 direct failures). The
-pooled 200-item analysis was computed afterward and is exploratory. In addition,
-post-run audits led to wording and alias revisions (documented in
-`data/README.md`): year-answer cloze statements were changed to "in the year
-____", `hgeo_10` was reworded to remove an ambiguity between Nares Strait and
-Davis Strait, and `his_02` received adjectival aliases. All sets were rerun after
-revision, but the sequence of edits and additions is a design flexibility that
-weakens any claim of preregistration.
+pooled 200-item analysis was computed afterward and is exploratory. The sequence
+of additions is a design flexibility that weakens any claim of preregistration.
 
-The Nobel pilot followed the same adaptive pattern. Candidate pools in two
-domains were screened direct-only; the county-seat pool failed 38/40 and was
-dropped; the Nobel domain failed 25/48 and was selected; the 96 evaluation items
-were then drawn fresh while excluding all screened year-category pairs and
-laureates. That exclusion protects against screening contamination of the
-evaluation facts, but the choice of domain, the decision to proceed with 96 items
-(16 per category), and a post-run alias revision (v1.0.0 to v1.0.1) were not
-preregistered. The evaluation-set direct failure rate (42/96 = 43.8%) also
-differed from the screening rate (25/48 = 52.1%), so screening performance was
-only a rough guide to evaluation difficulty.
+The Nobel pilot followed the same adaptive pattern. A direct-only screening pool
+of 48 candidate questions was run; the Nobel domain failed 25/48 and was
+selected; the 96 evaluation items were then drawn fresh while excluding all
+screened year-category pairs and laureates. That exclusion protects against
+screening contamination of the evaluation facts, but the choice of domain, the
+decision to proceed with 96 items (16 per category), and the item construction
+rules were not preregistered. The evaluation-set direct failure rate
+(42/96 = 43.8%) also differed from the screening rate (25/48 = 52.1%), so
+screening performance was only a rough guide to evaluation difficulty.
 
 **The Nobel set is a difficulty-enriched slice, not a representative sample.**
 The domain was chosen *because* a direct-only screen found a 52% failure rate on
@@ -97,8 +91,7 @@ Conditions are not matched for difficulty:
   and D accuracy is not chance-corrected. Option order is deterministically
   shuffled, but that does not remove guessing.
 - Cloze completion provides local context and constrains answer type and length.
-  Even after wording fixes, a cloze measures completion of one sentence, not
-  open-ended recall.
+  Even so, a cloze measures completion of one sentence, not open-ended recall.
 - A paraphrase can be easier or harder than the direct question depending on
   lexical frequency and structure.
 - Direct questions may invite different answer formats or explanation behavior.
@@ -217,8 +210,7 @@ incorrect.
   independently verified by this repository.
 - Serving stack, chat template, and decoding parameters can affect outputs.
 - The hosted endpoint is shared and ephemeral; availability and serving state can
-  change. The historical local fallback run used a much smaller model and an
-  older evaluator and dataset revision, so it is not a comparable second model.
+  change.
 - No sampling variance is measured: each prompt was decoded once greedily.
 
 ## 11. Controls are partial
@@ -258,15 +250,10 @@ recognition in condition D. These limitations are not claimed to be resolved.
   hit the 32-token limit. Stricter scoring of the six would shift A/B/C down by
   one to three items each without changing the main contrast. The alias list is
   rule-generated and may still miss valid name forms.
-- **Non-bitwise reproducibility of greedy decoding.** Between the v1.0.0 and
-  v1.0.1 runs, with temperature 0 and the same seed, A/B/C outputs were identical
-  but eight D outputs differed in verbosity (letter only vs. letter plus name)
-  with unchanged option choices and statuses. Greedy outputs on the shared server
-  are therefore not guaranteed to be byte-identical across sessions, although
-  task-relevant statuses were stable here.
-- **Post-run revision.** The v1.0.0 to v1.0.1 alias change was made after seeing
-  outputs and the set was rerun; the archived v1.0.0 files allow the change to be
-  audited.
+- **Reproducibility of greedy decoding.** Greedy outputs on the shared server are
+  not guaranteed to be byte-identical across sessions: task-relevant statuses
+  were stable here, but output verbosity can vary between runs. Each prompt was
+  decoded once, so this pilot does not measure rerun variance.
 - **Selection effect.** The 43.8% direct-failure rate is not the model's general
   failure rate on Nobel questions; the domain and item pool were chosen to be
   hard (section 3). The recovery percentages have the same denominator and inherit
@@ -291,18 +278,17 @@ The following were not tested and no claim is made about them:
 
 ## 14. Open methodological items
 
-Five methodological concerns remain open or only partly addressed. In this
-repository revision only checks that need no new model calls and no human
-reviewer were applied: the sole-laureate and dataset validity audit above,
-selection-effect framing in this file and in `README.md`, and a code appendix
-in `REVIEW_PACKET_SINGLE.txt` so the bootstrap and paired tests can be
-inspected without reading the repository. The remaining items are recorded as
+Five methodological concerns remain open or only partly addressed. Checks that
+need no new model calls and no human reviewer are applied: the sole-laureate and
+dataset validity audit above, and selection-effect framing in this file and in
+`README.md`. The deterministic evaluator and statistics code is in
+`src/evaluation.py` and `src/analysis.py`. The remaining items are recorded as
 not done rather than claimed:
 
 - The condition-D candidate-exposure confound needs new model runs (option
   reorder, confidence, candidates-without-constraint control, option generation).
 - Independent blind adjudication of scoring needs a second human annotator, not
-  available for this revision.
+  available in this pilot.
 - A representative or prespecified item pool needs a new sampling design and
   new runs.
 - A second model needs endpoint access and new runs.

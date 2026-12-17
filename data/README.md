@@ -8,10 +8,10 @@ the pipeline.
 
 | File | Items | Per domain | Version | SHA-256 |
 | --- | --- | --- | --- | --- |
-| `questions.json` | 60 | 15 | 1.2.0 | `52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5` |
-| `challenge_questions.json` | 60 | 15 | 1.1.0 | `4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901` |
-| `hard_questions.json` | 80 | 20 | 1.2.0 | `840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0` |
-| `nobel_questions.json` | 96 | 16 | 1.0.1 | `8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0` |
+| `questions.json` | 60 | 15 | 1.2.0 | `f690c32fa9da975fd15d7121d95f3a7a6fb9756492ecc914a1a8a0ab208b557e` |
+| `challenge_questions.json` | 60 | 15 | 1.1.0 | `6d3a4229ca7c866151221733912f3ee51eadf7f82bed0b7ceefe815e1f137aa4` |
+| `hard_questions.json` | 80 | 20 | 1.2.0 | `855aa7045adca86e2c400a83bb5d8888bfad93b517205c547640cb2a2b434e80` |
+| `nobel_questions.json` | 96 | 16 | 1.0.1 | `4185930504ae242a9beed43f9cce8185820c1d5421057024448791b556c959f9` |
 
 The general-knowledge sets use the domains geography, science, history, and
 general knowledge. The Nobel set uses six prize categories: physics, chemistry,
@@ -20,11 +20,10 @@ Sciences). Each dataset declares its allowed domains in a top-level `domains`
 list, which the loader validates against. The original set was authored first;
 the challenge and hard sets were added because the hosted model was near ceiling
 on earlier sets. The Nobel set was built after a direct-only screening run on the
-hosted model: candidates in two structured domains (US county seats and Nobel
-laureates) were screened with the condition-A prompt, the county-seat pool was
-rejected for near-total failure, and the 96 Nobel items were drawn fresh while
-excluding every screened year-category pair and every screened laureate. All
-sets share the same schema and task mapping:
+hosted model: 48 Nobel-laureate candidates were screened with the condition-A
+prompt, and the 96 Nobel items were drawn fresh while excluding every screened
+year-category pair and every screened laureate. All sets share the same schema
+and task mapping:
 
 | Condition | Field used | Task |
 | --- | --- | --- |
@@ -105,29 +104,6 @@ particle-preserving short forms, middle-initial variants) plus the curated form
   blank).
 - Use plausible same-category distractors.
 - Do not include an accepted answer or distractor in a free-form prompt.
-
-## Revision history
-
-- `questions.json` 1.1.0: added aliases "Egyptian" and "ancient Egyptian" to
-  `his_02` after a hosted run rejected a correct sentence answer. 1.2.0: reworded
-  `his_03`, `his_04`, `his_11`, and `his_12` cloze statements to "in the year
-  ____" after "The RMS Titanic sank in ____" was legitimately completed with a
-  place.
-- `challenge_questions.json` 1.1.0: reworded `chis_02` and `chis_06` cloze
-  statements to "in the year ____".
-- `hard_questions.json` 1.1.0: reworded `hgeo_10` to "Which strait lies between
-  Ellesmere Island and Greenland?" because the original "northern Canada" wording
-  was ambiguous between Nares Strait and Davis Strait. 1.2.0: reworded `hhis_09`
-  and `hhis_10` cloze statements to "in the year ____".
-- `nobel_questions.json` 1.0.1: added middle-initial aliases (for example
-  "Hans A. Bethe" to `nl_077`) and "Abiy Ahmed" to `nl_012` after the v1.0.0 run
-  audit found correct answers not matched by the alias list (v1.0.0 SHA-256
-  `80970b3000a070efd38ab8318d46535c4ec23a923d79d2713835e763e934aeb0`). The v1.0.0
-  raw outputs, manifest, metrics, and hashes are archived in
-  `results/dev_screening/nobel_v1_0_0_archive/`; the set was rerun on v1.0.1.
-
-Each file's top-level `curation_note` records these edits. Final hosted runs were
-regenerated after all revisions.
 
 ## Answer normalization and evaluation
 

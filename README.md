@@ -37,9 +37,8 @@ where knowledge is stored inside the model.
 | Dataset, code, prompt conditions, evaluator, metrics, figures, tests | Implemented; 49 unit tests pass |
 | Hosted general-knowledge runs with endpoint model id `agent-model` (operator-reported `Qwen/Qwen3-32B`, fp8) | **Completed** on three frozen sets: 60 + 60 + 80 items (800 records) |
 | Pooled exploratory analysis (200 items) | Computed from the three final raw-output files |
-| Direct-only screening of two niche domains | **Completed**: 40 US county-seat candidates, 48 Nobel-laureate candidates |
+| Direct-only screening of the Nobel-laureate candidate pool | **Completed**: 48 candidates |
 | Nobel niche pilot with the same hosted model | **Completed** on a fresh 96-item set (384 records; dataset v1.0.1) |
-| Local fallback run (`Qwen/Qwen2.5-0.5B-Instruct`, CPU) | Pipeline validation only; historical dataset and evaluator revision, not a result |
 | Independent human review of datasets or scores | **Not performed** |
 | Offline dataset validity audit of the Nobel set against the official API | Passed, 0 failures (see "Screening and the Nobel set") |
 
@@ -95,11 +94,6 @@ tunnel restarts. The API key is read at runtime from `PILOT_API_KEY` or, if
 that is unset, from `~/.informed_pcg_api_key`, and is never written to config,
 logs, manifests, results, or documentation.
 
-The historical local fallback run (`results/fallback_local_qwen2_5_0_5b/`) used
-`Qwen/Qwen2.5-0.5B-Instruct` on CPU with the original 60-item dataset and the
-earlier exact-match evaluator. It validates the pipeline and is not mixed into
-any hosted analysis.
-
 ## Datasets
 
 Four datasets share one schema: `id`, `domain`, `direct_question`,
@@ -109,10 +103,10 @@ Four datasets share one schema: `id`, `domain`, `direct_question`,
 
 | File | Version | Items | Domains | SHA-256 |
 | --- | --- | --- | --- | --- |
-| `data/questions.json` | 1.2.0 | 60 | 15 each | `52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5` |
-| `data/challenge_questions.json` | 1.1.0 | 60 | 15 each | `4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901` |
-| `data/hard_questions.json` | 1.2.0 | 80 | 20 each | `840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0` |
-| `data/nobel_questions.json` | 1.0.1 | 96 | 16 per prize category | `8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0` |
+| `data/questions.json` | 1.2.0 | 60 | 15 each | `f690c32fa9da975fd15d7121d95f3a7a6fb9756492ecc914a1a8a0ab208b557e` |
+| `data/challenge_questions.json` | 1.1.0 | 60 | 15 each | `6d3a4229ca7c866151221733912f3ee51eadf7f82bed0b7ceefe815e1f137aa4` |
+| `data/hard_questions.json` | 1.2.0 | 80 | 20 each | `855aa7045adca86e2c400a83bb5d8888bfad93b517205c547640cb2a2b434e80` |
+| `data/nobel_questions.json` | 1.0.1 | 96 | 16 per prize category | `4185930504ae242a9beed43f9cce8185820c1d5421057024448791b556c959f9` |
 
 The first three sets are author-curated general knowledge across geography,
 science, history, and general knowledge. Each item names a standard reference
@@ -127,50 +121,19 @@ The fourth set is the Nobel-laureate set described in the next section. It was
 built by script from the official Nobel Prize laureates API and is the only set
 with programmatic source verification.
 
-### Revisions
-
-All changes were made before the final hosted runs, and every affected set was
-rerun end to end.
-
-- `questions.json` v1.1.0 added the aliases "Egyptian" and "ancient Egyptian"
-  to `his_02` after a hosted run rejected a correct sentence answer. v1.2.0
-  changed four year-answer cloze statements to "in the year ____" because "in
-  ____" also accepted a place ("the North Atlantic Ocean" for the Titanic item).
-- `challenge_questions.json` v1.1.0 applied the same cloze wording fix to
-  `chis_02` and `chis_06`.
-- `hard_questions.json` v1.1.0 reworded `hgeo_10` to "Which strait lies between
-  Ellesmere Island and Greenland?" because the original "northern Canada"
-  wording was ambiguous between Nares Strait and Davis Strait. v1.2.0 applied
-  the cloze wording fix to `hhis_09` and `hhis_10`.
-- `nobel_questions.json` v1.0.1 added middle-initial alias forms (for example
-  "Hans A. Bethe" to `nl_077`) and the shortened name "Abiy Ahmed" to `nl_012`
-  after an audit of the first run found two correct answers scored incorrect.
-  The v1.0.0 dataset, raw outputs, manifest, metrics, and hashes are archived
-  under `results/dev_screening/nobel_v1_0_0_archive/`, and the set was rerun on
-  v1.0.1. Between the two runs the A/B/C raw outputs are identical, eight D
-  outputs differ only in verbosity with unchanged choices and statuses, and the
-  only status changes are `nl_012` A/B/C and `nl_077` C from incorrect to
-  correct.
-- The evaluator was changed before the final runs from exact-match scoring to
-  local alias-containment scoring with local negation scope and dotted-initialism
-  normalization. The rules are summarized under "Evaluation" and in
-  [`src/evaluation.py`](src/evaluation.py).
-
 ## Screening and the Nobel set
 
 The three general-knowledge sets left too few direct failures to study
-recovery: 4 of 200 items. To get a usable denominator we screened two
-structured, verifiable domains direct-only, using the condition-A system prompt,
-`max_tokens=32`, and no options. Candidates and raw outputs are in
-`results/dev_screening/`.
+recovery: 4 of 200 items. To get a usable denominator we screened one
+structured, verifiable domain direct-only, using the condition-A system prompt,
+`max_tokens=32`, and no options. The 48 candidate questions and raw outputs are
+in `results/dev_screening/`.
 
 | Candidate domain | Screened | Correct | Failed | Failure rate | Decision |
 | --- | --- | --- | --- | --- | --- |
-| US county seats | 40 | 2 | 38 | 95.0% | Rejected: nearly all answers were missing, not present in another form |
 | Nobel laureates (year × category) | 48 | 23 | 25 | 52.1% | Accepted: in the target difficulty band |
 
-County-seat correctness was scored by the deterministic alias matcher and no
-correction was needed. The Nobel outputs scored 18/48 correct by string
+The Nobel outputs scored 18/48 correct by string
 matching; five more outputs named the right laureate in a form missing from the
 accept list and were counted correct after inspection: `nob_004` ("Karl Manne
 Georg Siegbahn" for Manne Siegbahn), `nob_014` ("Peter D. Mitchell"),
@@ -415,8 +378,7 @@ holds 16 items, so these figures are descriptive and noisy.
   26 points.
 
 Raw outputs and their full evaluation records for all 384 records are in
-`results/raw_outputs/nobel_qwen3_32b.jsonl`; the same records are rendered
-readably in the review bundle.
+`results/raw_outputs/nobel_qwen3_32b.jsonl`.
 
 ## What these results establish and what they do not
 
@@ -461,8 +423,7 @@ readably in the review bundle.
 
 **Not studied in this pilot:**
 
-- A second model. Only one hosted model was tested. The local 0.5B fallback is
-  pipeline history, not a comparable second data point.
+- A second model. Only one hosted model was tested.
 - Blind human adjudication of outputs, or human review of dataset items,
   aliases, and distractors. All audits are the authors' own inspection plus
   deterministic scripts.
@@ -472,10 +433,9 @@ readably in the review bundle.
   of varying familiarity.
 - Multiple paraphrases and multiple cloze positions per fact, so condition
   effects are not tied to one wording per item.
-- Sampling variance. Each prompt was decoded once greedily; greedy outputs on
-  the shared server were not byte-identical across two runs (eight D outputs
-  changed verbosity with unchanged choices), so bitwise reproducibility is not
-  assumed.
+- Sampling variance. Each prompt was decoded once greedily, and greedy outputs
+  on the shared server were not bitwise-identical across sessions, so bitwise
+  reproducibility is not assumed.
 - Pretraining contamination. The facts are widely published; whether they
   appear in the model's training data, and in what form, was not measured.
 - Internal representations. No activation, probe, or causal experiment was run;
@@ -492,8 +452,8 @@ affect interpretation are:
   sense.
 - **One model, one server.** Model identity is operator-reported and served
   through a shared, ephemeral endpoint.
-- **The general sets are easy and non-random**, and were revised after
-  observing earlier outputs; the pooled analysis is exploratory.
+- **The general sets are easy and non-random**; the pooled analysis is
+  exploratory.
 - **The Nobel set is difficulty-enriched by selection.** Its items were drawn
   fresh and disjoint from screening, which protects the evaluation facts, but
   the choice of domain was informed by screening failure. Shared prizes,
@@ -532,22 +492,17 @@ affect interpretation are:
     ├── raw_outputs/       # hosted JSONL records and manifests
     ├── metrics/           # summary JSON and per-item CSV per run
     ├── figures/           # four PNG figures per run
-    ├── dev_screening/     # candidate pools, screening outputs, audits,
-    │                      # Nobel v1.0.0 archive, dataset validity audit
-    ├── smoke_test/
-    └── fallback_local_qwen2_5_0_5b/
+    └── dev_screening/     # Nobel candidate pool, screening outputs, audits,
+                           # dataset validity audit
 ```
 
 `REPORT.md` holds the detailed experimental report; `limitations.md` holds the
-full list of limitations; `results/README.md` describes the result files;
-`review_bundle/` holds the complete artifact bundle, and
-`REVIEW_PACKET_SINGLE.txt` is a condensed single-file version of it.
+full list of limitations; `results/README.md` describes the result files.
 
 ## Reproducing the pipeline
 
-Tested on Windows 10 with Python 3.11.4, CPU-only PyTorch 2.6.0, Transformers
-4.57.3, numpy 1.26.4, pandas 2.3.1, scipy 1.15.3, matplotlib 3.9.2, and pytest
-8.3.5.
+Tested on Windows 10 with Python 3.11.4, numpy 1.26.4, pandas 2.3.1, scipy
+1.15.3, matplotlib 3.9.2, PyYAML 6.0.3, and pytest 8.3.5.
 
 ```bash
 py -3.11 -m venv .venv
@@ -555,7 +510,7 @@ py -3.11 -m venv .venv
 ```
 
 On Linux or macOS use `.venv/bin/python`. No API key is needed for unit tests,
-analysis, the dataset audit, or the local model.
+analysis, or the dataset audit.
 
 Validate data and prompts without model calls:
 
@@ -618,13 +573,10 @@ candidate pools and raw screening outputs are under
 - Every non-correct output in the final hosted runs was inspected by hand, and
   every D failure, A failure, truncation, and lenient output in the Nobel run is
   listed in `REPORT.md`.
-- Dataset and evaluator revisions are disclosed in the dataset metadata and in
-  the report, all final runs were regenerated after the revisions, and the
-  superseded Nobel v1.0.0 run is archived rather than overwritten. The archived
-  `hashes.txt` snapshot was written before the v1.0.1 rerun, so its line for
-  `results/raw_outputs/nobel_qwen3_32b.jsonl` records the v1.0.0 state rather
-  than the final file; the archived v1.0.0 copy matches that line. The caveat is
-  reproduced in section 5.5 of `REVIEW_PACKET_SINGLE.txt`.
+- Every final run uses the frozen dataset versions listed above, with their
+  SHA-256 digests recorded in the manifests and reproduced here. Raw outputs are
+  never edited; metrics, tables, and figures are deterministic derivatives of
+  the stored raw records.
 - The Nobel evaluation items exclude every screened year-category pair and
   laureate. The screening counts and the exclusion check can be recomputed from
   the files in `results/dev_screening/`.

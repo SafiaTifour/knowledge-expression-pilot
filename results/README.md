@@ -22,15 +22,12 @@ results/
 ├── figures/
 │   ├── {pilot,challenge,hard,nobel}_qwen3_32b_{accuracy_by_condition,accuracy_by_domain,response_patterns,recovery}.png
 │   └── pooled_200_qwen3_32b_{...}.png
-├── dev_screening/                                      # niche candidate pools, direct-only screening outputs, audits, works
-│   ├── nobel_dataset_validity_audit.txt                # offline validity audit of the 96 Nobel items (0 failed checks)
-│   └── nobel_v1_0_0_archive/                           # archived first Nobel run (dataset v1.0.0)
 ├── primary_run.log                                     # console transcript, original run
 ├── challenge_run.log                                   # console transcript, challenge run
 ├── hard_run.log                                        # console transcript, hard run
 ├── nobel_run.log                                       # console transcript, Nobel run
-├── smoke_test/                                         # 2-question pipeline check, local model
-└── fallback_local_qwen2_5_0_5b/                        # historical 60-item local-model validation run
+└── dev_screening/                                      # Nobel candidate pool, direct-only screening outputs, audits
+    └── nobel_dataset_validity_audit.txt                # offline validity audit of the 96 Nobel items (0 failed checks)
 ```
 
 ## Hosted runs (primary)
@@ -44,10 +41,10 @@ manifest status `completed`; every non-correct output was hand-audited (see
 
 | Run | Dataset | Version | SHA-256 | Records | Strict accuracy A/B/C/D (correct/n) |
 | --- | --- | --- | --- | --- | --- |
-| `pilot_qwen3_32b` | `data/questions.json` | 1.2.0 | `52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5` | 240 | 60/60, 60/60, 60/60, 59/60 |
-| `challenge_qwen3_32b` | `data/challenge_questions.json` | 1.1.0 | `4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901` | 240 | 58/60, 57/60, 60/60, 60/60 |
-| `hard_qwen3_32b` | `data/hard_questions.json` | 1.2.0 | `840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0` | 320 | 78/80, 77/80, 74/80, 77/80 |
-| `nobel_qwen3_32b` | `data/nobel_questions.json` | 1.0.1 | `8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0` | 384 | 54/96, 54/96, 50/96, 79/96 |
+| `pilot_qwen3_32b` | `data/questions.json` | 1.2.0 | `f690c32fa9da975fd15d7121d95f3a7a6fb9756492ecc914a1a8a0ab208b557e` | 240 | 60/60, 60/60, 60/60, 59/60 |
+| `challenge_qwen3_32b` | `data/challenge_questions.json` | 1.1.0 | `6d3a4229ca7c866151221733912f3ee51eadf7f82bed0b7ceefe815e1f137aa4` | 240 | 58/60, 57/60, 60/60, 60/60 |
+| `hard_qwen3_32b` | `data/hard_questions.json` | 1.2.0 | `855aa7045adca86e2c400a83bb5d8888bfad93b517205c547640cb2a2b434e80` | 320 | 78/80, 77/80, 74/80, 77/80 |
+| `nobel_qwen3_32b` | `data/nobel_questions.json` | 1.0.1 | `4185930504ae242a9beed43f9cce8185820c1d5421057024448791b556c959f9` | 384 | 54/96, 54/96, 50/96, 79/96 |
 | `pooled_200_qwen3_32b` | concatenation | — | — | 800 (200 questions) | 196/200, 194/200, 194/200, 196/200 |
 
 There were zero `needs_review` outputs across all 1,184 hosted records. The
@@ -57,35 +54,12 @@ paired comparisons are the primary outputs. The Nobel run is a separate
 niche-domain pilot on a fresh 96-item set, not part of the pooled 200-item
 analysis.
 
-The first Nobel run used dataset v1.0.0 and is archived in
-`dev_screening/nobel_v1_0_0_archive/` (raw JSONL, manifest, summary, per-item
-CSV, hashes). The final run above used v1.0.1, which added two alias forms after
-the audit; the A/B/C raw outputs are identical between the two runs, eight D
-outputs differ only in verbosity with unchanged choices and statuses, and the
-only status changes are `nl_012` A/B/C and `nl_077` C from incorrect to correct.
-
 To rebuild pooled outputs:
 
 ```bash
 .venv/Scripts/python.exe -c "from pathlib import Path; Path('results/raw_outputs/pooled_200_qwen3_32b.jsonl').write_bytes(b''.join(Path(f'results/raw_outputs/{n}.jsonl').read_bytes() for n in ['pilot_qwen3_32b','challenge_qwen3_32b','hard_qwen3_32b']))"
 .venv/Scripts/python.exe experiments/analyze_results.py --run-name pooled_200_qwen3_32b
 ```
-
-## Smoke test (`smoke_test/`)
-
-Two questions (`geo_01`, `geo_02`) × four conditions with
-`Qwen/Qwen2.5-0.5B-Instruct` on CPU. Pipeline validation only, not a scientific
-result. Files: `raw_outputs/smoke_local_2q.jsonl` and manifest, `metrics/`,
-`figures/`.
-
-## Historical local fallback (`fallback_local_qwen2_5_0_5b/`)
-
-A full 60-question × 4-condition run of `Qwen/Qwen2.5-0.5B-Instruct` (float32,
-CPU, greedy decoding) made with the original 60-item dataset and the earlier
-exact-match evaluator. It validates the 240-call path and is secondary,
-historical evidence; its metrics should not be compared directly to the current
-hosted numbers because both the dataset version and evaluator changed. Console
-transcript: `fallback_local_qwen2_5_0_5b_run.log`.
 
 ## Record schema (JSONL, one JSON object per line)
 

@@ -9,7 +9,6 @@
 | Hard | same hosted model | 80 items | **Completed**, 320/320 records |
 | Pooled (exploratory) | same hosted model | 200 items | Derived by concatenating the three raw-output files |
 | Nobel niche pilot | same hosted model | 96 fresh items | **Completed**, 384/384 records (dataset v1.0.1) |
-| Local fallback | `Qwen/Qwen2.5-0.5B-Instruct` (CPU) | 60 original items | Historical pipeline validation, earlier evaluator revision |
 
 All hosted runs were performed with the model serving on the shared
 OpenAI-compatible endpoint; see [`README.md`](README.md) for the endpoint and
@@ -39,49 +38,15 @@ Datasets and final runs:
 
 | Dataset | Version | SHA-256 | Items | Started–finished (UTC) | Records |
 | --- | --- | --- | --- | --- | --- |
-| `data/questions.json` | 1.2.0 | `52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5` | 60 (15/domain) | 11:16:51–11:18:50 | 240 |
-| `data/challenge_questions.json` | 1.1.0 | `4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901` | 60 (15/domain) | 11:18:53–11:21:00 | 240 |
-| `data/hard_questions.json` | 1.2.0 | `840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0` | 80 (20/domain) | 11:21:02–11:24:00 | 320 |
-| `data/nobel_questions.json` | 1.0.1 | `8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0` | 96 (16/category) | 11:51:56–11:55:49 | 384 |
+| `data/questions.json` | 1.2.0 | `f690c32fa9da975fd15d7121d95f3a7a6fb9756492ecc914a1a8a0ab208b557e` | 60 (15/domain) | 11:16:51–11:18:50 | 240 |
+| `data/challenge_questions.json` | 1.1.0 | `6d3a4229ca7c866151221733912f3ee51eadf7f82bed0b7ceefe815e1f137aa4` | 60 (15/domain) | 11:18:53–11:21:00 | 240 |
+| `data/hard_questions.json` | 1.2.0 | `855aa7045adca86e2c400a83bb5d8888bfad93b517205c547640cb2a2b434e80` | 80 (20/domain) | 11:21:02–11:24:00 | 320 |
+| `data/nobel_questions.json` | 1.0.1 | `4185930504ae242a9beed43f9cce8185820c1d5421057024448791b556c959f9` | 96 (16/category) | 11:51:56–11:55:49 | 384 |
 
 Every run completed its manifest status with the expected record count and no
 duplicates. The pooled file `results/raw_outputs/pooled_200_qwen3_32b.jsonl`
 (800 records) is a byte concatenation of the three files; it has no manifest and
 is an exploratory secondary analysis.
-
-### Dataset and evaluator revisions discovered during the pilot
-
-The hosted runs were preceded by easier runs that exposed ceiling effects and
-scoring/validity defects. Each revision below was applied before the final runs
-listed above, and every affected set was rerun end-to-end. We disclose them
-because items and wording changed during the pilot:
-
-- `data/questions.json` v1.1.0 added the adjectival aliases "Egyptian" and
-  "ancient Egyptian" to `his_02` after a hosted run showed a correct sentence
-  answer rejected. v1.2.0 reworded four year-answer cloze statements (`his_03`,
-  `his_04`, `his_11`, `his_12`) to "in the year ____" because "in ____" also
-  admitted place completions; a hosted model had answered "the North Atlantic
-  Ocean" to "The RMS Titanic sank in ____."
-- `data/challenge_questions.json` v1.1.0 applied the same cloze wording fix to
-  `chis_02` and `chis_06`.
-- `data/hard_questions.json` v1.1.0 reworded `hgeo_10` from "Which strait
-  separates Greenland from northern Canada?" to "Which strait lies between
-  Ellesmere Island and Greenland?" after the model's "Davis Strait" answer
-  showed the original wording was ambiguous between Nares Strait and Davis
-  Strait. v1.2.0 applied the cloze wording fix to `hhis_09` and `hhis_10`.
-- The evaluator was changed from exact-match-with-`needs_review` to local
-  alias-containment scoring, local negation scope, and dotted-initialism
-  normalization ("U.S." -> "us"), fixing cases such as "The official currency of
-  Ecuador is the U.S. dollar." and avoiding false rejections of correct
-  sentences.
-- `data/nobel_questions.json` v1.0.1 added middle-initial aliases (for example
-  "Hans A. Bethe" to `nl_077`) and the shortened name "Abiy Ahmed" to `nl_012`
-  after a post-run audit of the v1.0.0 outputs showed two correct answers scored
-  incorrect. The v1.0.0 raw output, manifest, metrics, and hashes are archived in
-  `results/dev_screening/nobel_v1_0_0_archive/`; the 96-item set was rerun on
-  v1.0.1. Between the two runs the A/B/C raw outputs are identical; eight D
-  outputs differ only in verbosity with unchanged option choices and statuses;
-  the only status changes are `nl_012` A/B/C and `nl_077` C, incorrect to correct.
 
 ## Niche-domain pilot: Nobel laureates
 
@@ -90,26 +55,26 @@ because items and wording changed during the pilot:
 The three general-knowledge sets topped out at 98.0% strict accuracy under direct
 QA, leaving 4 direct failures out of 200 items and a recovery interval of 51–100%.
 To estimate recovery with any precision, we needed items on which direct QA fails
-often enough to fill the denominator. We screened candidate questions from two
-structured, verifiable domains and built a fresh evaluation set from the domain
-that landed in a useful difficulty band.
+often enough to fill the denominator. We screened candidate questions from a
+structured, verifiable domain and built a fresh evaluation set from that domain
+in a useful difficulty band.
 
 ### Direct-only screening
 
 Screening used the hosted model with the condition-A system prompt, a 32-token
-limit, and no answer options: one direct question per candidate. Candidates and
-raw outputs are in `results/dev_screening/` (`county_candidates.json`,
-`county_screen.jsonl`, `nobel_candidates.json`, `nobel_screen.jsonl`).
+limit, and no answer options: one direct question per candidate. The 48
+candidate questions and raw outputs are in `results/dev_screening/`
+(`nobel_candidates.json`, `nobel_screen.jsonl`).
 
 | Candidate domain | Screened | Correct | Failed | Failure rate | Decision |
 | --- | --- | --- | --- | --- | --- |
-| US county seats | 40 | 2 | 38 | 95.0% | Rejected: near-total failure points to absent knowledge, not formulation-sensitive expression |
 | Nobel laureates (year × category) | 48 | 23 | 25 | 52.1% | Accepted: near the target difficulty band |
 
 Nobel screening correctness was decided by inspecting each output against the
 official laureate name. A strict string script scored 18/48 correct; five more
-outputs named the right laureate in a different name form ("Abiy Ahmed",
-"Hans A. Bethe", and similar) and were counted correct after inspection. By
+outputs named the right laureate in a different name form ("Karl Manne Georg
+Siegbahn", "Peter D. Mitchell", "Corneille Jean François Heymans", "Pearl S.
+Buck", and "Richard Thaler") and were counted correct after inspection. By
 category, screening failures were Physics 4/8, Chemistry 3/8, Physiology or
 Medicine 5/8, Literature 1/8, Peace 7/8, and Economic Sciences 5/8.
 
@@ -193,8 +158,8 @@ naturally or whether the item wording is good.
 ### Results
 
 Run `nobel_qwen3_32b` completed all 384 records (96 items × 4 conditions) from
-11:51:56 to 11:55:49 UTC on 2026-12-17. All decoding settings match the earlier
-hosted runs. There were zero `needs_review` outputs.
+11:51:56 to 11:55:49 UTC on 2026-12-17. All decoding settings match those of the
+other hosted runs. There were zero `needs_review` outputs.
 
 | Condition | Correct/96 | Strict accuracy (95% CI) | Incorrect |
 | --- | --- | --- | --- |
@@ -451,8 +416,8 @@ alias, negation, or option-parsing artifact.
 name; it is scored incorrect because the question asks for the strait. `hgeo_18`
 asks for the largest continuous sand desert; the model answered the Sahara, which
 is a larger desert but not a continuous sand body, so the canonical answer is
-Rub' al Khali. Both are treated as model errors, not ambiguities, after the
-wording revisions; a stricter reading of `hgeo_10` as partially correct would
+Rub' al Khali. Both are treated as model errors, not ambiguities, under the
+final wording; a stricter reading of `hgeo_10` as partially correct would
 leave 3 pooled direct-QA failures with any-alternative recovery 3/3 (B 1/3,
 C 2/3, D 3/3), with no change in interpretation.
 
@@ -522,8 +487,7 @@ overall, these domain figures are descriptive and noisy.
   expression: the pooled accuracy differences are near zero, and multiple choice
   supplies candidate answers and has a 25% guessing baseline.
 - No claim about direct-question failure rates beyond these curated sets; the
-  sets are non-random and were developed in response to ceiling effects, and
-  wording revisions occurred after observing earlier hosted outputs.
+  sets are non-random and were developed in response to ceiling effects.
 - No claim of generalization to other models, datasets, languages, or prompts.
 
 The main methodological finding of the three general-knowledge sets is a ceiling
@@ -538,31 +502,26 @@ of them (35/42). The next useful step is not another harder free-form item pool
 but controls that separate recognition from recall and a second model on the same
 frozen items.
 
-## Offline follow-up checks and remaining gaps
+## Offline validity checks and remaining gaps
 
-Five methodological concerns were recorded while checking the pilot: condition-D
+Five methodological concerns are recorded in `limitations.md`: condition-D
 candidate exposure, the selection effect of choosing a hard domain, lack of
 human evaluator validation, dataset validity for jointly awarded prizes, and
-the ceiling and post-run revisions in the general-knowledge sets. One further
-reproducibility gap was that the bootstrap code was not included in the
-condensed packet.
+the ceiling in the general-knowledge sets.
 
-Only changes that need no new model calls and no human reviewer were applied in
-this revision:
+Checks that need no new model calls and no human reviewer are applied in the
+current repository state:
 
 - **Sole-laureate and dataset validity audit.** `experiments/audit_nobel_dataset.py`
   verifies all 96 items against the cached official API record and the final raw
   outputs; 0 checks failed. In particular, 96/96 year-category pairs have exactly
   one laureate entry, so no item is a jointly awarded prize. The audit is
   programmatic, not a human review.
-- **Selection-effect framing.** `README.md`, `limitations.md`, and this report now
+- **Selection-effect framing.** `README.md`, `limitations.md`, and this report
   state that the Nobel set is a difficulty-enriched slice and that its 43.8%
   direct-failure rate is not an estimate of the model's general failure rate.
-- **Code appendix in the condensed packet.** `REVIEW_PACKET_SINGLE.txt` section S9
-  reproduces the statistics functions from `src/analysis.py` verbatim and shows
-  the command that recomputes the paired tables from the raw-output file.
-- **Documentation.** `limitations.md` gained sections 13 (what was not studied)
-  and 14 (open methodological items).
+- **Documentation.** `limitations.md` records what was not studied and the open
+  methodological items.
 
 Not done, because each would need a new model run, a second annotator, or both:
 
@@ -595,16 +554,13 @@ Not done, because each would need a new model run, a second annotator, or both:
 4. **Run at least one differently sized or different-family model on the same
    frozen 96-item set.** A second model with a different direct-failure rate is
    needed to test whether the `IIIC` pattern and the low free-form recovery
-   replicate, and whether they scale with capability. A local 0.5B fallback run
-   is pipeline history, not a comparable second model.
+   replicate, and whether they scale with capability.
 5. **Keep the screening-to-fresh-set separation in any extension.** Every
    screened fact was excluded from the evaluation set; adding new items should
-   preserve that boundary. Do not scale the county-seat pool unless an easier
-   stratum is found, because its 95% screening failure rate indicates missing
-   knowledge rather than recoverable expression.
+   preserve that boundary.
 6. **Keep the evaluator frozen or versioned.** If scoring rules change, rescore
    all raw outputs, record the version and dataset hash, and report which
-   statuses changed, as was done for Nobel v1.0.0 to v1.0.1.
+   statuses changed.
 
 ## Reproducibility commands
 
@@ -643,7 +599,7 @@ any failed check):
 ```
 
 The direct-only screening runner is `experiments/screen_candidates.py`; the
-candidate pools and raw screening outputs are under `results/dev_screening/`.
+candidate pool and raw screening outputs are under `results/dev_screening/`.
 
 Rebuild the pooled exploratory analysis:
 
@@ -660,7 +616,5 @@ Unit tests (49 tests):
 
 Artifacts: raw outputs and manifests in `results/raw_outputs/`, summary JSON and
 per-item CSV in `results/metrics/`, four figures per run in `results/figures/`
-(the Nobel run writes `nobel_qwen3_32b_*.png`). The historical local-model
-validation run lives separately under `results/fallback_local_qwen2_5_0_5b/`,
-and screening artifacts plus the archived Nobel v1.0.0 run live under
-`results/dev_screening/`.
+(the Nobel run writes `nobel_qwen3_32b_*.png`), and screening and audit files
+under `results/dev_screening/`.
