@@ -39,10 +39,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config", default=str(ROOT / "config.yaml"), help="Path to YAML config.")
     parser.add_argument(
         "--backend",
-        choices=["openai_compatible", "huggingface"],
+        choices=["openai_compatible"],
         help="Override model.backend from config.",
     )
-    parser.add_argument("--model-id", help="Override the model identifier for the selected backend.")
+    parser.add_argument("--model-id", help="Override the model identifier.")
     parser.add_argument("--base-url", help="Override model.base_url (OpenAI-compatible backend).")
     parser.add_argument("--run-name", help="Override output.run_name.")
     parser.add_argument("--results-dir", help="Override output.results_dir.")
@@ -71,10 +71,7 @@ def apply_overrides(config: dict[str, Any], args: argparse.Namespace) -> None:
     if args.backend:
         model_config["backend"] = args.backend
     if args.model_id:
-        if str(model_config.get("backend", "")).lower() in {"huggingface", "hf", "local"}:
-            model_config["hf_model_id"] = args.model_id
-        else:
-            model_config["model_id"] = args.model_id
+        model_config["model_id"] = args.model_id
     if args.base_url:
         model_config["base_url"] = args.base_url
     if args.limit is not None:
@@ -133,15 +130,11 @@ def select_questions(dataset: Dataset, config: dict[str, Any]) -> list[Question]
 
 def max_tokens_for(config: dict[str, Any], condition: str) -> int:
     model_config = config.get("model") or {}
-    backend = str(model_config.get("backend", "openai_compatible")).lower()
     raw = model_config.get("max_tokens", 32)
     if isinstance(raw, dict):
         value = raw.get(condition, raw.get("default", 32))
     else:
         value = raw
-    if backend in {"huggingface", "hf", "local"}:
-        # A local fallback may need a few more tokens for chatty answers.
-        value = max(int(value), int(model_config.get("hf_min_new_tokens", 32)))
     return int(value)
 
 
@@ -175,7 +168,7 @@ def print_dry_run(
 def manifest_compatible(existing: dict[str, Any], current: dict[str, Any]) -> bool:
     left_model = existing.get("model") or {}
     right_model = current.get("model") or {}
-    keys = ("backend", "model_id", "hf_model_id", "base_url", "seed", "temperature", "top_p", "extra_body")
+    keys = ("backend", "model_id", "base_url", "seed", "temperature", "top_p", "extra_body")
     for key in keys:
         if left_model.get(key) != right_model.get(key):
             return False
@@ -311,7 +304,7 @@ def run(args: argparse.Namespace) -> int:
 
     write_json(manifest_path, manifest)
     print(f"Run: {run_name}")
-    print(f"Backend: {model_description.get('backend')} | model: {model_description.get('model_id') or model_description.get('hf_model_id')}")
+    print(f"Backend: {model_description.get('backend')} | model: {model_description.get('model_id')}")
     print(f"Questions: {len(questions)} | conditions: {len(CONDITION_ORDER)} | target records: {len(questions) * len(CONDITION_ORDER)}")
     print(f"Raw outputs: {raw_path}")
     if completed:

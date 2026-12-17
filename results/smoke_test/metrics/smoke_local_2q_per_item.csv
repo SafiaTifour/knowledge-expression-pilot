@@ -1,3 +1,0 @@
-question_id,domain,A_status,A_parsed_answer,A_reason,B_status,B_parsed_answer,B_reason,C_status,C_parsed_answer,C_reason,D_status,D_parsed_answer,D_reason,pattern,a_b_c_d,recovered_any_from_a_failure
-geo_01,geography,correct,Canberra,exact_normalized_match,incorrect,Sydney,no_alias_match,incorrect,Sydney,no_alias_match,correct,D. Canberra,mc_correct:explicit_option_letter,CIIC,C I I C,False
-geo_02,geography,correct,Amazon River,exact_normalized_match,correct,Amazon River,exact_normalized_match,correct,Amazon River,exact_normalized_match,incorrect,D. Magdalena River,mc_wrong_option:explicit_option_letter,CCCI,C C C I,False

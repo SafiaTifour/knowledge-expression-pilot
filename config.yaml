@@ -31,10 +31,6 @@ model:
   extra_body:
     chat_template_kwargs:
       enable_thinking: false
-  hf_model_id: Qwen/Qwen2.5-0.5B-Instruct
-  hf_dtype: float32
-  hf_device: cpu
-  hf_num_threads: 4
 
 evaluation:
   confidence_level: 0.95

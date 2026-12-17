@@ -46,7 +46,7 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    pools = ["county_candidates.json", "nobel_candidates.json"]
+    pools = ["nobel_candidates.json"]
     for pool_name in pools:
         candidates = json.loads((out_dir / pool_name).read_text(encoding="utf-8"))
         records_path = out_dir / (pool_name.replace("_candidates.json", "_screen.jsonl"))

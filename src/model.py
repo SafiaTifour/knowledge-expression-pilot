@@ -1,4 +1,4 @@
-"""Model backends: hosted OpenAI-compatible endpoint and local Hugging Face."""
+"""Hosted OpenAI-compatible chat-completions backend."""
 
 from __future__ import annotations
 
@@ -223,154 +223,6 @@ class OpenAICompatibleClient(ModelClient):
         }
 
 
-class HuggingFaceClient(ModelClient):
-    """Local Hugging Face causal-LM backend with deterministic greedy decoding."""
-
-    def __init__(
-        self,
-        model_id: str,
-        *,
-        dtype: str = "float32",
-        device: str = "cpu",
-        num_threads: int | None = None,
-        chat_template_kwargs: dict[str, Any] | None = None,
-    ) -> None:
-        self.model_id = model_id
-        self.dtype_name = dtype
-        self.device_requested = device
-        self.num_threads = num_threads
-        self.chat_template_kwargs = dict(chat_template_kwargs or {})
-        self._tokenizer = None
-        self._model = None
-        self._device = None
-        self._dtype = None
-        self._load_seconds: float | None = None
-
-    def _ensure_loaded(self) -> None:
-        if self._model is not None and self._tokenizer is not None:
-            return
-        # Avoid optional TensorFlow imports in environments where Transformers'
-        # TF bridge is installed but its native DLL cannot load.
-        os.environ.setdefault("USE_TF", "0")
-        try:
-            import torch
-            from transformers import AutoModelForCausalLM, AutoTokenizer
-        except ImportError as error:
-            raise ModelError(
-                "Hugging Face backend requires 'torch' and 'transformers'. "
-                "Install requirements.txt or use the openai_compatible backend."
-            ) from error
-
-        if self.num_threads:
-            torch.set_num_threads(int(self.num_threads))
-
-        device = self.device_requested
-        if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-        if device.startswith("cuda") and not torch.cuda.is_available():
-            raise ModelError(f"Requested device '{device}' but CUDA is not available")
-
-        dtype_map = {
-            "float32": torch.float32,
-            "float16": torch.float16,
-            "bfloat16": torch.bfloat16,
-        }
-        if self.dtype_name not in dtype_map:
-            raise ModelError(
-                f"Unsupported dtype '{self.dtype_name}'; expected one of {sorted(dtype_map)}"
-            )
-        dtype = dtype_map[self.dtype_name]
-
-        started = time.perf_counter()
-        tokenizer = AutoTokenizer.from_pretrained(self.model_id)
-        model = AutoModelForCausalLM.from_pretrained(self.model_id, dtype=dtype)
-        model.to(device)
-        model.eval()
-        if tokenizer.pad_token_id is None:
-            tokenizer.pad_token_id = tokenizer.eos_token_id
-        self._tokenizer = tokenizer
-        self._model = model
-        self._device = device
-        self._dtype = dtype
-        self._load_seconds = time.perf_counter() - started
-
-    def _render_prompt(self, messages: Sequence[dict[str, str]]) -> str:
-        assert self._tokenizer is not None
-        if getattr(self._tokenizer, "chat_template", None):
-            try:
-                return self._tokenizer.apply_chat_template(
-                    [dict(message) for message in messages],
-                    tokenize=False,
-                    add_generation_prompt=True,
-                    **self.chat_template_kwargs,
-                )
-            except TypeError:
-                return self._tokenizer.apply_chat_template(
-                    [dict(message) for message in messages],
-                    tokenize=False,
-                    add_generation_prompt=True,
-                )
-        parts = []
-        for message in messages:
-            parts.append(f"{message['role'].capitalize()}: {message['content']}")
-        parts.append("Assistant:")
-        return "\n".join(parts)
-
-    def generate(self, messages: Sequence[dict[str, str]], max_tokens: int) -> GenerationResult:
-        self._ensure_loaded()
-        import torch
-
-        assert self._tokenizer is not None and self._model is not None and self._device is not None
-        prompt = self._render_prompt(messages)
-        inputs = self._tokenizer(prompt, return_tensors="pt")
-        inputs = {key: value.to(self._device) for key, value in inputs.items()}
-        prompt_tokens = int(inputs["input_ids"].shape[1])
-        started = time.perf_counter()
-        with torch.no_grad():
-            output = self._model.generate(
-                **inputs,
-                max_new_tokens=int(max_tokens),
-                do_sample=False,
-                pad_token_id=self._tokenizer.pad_token_id,
-            )
-        latency_s = time.perf_counter() - started
-        new_tokens = output[0][prompt_tokens:]
-        text = self._tokenizer.decode(new_tokens, skip_special_tokens=True)
-        terminated_with_eos = bool(
-            new_tokens.numel() > 0
-            and int(new_tokens[-1]) == int(self._tokenizer.eos_token_id)
-        )
-        return GenerationResult(
-            text=text,
-            latency_s=latency_s,
-            metadata={
-                "backend": "huggingface",
-                "hf_model_id": self.model_id,
-                "device": self._device,
-                "dtype": str(self._dtype),
-                "load_seconds": self._load_seconds,
-                "prompt_tokens": prompt_tokens,
-                "new_tokens": int(new_tokens.numel()),
-                "finish_reason": "stop" if terminated_with_eos else "length",
-                "do_sample": False,
-                "transformers_version": __import__("transformers").__version__,
-                "torch_version": torch.__version__,
-            },
-        )
-
-    def describe(self) -> dict[str, Any]:
-        return {
-            "backend": "huggingface",
-            "hf_model_id": self.model_id,
-            "device_requested": self.device_requested,
-            "dtype": self.dtype_name,
-            "num_threads": self.num_threads,
-            "do_sample": False,
-            "chat_template_kwargs": self.chat_template_kwargs,
-            "load_seconds": self._load_seconds,
-        }
-
-
 def collect_environment() -> dict[str, Any]:
     """Collect non-secret runtime and hardware information."""
     environment: dict[str, Any] = {
@@ -387,28 +239,6 @@ def collect_environment() -> dict[str, Any]:
             environment[f"{module_name}_version"] = getattr(module, "__version__", "unknown")
         except Exception:
             environment[f"{module_name}_version"] = None
-    try:
-        import torch
-
-        environment["torch_version"] = torch.__version__
-        environment["cuda_available"] = bool(torch.cuda.is_available())
-        environment["cuda_device_count"] = int(torch.cuda.device_count()) if torch.cuda.is_available() else 0
-        environment["cuda_devices"] = (
-            [torch.cuda.get_device_name(index) for index in range(torch.cuda.device_count())]
-            if torch.cuda.is_available()
-            else []
-        )
-    except Exception:
-        environment["torch_version"] = None
-        environment["cuda_available"] = False
-        environment["cuda_device_count"] = 0
-        environment["cuda_devices"] = []
-    try:
-        import transformers
-
-        environment["transformers_version"] = transformers.__version__
-    except Exception:
-        environment["transformers_version"] = None
     return environment
 
 
@@ -431,14 +261,6 @@ def build_client(model_config: dict[str, Any]) -> ModelClient:
             extra_body=model_config.get("extra_body"),
             operator_model_note=model_config.get("operator_model_note"),
         )
-    if backend in {"huggingface", "hf", "local"}:
-        return HuggingFaceClient(
-            model_id=str(model_config.get("hf_model_id") or model_config.get("model_id")),
-            dtype=str(model_config.get("hf_dtype", "float32")),
-            device=str(model_config.get("hf_device", "cpu")),
-            num_threads=model_config.get("hf_num_threads"),
-            chat_template_kwargs=model_config.get("hf_chat_template_kwargs"),
-        )
     raise ModelError(
-        f"Unknown model backend '{backend}'; expected 'openai_compatible' or 'huggingface'"
+        f"Unknown model backend '{backend}'; expected 'openai_compatible'"
     )
