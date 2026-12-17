@@ -1,0 +1,205 @@
+{
+  "run_name": "challenge_qwen3_32b",
+  "started_utc": "2026-12-17T11:18:53Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\challenge_questions.json",
+    "version": "1.1.0",
+    "sha256": "4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901",
+    "n_selected_questions": 60,
+    "domain_counts": {
+      "geography": 15,
+      "science": 15,
+      "history": 15,
+      "general_knowledge": 15
+    },
+    "question_ids": [
+      "cgeo_01",
+      "cgeo_02",
+      "cgeo_03",
+      "cgeo_04",
+      "cgeo_05",
+      "cgeo_06",
+      "cgeo_07",
+      "cgeo_08",
+      "cgeo_09",
+      "cgeo_10",
+      "cgeo_11",
+      "cgeo_12",
+      "cgeo_13",
+      "cgeo_14",
+      "cgeo_15",
+      "csci_01",
+      "csci_02",
+      "csci_03",
+      "csci_04",
+      "csci_05",
+      "csci_06",
+      "csci_07",
+      "csci_08",
+      "csci_09",
+      "csci_10",
+      "csci_11",
+      "csci_12",
+      "csci_13",
+      "csci_14",
+      "csci_15",
+      "chis_01",
+      "chis_02",
+      "chis_03",
+      "chis_04",
+      "chis_05",
+      "chis_06",
+      "chis_07",
+      "chis_08",
+      "chis_09",
+      "chis_10",
+      "chis_11",
+      "chis_12",
+      "chis_13",
+      "chis_14",
+      "chis_15",
+      "cgen_01",
+      "cgen_02",
+      "cgen_03",
+      "cgen_04",
+      "cgen_05",
+      "cgen_06",
+      "cgen_07",
+      "cgen_08",
+      "cgen_09",
+      "cgen_10",
+      "cgen_11",
+      "cgen_12",
+      "cgen_13",
+      "cgen_14",
+      "cgen_15"
+    ],
+    "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "chat_completions_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1/chat/completions",
+    "api_key_source": "file:api_key_file",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "request_timeout_s": 300.0,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository."
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T11:18:53Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/challenge_questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "openai_compatible",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results",
+      "run_name": "challenge_qwen3_32b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T11:21:00Z",
+  "n_records_written": 240,
+  "elapsed_seconds_this_process": 122.406
+}

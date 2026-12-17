@@ -1,0 +1,48 @@
+nob_001 | 1906 Physics | ANS: J.J. Thomson | OUT: Albert Abraham Michelson won the Nobel Prize in Physics in 1906.
+nob_002 | 1908 Physics | ANS: Gabriel Lippmann | OUT: Gabriel Lippmann won the Nobel Prize in Physics in 1908.
+nob_003 | 1917 Physics | ANS: Charles Glover Barkla | OUT: No one won the Nobel Prize in Physics in 1917.
+nob_004 | 1924 Physics | ANS: Manne Siegbahn | OUT: Karl Manne Georg Siegbahn
+nob_005 | 1929 Physics | ANS: Louis de Broglie | OUT: Arthur H. Compton and Charles E. R. Bruce
+nob_006 | 1935 Physics | ANS: James Chadwick | OUT: James Chadwick won the Nobel Prize in Physics in 1935.
+nob_007 | 1938 Physics | ANS: Enrico Fermi | OUT: Enrico Fermi
+nob_008 | 1960 Physics | ANS: Donald A. Glaser | OUT: Lev Landau
+nob_009 | 1903 Chemistry | ANS: Svante Arrhenius | OUT: Marie Curie won the Nobel Prize in Chemistry in 1903.
+nob_010 | 1905 Chemistry | ANS: Adolf von Baeyer | OUT: Adolf von Baeyer won the Nobel Prize in Chemistry in 1905.
+nob_011 | 1926 Chemistry | ANS: The Svedberg | OUT: The Nobel Prize in Chemistry in 1926 was awarded to Johannes Nicolaus Brønsted and Thomas Martin Lowry.
+nob_012 | 1971 Chemistry | ANS: Gerhard Herzberg | OUT: Gerhard Herzberg won the Nobel Prize in Chemistry in 1971.
+nob_013 | 1977 Chemistry | ANS: Ilya Prigogine | OUT: Ilya Prigogine
+nob_014 | 1978 Chemistry | ANS: Peter Mitchell | OUT: Peter D. Mitchell
+nob_015 | 1992 Chemistry | ANS: Rudolph A. Marcus | OUT: Richard R. Ernst
+nob_016 | 2007 Chemistry | ANS: Gerhard Ertl | OUT: Gerhard Ertl won the Nobel Prize in Chemistry in 2007.
+nob_017 | 1926 Physiology or Medicine | ANS: Johannes Fibiger | OUT: Friedrich Banting and John Macleod won the Nobel Prize in Physiology or Medicine in 1926.
+nob_018 | 1928 Physiology or Medicine | ANS: Charles Nicolle | OUT: Charles J. Martin
+nob_019 | 1938 Physiology or Medicine | ANS: Corneille Heymans | OUT: Corneille Jean François Heymans
+nob_020 | 1939 Physiology or Medicine | ANS: Gerhard Domagk | OUT: Gerhard Domagk
+nob_021 | 1961 Physiology or Medicine | ANS: Georg von Békésy | OUT: Georges Charles de Hevesy
+nob_022 | 1971 Physiology or Medicine | ANS: Earl W. Sutherland, Jr. | OUT: Eduard Buchner
+nob_023 | 1987 Physiology or Medicine | ANS: Susumu Tonegawa | OUT: Ricardo M. Levitt, Rodney R. Porter
+nob_024 | 1999 Physiology or Medicine | ANS: Günter Blobel | OUT: Günter Blobel won the Nobel Prize in Physiology or Medicine in 1999.
+nob_025 | 1901 Literature | ANS: Sully Prudhomme | OUT: Sully Prudhomme
+nob_026 | 1919 Literature | ANS: Carl Spitteler | OUT: Carl Spitteler
+nob_027 | 1938 Literature | ANS: Pearl Buck | OUT: Pearl S. Buck
+nob_028 | 1961 Literature | ANS: Ivo Andrić | OUT: John Steinbeck
+nob_029 | 1970 Literature | ANS: Aleksandr Solzhenitsyn | OUT: Aldous Huxley did not win the Nobel Prize in Literature in 1970. The actual winner was Aleksandr Solzhenitsyn
+nob_030 | 2005 Literature | ANS: Harold Pinter | OUT: The Nobel Prize in Literature in 2005 was awarded to Harold Pinter.
+nob_031 | 2007 Literature | ANS: Doris Lessing | OUT: Doris Lessing won the Nobel Prize in Literature in 2007.
+nob_032 | 2017 Literature | ANS: Kazuo Ishiguro | OUT: The Nobel Prize in Literature in 2017 was awarded to **Kazuo Ishiguro**.
+nob_033 | 1920 Peace | ANS: Léon Bourgeois | OUT: Woodrow Wilson
+nob_034 | 1934 Peace | ANS: Arthur Henderson | OUT: Carl von Ossietzky
+nob_035 | 1935 Peace | ANS: Carl von Ossietzky | OUT: Carl von Ossietzky
+nob_036 | 1945 Peace | ANS: Cordell Hull | OUT: The Nobel Prize in Peace in 1945 was not awarded.
+nob_037 | 1958 Peace | ANS: Georges Pire | OUT: Lester B. Pearson
+nob_038 | 1986 Peace | ANS: Elie Wiesel | OUT: Yasser Arafat
+nob_039 | 1991 Peace | ANS: Aung San Suu Kyi | OUT: The Nobel Prize in Peace in 1991 was awarded to **Eduard Shevardnadze**.
+nob_040 | 2000 Peace | ANS: Kim Dae-jung | OUT: The Nobel Prize in Peace in 2000 was awarded to UN Secretary-General Kofi Annan and the United Nations.
+nob_041 | 1971 Economic Sciences | ANS: Simon Kuznets | OUT: Siegfried von Cramér and Ragnar Frisch.
+nob_042 | 1976 Economic Sciences | ANS: Milton Friedman | OUT: Milton Friedman and Kenneth Arrow.
+nob_043 | 1982 Economic Sciences | ANS: George J. Stigler | OUT: George Akerlof, A. Michael Spence, and Joseph E. Stiglitz.
+nob_044 | 1989 Economic Sciences | ANS: Trygve Haavelmo | OUT: Trygve Haavelmo
+nob_045 | 1995 Economic Sciences | ANS: Robert E. Lucas Jr. | OUT: Robert Aumann and John Harsanyi.
+nob_046 | 2006 Economic Sciences | ANS: Edmund S. Phelps | OUT: Clive Granger and Robert F. Engle III.
+nob_047 | 2017 Economic Sciences | ANS: Richard H. Thaler | OUT: Richard Thaler
+nob_048 | 2023 Economic Sciences | ANS: Claudia Goldin | OUT: Clint Eastwood did not win the Nobel Prize in Economic Sciences in 2023. The actual winner was not Clint Eastwood.

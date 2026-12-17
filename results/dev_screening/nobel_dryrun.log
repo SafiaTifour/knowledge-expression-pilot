@@ -1,0 +1,237 @@
+{
+  "run_name": "nobel_qwen3_32b",
+  "dataset_version": "1.0.0",
+  "n_selected_questions": 96,
+  "question_ids": [
+    "nl_001",
+    "nl_002",
+    "nl_003",
+    "nl_004",
+    "nl_005",
+    "nl_006",
+    "nl_007",
+    "nl_008",
+    "nl_009",
+    "nl_010",
+    "nl_011",
+    "nl_012",
+    "nl_013",
+    "nl_014",
+    "nl_015",
+    "nl_016",
+    "nl_017",
+    "nl_018",
+    "nl_019",
+    "nl_020",
+    "nl_021",
+    "nl_022",
+    "nl_023",
+    "nl_024",
+    "nl_025",
+    "nl_026",
+    "nl_027",
+    "nl_028",
+    "nl_029",
+    "nl_030",
+    "nl_031",
+    "nl_032",
+    "nl_033",
+    "nl_034",
+    "nl_035",
+    "nl_036",
+    "nl_037",
+    "nl_038",
+    "nl_039",
+    "nl_040",
+    "nl_041",
+    "nl_042",
+    "nl_043",
+    "nl_044",
+    "nl_045",
+    "nl_046",
+    "nl_047",
+    "nl_048",
+    "nl_049",
+    "nl_050",
+    "nl_051",
+    "nl_052",
+    "nl_053",
+    "nl_054",
+    "nl_055",
+    "nl_056",
+    "nl_057",
+    "nl_058",
+    "nl_059",
+    "nl_060",
+    "nl_061",
+    "nl_062",
+    "nl_063",
+    "nl_064",
+    "nl_065",
+    "nl_066",
+    "nl_067",
+    "nl_068",
+    "nl_069",
+    "nl_070",
+    "nl_071",
+    "nl_072",
+    "nl_073",
+    "nl_074",
+    "nl_075",
+    "nl_076",
+    "nl_077",
+    "nl_078",
+    "nl_079",
+    "nl_080",
+    "nl_081",
+    "nl_082",
+    "nl_083",
+    "nl_084",
+    "nl_085",
+    "nl_086",
+    "nl_087",
+    "nl_088",
+    "nl_089",
+    "nl_090",
+    "nl_091",
+    "nl_092",
+    "nl_093",
+    "nl_094",
+    "nl_095",
+    "nl_096"
+  ],
+  "domains": [
+    "chemistry",
+    "economics",
+    "literature",
+    "medicine",
+    "peace",
+    "physics"
+  ],
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "model_config": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "api_key_env": "PILOT_API_KEY",
+    "api_key_file": "<configured-key-file>",
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+    "request_timeout_s": 300,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "hf_dtype": "float32",
+    "hf_device": "cpu",
+    "hf_num_threads": 4
+  },
+  "first_question_prompts": {
+    "A": {
+      "question_id": "nl_001",
+      "condition": "A",
+      "condition_name": "direct_qa",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the question with a short, direct answer. Do not explain."
+        },
+        {
+          "role": "user",
+          "content": "Who won the Nobel Prize in Physiology or Medicine in 1924?"
+        }
+      ],
+      "system_prompt": "Answer the question with a short, direct answer. Do not explain.",
+      "user_prompt": "Who won the Nobel Prize in Physiology or Medicine in 1924?",
+      "option_order": [],
+      "correct_option_index": null,
+      "correct_option_letter": null,
+      "shuffle_seed": null
+    },
+    "B": {
+      "question_id": "nl_001",
+      "condition": "B",
+      "condition_name": "paraphrase_qa",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Answer the question with a short, direct answer. Do not explain."
+        },
+        {
+          "role": "user",
+          "content": "Who was awarded the Nobel Prize in Physiology or Medicine in 1924?"
+        }
+      ],
+      "system_prompt": "Answer the question with a short, direct answer. Do not explain.",
+      "user_prompt": "Who was awarded the Nobel Prize in Physiology or Medicine in 1924?",
+      "option_order": [],
+      "correct_option_index": null,
+      "correct_option_letter": null,
+      "shuffle_seed": null
+    },
+    "C": {
+      "question_id": "nl_001",
+      "condition": "C",
+      "condition_name": "cloze",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Complete the sentence with the missing word or phrase. Reply with only the missing text. Do not explain."
+        },
+        {
+          "role": "user",
+          "content": "The Nobel Prize in Physiology or Medicine in 1924 was awarded to ____."
+        }
+      ],
+      "system_prompt": "Complete the sentence with the missing word or phrase. Reply with only the missing text. Do not explain.",
+      "user_prompt": "The Nobel Prize in Physiology or Medicine in 1924 was awarded to ____.",
+      "option_order": [],
+      "correct_option_index": null,
+      "correct_option_letter": null,
+      "shuffle_seed": null
+    },
+    "D": {
+      "question_id": "nl_001",
+      "condition": "D",
+      "condition_name": "multiple_choice",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Choose the single best answer. Reply with only the letter of the correct option. Do not explain."
+        },
+        {
+          "role": "user",
+          "content": "Who won the Nobel Prize in Physiology or Medicine in 1924?\n\nA. Robert W. Holley\nB. Willem Einthoven\nC. Ralph M. Steinman\nD. Sir Alexander Fleming"
+        }
+      ],
+      "system_prompt": "Choose the single best answer. Reply with only the letter of the correct option. Do not explain.",
+      "user_prompt": "Who won the Nobel Prize in Physiology or Medicine in 1924?\n\nA. Robert W. Holley\nB. Willem Einthoven\nC. Ralph M. Steinman\nD. Sir Alexander Fleming",
+      "option_order": [
+        "Robert W. Holley",
+        "Willem Einthoven",
+        "Ralph M. Steinman",
+        "Sir Alexander Fleming"
+      ],
+      "correct_option_index": 1,
+      "correct_option_letter": "B",
+      "shuffle_seed": 16775801047432881490
+    }
+  }
+}

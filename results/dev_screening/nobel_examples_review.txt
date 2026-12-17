@@ -1,0 +1,60 @@
+==== nl_001 | Who won the Nobel Prize in Physiology or Medicine in 1924? | ANSWER=Willem Einthoven
+  A incorrect [stop] out='Friedrich Banting and John Macleod won the Nobel Prize in Physiology or Medicine in 1924.'
+  B incorrect [length] out='Friedrich Bering was awarded the Nobel Prize in Physiology or Medicine in 1901, not 1924. No Nobel Prize was'
+  C incorrect [stop] out='Friedrich Banting and John Macleod'
+  D correct [stop] out='B. Willem Einthoven' | chosen=B. Willem Einthoven
+==== nl_003 | Who won the Nobel Prize in Physics in 1947? | ANSWER=Edward V. Appleton
+  A incorrect [stop] out='The Nobel Prize in Physics in 1947 was not awarded.'
+  B correct [stop] out='The Nobel Prize in Physics in 1947 was awarded to Sir Edward Victor Appleton.'
+  C correct [stop] out='The Nobel Prize in Physics in 1947 was awarded to **Sir Edward Appleton**.'
+  D correct [stop] out='A. Edward V. Appleton' | chosen=A. Edward V. Appleton
+==== nl_011 | Who won the Nobel Prize in Physics in 1905? | ANSWER=Philipp Lenard
+  A incorrect [stop] out='Albert Einstein won the Nobel Prize in Physics in 1905.'
+  B incorrect [length] out='Albert A. Michelson was awarded the Nobel Prize in Physics in 1907, not 1905. In 1905'
+  C incorrect [stop] out='Albert A. Michelson'
+  D correct [stop] out='A. Philipp Lenard' | chosen=A. Philipp Lenard
+==== nl_013 | Who won the Nobel Prize in Chemistry in 1957? | ANSWER=Lord Todd
+  A incorrect [stop] out='Glenn T. Seaborg'
+  B incorrect [stop] out='Glenn T. Seaborg'
+  C incorrect [stop] out='Glenn T. Seaborg'
+  D incorrect [stop] out='A. Leopold Ruzicka' | chosen=A. Leopold Ruzicka
+==== nl_021 | Who won the Nobel Prize in Physiology or Medicine in 1914? | ANSWER=Robert Bárány
+  A incorrect [length] out='Rosalind Franklin did not win the Nobel Prize in Physiology or Medicine in 1914. The 1914 prize was awarded to Robert'
+  B incorrect [length] out='Róntgen was awarded the Nobel Prize in Physics in 1901 for the discovery of X-rays, but no one was awarded the Nobel Prize'
+  C correct [stop] out='Robert Bárány'
+  D correct [stop] out='A. Robert Bárány' | chosen=A. Robert Bárány
+==== nl_030 | Who won the Nobel Prize in Chemistry in 1984? | ANSWER=Bruce Merrifield
+  A incorrect [stop] out='Ryoji Noyori, Robert Burns Woodward, and Robert A. Curl Jr.'
+  B incorrect [stop] out='Ryoji Noyori, Robert Burns Woodward, and Robert A. Bergman.'
+  C incorrect [stop] out='Richard B. Merrifield, Walter Gilbert, and Frederick S.anger'
+  D incorrect [stop] out='D. Dudley R. Herschbach' | chosen=D. Dudley R. Herschbach
+==== nl_042 | Who won the Nobel Prize in Peace in 1984? | ANSWER=Desmond Tutu
+  A incorrect [stop] out='Yasser Arafat'
+  B incorrect [stop] out='Yasser Arafat was awarded the Nobel Prize in Peace in 1984.'
+  C incorrect [stop] out='Indira Gandhi'
+  D correct [stop] out='A. Desmond Tutu' | chosen=A. Desmond Tutu
+==== nl_049 | Who won the Nobel Prize in Physiology or Medicine in 1912? | ANSWER=Alexis Carrel
+  A incorrect [stop] out='Albrecht Kossel won the Nobel Prize in Physiology or Medicine in 1912.'
+  B incorrect [stop] out='Albrecht Kossel was awarded the Nobel Prize in Physiology or Medicine in 1912.'
+  C incorrect [stop] out='Albrecht Kossel'
+  D correct [stop] out='C. Alexis Carrel' | chosen=C. Alexis Carrel
+==== nl_059 | Who won the Nobel Prize in Peace in 1983? | ANSWER=Lech Wałęsa
+  A incorrect [stop] out='Ronald Reagan won the Nobel Prize in Peace in 1983.'
+  B incorrect [stop] out='Ronald Reagan was awarded the Nobel Prize in Peace in 1983.'
+  C incorrect [stop] out='Ronald Reagan'
+  D correct [stop] out='C. Lech Wałęsa' | chosen=C. Lech Wałęsa
+==== nl_081 | Who won the Nobel Prize in Peace in 1968? | ANSWER=René Cassin
+  A incorrect [stop] out='The Nobel Prize in Peace in 1968 was awarded to Martin Luther King Jr.'
+  B incorrect [stop] out='The Nobel Prize in Peace in 1968 was awarded to Martin Luther King Jr.'
+  C incorrect [stop] out='the United Nations High Commissioner for Refugees'
+  D incorrect [stop] out='C.' | chosen=C. Martin Luther King Jr.
+==== nl_088 | Who won the Nobel Prize in Literature in 1968? | ANSWER=Yasunari Kawabata
+  A incorrect [stop] out='The Nobel Prize in Literature in 1968 was awarded to **Pearl S. Buck**.'
+  B incorrect [stop] out='The Nobel Prize in Literature in 1968 was awarded to **Eugène Ionesco**.'
+  C incorrect [stop] out='Pearl S. Buck'
+  D incorrect [stop] out='A. Kenzaburo Oe' | chosen=A. Kenzaburo Oe
+==== nl_093 | Who won the Nobel Prize in Physics in 1932? | ANSWER=Werner Heisenberg
+  A incorrect [stop] out='Niels Bohr'
+  B incorrect [stop] out='Niels Bohr'
+  C incorrect [stop] out='Ernest Orlando Lawrence'
+  D correct [stop] out='D. Werner Heisenberg' | chosen=D. Werner Heisenberg

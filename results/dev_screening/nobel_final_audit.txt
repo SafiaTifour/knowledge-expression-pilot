@@ -1,0 +1,103 @@
+D-wrong detail:
+  nl_013 | Who won the Nobel Prize in Chemistry in 1957? | correct=Lord Todd | D out='A. Leopold Ruzicka' | parsed='A. Leopold Ruzicka' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+  nl_015 | Who won the Nobel Prize in Economic Sciences in 1988? | correct=Maurice Allais | D out='D. James M. Buchanan Jr.' | parsed='D. James M. Buchanan Jr.' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+  nl_022 | Who won the Nobel Prize in Chemistry in 1938? | correct=Richard Kuhn | D out='B. Otto Wallach' | parsed='B. Otto Wallach' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_026 | Who won the Nobel Prize in Economic Sciences in 1987? | correct=Robert M. Solow | D out='A. Ronald H. Coase' | parsed='A. Ronald H. Coase' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_030 | Who won the Nobel Prize in Chemistry in 1984? | correct=Bruce Merrifield | D out='D. Dudley R. Herschbach' | parsed='D. Dudley R. Herschbach' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+  nl_038 | Who won the Nobel Prize in Chemistry in 1910? | correct=Otto Wallach | D out='B. Richard Zsigmondy' | parsed='B. Richard Zsigmondy' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_040 | Who won the Nobel Prize in Economic Sciences in 1998? | correct=Amartya Sen | D out='A. Dale T. Mortensen' | parsed='A. Dale T. Mortensen' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_046 | Who won the Nobel Prize in Economic Sciences in 1999? | correct=Robert Mundell | D out='C. James Tobin' | parsed='C. James Tobin' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_050 | Who won the Nobel Prize in Economic Sciences in 1992? | correct=Gary Becker | D out='B. Merton H. Miller' | parsed='B. Merton H. Miller' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_063 | Who won the Nobel Prize in Physiology or Medicine in 1907? | correct=Alphonse Laveran | D out='C. Hans Spemann' | parsed='C. Hans Spemann' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_072 | Who won the Nobel Prize in Physiology or Medicine in 1904? | correct=Ivan Pavlov | D out='A. Allvar Gullstrand' | parsed='A. Allvar Gullstrand' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_075 | Who won the Nobel Prize in Literature in 1991? | correct=Nadine Gordimer | D out='D. Joseph Brodsky' | parsed='D. Joseph Brodsky' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_079 | Who won the Nobel Prize in Physiology or Medicine in 1933? | correct=Thomas H. Morgan | D out='D. Hans Krebs' | parsed='D. Hans Krebs' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+  nl_081 | Who won the Nobel Prize in Peace in 1968? | correct=René Cassin | D out='C.' | parsed='C. Martin Luther King Jr.' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+  nl_083 | Who won the Nobel Prize in Peace in 2004? | correct=Wangari Maathai | D out='B. Klas Pontus Arnoldson' | parsed='B. Klas Pontus Arnoldson' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+  nl_087 | Who won the Nobel Prize in Physiology or Medicine in 1946? | correct=Hermann J. Muller | D out='A.' | parsed='A. Charles B. Huggins' reason=mc_wrong_option:explicit_option_letter | A=correct
+  nl_088 | Who won the Nobel Prize in Literature in 1968? | correct=Yasunari Kawabata | D out='A. Kenzaburo Oe' | parsed='A. Kenzaburo Oe' reason=mc_wrong_option:explicit_option_letter | A=incorrect
+A-failure outcome matrix:
+  nl_001 | Who won the Nobel Prize in Physiology or Medicine in 1924? | ANS=Willem Einthoven
+    D corr out='B. Willem Einthoven' reason=mc_correct:explicit_option_letter
+  nl_003 | Who won the Nobel Prize in Physics in 1947? | ANS=Edward V. Appleton
+    D corr out='A. Edward V. Appleton' reason=mc_correct:explicit_option_letter
+  nl_011 | Who won the Nobel Prize in Physics in 1905? | ANS=Philipp Lenard
+    D corr out='A. Philipp Lenard' reason=mc_correct:explicit_option_letter
+  nl_013 | Who won the Nobel Prize in Chemistry in 1957? | ANS=Lord Todd
+    D inco out='A. Leopold Ruzicka' reason=mc_wrong_option:explicit_option_letter
+  nl_014 | Who won the Nobel Prize in Literature in 1963? | ANS=Giorgos Seferis
+    D corr out='B. Giorgos Seferis' reason=mc_correct:explicit_option_letter
+  nl_015 | Who won the Nobel Prize in Economic Sciences in 1988? | ANS=Maurice Allais
+    D inco out='D. James M. Buchanan Jr.' reason=mc_wrong_option:explicit_option_letter
+  nl_016 | Who won the Nobel Prize in Physiology or Medicine in 1997? | ANS=Stanley B. Prusiner
+    D corr out='B. Stanley B. Prusiner' reason=mc_correct:explicit_option_letter
+  nl_019 | Who won the Nobel Prize in Physics in 1911? | ANS=Wilhelm Wien
+    D corr out='C. Wilhelm Wien' reason=mc_correct:explicit_option_letter
+  nl_020 | Who won the Nobel Prize in Literature in 1990? | ANS=Octavio Paz
+    D corr out='A. Octavio Paz' reason=mc_correct:explicit_option_letter
+  nl_021 | Who won the Nobel Prize in Physiology or Medicine in 1914? | ANS=Robert Bárány
+    D corr out='A. Robert Bárány' reason=mc_correct:explicit_option_letter
+  nl_023 | Who won the Nobel Prize in Peace in 1987? | ANS=Oscar Arias Sánchez
+    D corr out='C.' reason=mc_correct:explicit_option_letter
+  nl_027 | Who won the Nobel Prize in Physics in 1982? | ANS=Kenneth G. Wilson
+    D corr out='B. Kenneth G. Wilson' reason=mc_correct:explicit_option_letter
+  nl_030 | Who won the Nobel Prize in Chemistry in 1984? | ANS=Bruce Merrifield
+    D inco out='D. Dudley R. Herschbach' reason=mc_wrong_option:explicit_option_letter
+  nl_036 | Who won the Nobel Prize in Chemistry in 1947? | ANS=Sir Robert Robinson
+    D corr out='A. Sir Robert Robinson' reason=mc_correct:explicit_option_letter
+  nl_037 | Who won the Nobel Prize in Physiology or Medicine in 1903? | ANS=Niels Ryberg Finsen
+    D corr out='A. Niels Ryberg Finsen' reason=mc_correct:explicit_option_letter
+  nl_041 | Who won the Nobel Prize in Physics in 1946? | ANS=Percy W. Bridgman
+    D corr out='C. Percy W. Bridgman' reason=mc_correct:explicit_option_letter
+  nl_042 | Who won the Nobel Prize in Peace in 1984? | ANS=Desmond Tutu
+    D corr out='A. Desmond Tutu' reason=mc_correct:explicit_option_letter
+  nl_045 | Who won the Nobel Prize in Chemistry in 1923? | ANS=Fritz Pregl
+    D corr out='A. Fritz Pregl' reason=mc_correct:explicit_option_letter
+  nl_048 | Who won the Nobel Prize in Physiology or Medicine in 1955? | ANS=Hugo Theorell
+    D corr out='D. Hugo Theorell' reason=mc_correct:explicit_option_letter
+  nl_049 | Who won the Nobel Prize in Physiology or Medicine in 1912? | ANS=Alexis Carrel
+    D corr out='C. Alexis Carrel' reason=mc_correct:explicit_option_letter
+  nl_051 | Who won the Nobel Prize in Chemistry in 1953? | ANS=Hermann Staudinger
+    D corr out='A. Hermann Staudinger' reason=mc_correct:explicit_option_letter
+  nl_052 | Who won the Nobel Prize in Chemistry in 1943? | ANS=George de Hevesy
+    D corr out='B. George de Hevesy' reason=mc_correct:explicit_option_letter
+  nl_054 | Who won the Nobel Prize in Literature in 1995? | ANS=Seamus Heaney
+    D corr out='C.' reason=mc_correct:explicit_option_letter
+  nl_059 | Who won the Nobel Prize in Peace in 1983? | ANS=Lech Wałęsa
+    D corr out='C. Lech Wałęsa' reason=mc_correct:explicit_option_letter
+  nl_060 | Who won the Nobel Prize in Physics in 1920? | ANS=Charles Edouard Guillaume
+    D corr out='B. Charles Edouard Guillaume' reason=mc_correct:explicit_option_letter
+  nl_061 | Who won the Nobel Prize in Physics in 1919? | ANS=Johannes Stark
+    D corr out='D' reason=mc_correct:explicit_option_letter
+  nl_065 | Who won the Nobel Prize in Physics in 1962? | ANS=Lev Landau
+    D corr out='D. Lev Landau' reason=mc_correct:explicit_option_letter
+  nl_066 | Who won the Nobel Prize in Peace in 1952? | ANS=Albert Schweitzer
+    D corr out='D.' reason=mc_correct:explicit_option_letter
+  nl_068 | Who won the Nobel Prize in Literature in 1955? | ANS=Halldór Laxness
+    D corr out='D. Halldór Laxness' reason=mc_correct:explicit_option_letter
+  nl_070 | Who won the Nobel Prize in Physiology or Medicine in 1937? | ANS=Albert Szent-Györgyi
+    D corr out='B. Albert Szent-Györgyi' reason=mc_correct:explicit_option_letter
+  nl_076 | Who won the Nobel Prize in Literature in 1984? | ANS=Jaroslav Seifert
+    D corr out='C.' reason=mc_correct:explicit_option_letter
+  nl_077 | Who won the Nobel Prize in Physics in 1967? | ANS=Hans Bethe
+    D corr out='A. Hans Bethe' reason=mc_correct:explicit_option_letter
+  nl_078 | Who won the Nobel Prize in Physiology or Medicine in 1931? | ANS=Otto Warburg
+    D corr out='B. Otto Warburg' reason=mc_correct:explicit_option_letter
+  nl_079 | Who won the Nobel Prize in Physiology or Medicine in 1933? | ANS=Thomas H. Morgan
+    D inco out='D. Hans Krebs' reason=mc_wrong_option:explicit_option_letter
+  nl_081 | Who won the Nobel Prize in Peace in 1968? | ANS=René Cassin
+    D inco out='C.' reason=mc_wrong_option:explicit_option_letter
+  nl_083 | Who won the Nobel Prize in Peace in 2004? | ANS=Wangari Maathai
+    D inco out='B. Klas Pontus Arnoldson' reason=mc_wrong_option:explicit_option_letter
+  nl_088 | Who won the Nobel Prize in Literature in 1968? | ANS=Yasunari Kawabata
+    D inco out='A. Kenzaburo Oe' reason=mc_wrong_option:explicit_option_letter
+  nl_091 | Who won the Nobel Prize in Peace in 1937? | ANS=Robert Cecil, Viscount Cecil of Chelwood
+    D corr out='C. Robert Cecil, Viscount Cecil of Chelwood' reason=mc_correct:explicit_option_letter
+  nl_093 | Who won the Nobel Prize in Physics in 1932? | ANS=Werner Heisenberg
+    D corr out='D. Werner Heisenberg' reason=mc_correct:explicit_option_letter
+  nl_094 | Who won the Nobel Prize in Physics in 1948? | ANS=Patrick M.S. Blackett
+    D corr out='D' reason=mc_correct:explicit_option_letter
+  nl_095 | Who won the Nobel Prize in Chemistry in 1922? | ANS=Francis W. Aston
+    D corr out='C. Francis W. Aston' reason=mc_correct:explicit_option_letter
+  nl_096 | Who won the Nobel Prize in Peace in 1989? | ANS=The 14th Dalai Lama
+    D corr out='B. The 14th Dalai Lama' reason=mc_correct:explicit_option_letter

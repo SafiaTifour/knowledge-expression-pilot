@@ -1,0 +1,8 @@
+pool sizes: {'Physics': 39, 'Chemistry': 55, 'Physiology or Medicine': 31, 'Literature': 99, 'Peace': 43, 'Economic Sciences': 18}
+wrote C:\Users\user\Desktop\knowsvsnot\data\nobel_questions.json 96 {'medicine': 16, 'physics': 16, 'chemistry': 16, 'peace': 16, 'literature': 16, 'economics': 16}
+nl_001 Who won the Nobel Prize in Physiology or Medicine in 1924? -> Willem Einthoven | [] | ['Sir Alexander Fleming', 'Robert W. Holley', 'Ralph M. Steinman']
+nl_002 Who won the Nobel Prize in Physics in 1944? -> Isidor Isaac Rabi | ['Isidor Rabi', 'Isidor I. Rabi'] | ['Sin-Itiro Tomonaga', 'Gerd Binnig', 'William Bragg']
+nl_003 Who won the Nobel Prize in Physics in 1947? -> Edward V. Appleton | ['Edward Appleton', 'Sir Edward Victor Appleton', 'E. Appleton', 'E. V. Appleton', 'E.V. Appleton', 'Edward Victor Appleton', 'Sir Appleton', 'Sir E. V. Appleton', 'Sir E.V. Appleton'] | ['Albert Einstein', 'Albert A. Michelson', 'Yoichiro Nambu']
+nl_004 Who won the Nobel Prize in Chemistry in 1999? -> Ahmed Zewail | ['Ahmed H. Zewail'] | ['Thomas R. Cech', 'Sir J. Fraser Stoddart', 'Richard R. Schrock']
+nl_005 Who won the Nobel Prize in Peace in 1971? -> Willy Brandt | [] | ['Rigoberta Mench\xfa Tum', 'Yasser Arafat', 'Charles G. Dawes']
+nl_006 Who won the Nobel Prize in Peace in 1953? -> George C. Marshall | ['George Catlett Marshall', 'George Marshall'] | ['Hjalmar Branting', 'Tobias Asser', 'Aristide Briand']

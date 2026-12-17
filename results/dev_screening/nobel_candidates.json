@@ -1,0 +1,866 @@
+[
+  {
+    "id": "nob_001",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1906?",
+    "answer": "J.J. Thomson",
+    "accept": [
+      "J.J. Thomson"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1906,
+      "category": "Physics",
+      "name": "J.J. Thomson",
+      "fullName": "Joseph John Thomson",
+      "knownName": "J.J. Thomson",
+      "id": "10"
+    }
+  },
+  {
+    "id": "nob_002",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1908?",
+    "answer": "Gabriel Lippmann",
+    "accept": [
+      "Gabriel Lippmann"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1908,
+      "category": "Physics",
+      "name": "Gabriel Lippmann",
+      "fullName": "Gabriel Lippmann",
+      "knownName": "Gabriel Lippmann",
+      "id": "12"
+    }
+  },
+  {
+    "id": "nob_003",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1917?",
+    "answer": "Charles Glover Barkla",
+    "accept": [
+      "Charles Glover Barkla"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1917,
+      "category": "Physics",
+      "name": "Charles Glover Barkla",
+      "fullName": "Charles Glover Barkla",
+      "knownName": "Charles Glover Barkla",
+      "id": "22"
+    }
+  },
+  {
+    "id": "nob_004",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1924?",
+    "answer": "Manne Siegbahn",
+    "accept": [
+      "Manne Siegbahn"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1924,
+      "category": "Physics",
+      "name": "Manne Siegbahn",
+      "fullName": "Karl Manne Georg Siegbahn",
+      "knownName": "Manne Siegbahn",
+      "id": "29"
+    }
+  },
+  {
+    "id": "nob_005",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1929?",
+    "answer": "Louis de Broglie",
+    "accept": [
+      "Louis de Broglie"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1929,
+      "category": "Physics",
+      "name": "Louis de Broglie",
+      "fullName": "Prince Louis-Victor Pierre Raymond de Broglie",
+      "knownName": "Louis de Broglie",
+      "id": "36"
+    }
+  },
+  {
+    "id": "nob_006",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1935?",
+    "answer": "James Chadwick",
+    "accept": [
+      "James Chadwick"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1935,
+      "category": "Physics",
+      "name": "James Chadwick",
+      "fullName": "James Chadwick",
+      "knownName": "James Chadwick",
+      "id": "41"
+    }
+  },
+  {
+    "id": "nob_007",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1938?",
+    "answer": "Enrico Fermi",
+    "accept": [
+      "Enrico Fermi"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1938,
+      "category": "Physics",
+      "name": "Enrico Fermi",
+      "fullName": "Enrico Fermi",
+      "knownName": "Enrico Fermi",
+      "id": "46"
+    }
+  },
+  {
+    "id": "nob_008",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physics in 1960?",
+    "answer": "Donald A. Glaser",
+    "accept": [
+      "Donald A. Glaser"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1960,
+      "category": "Physics",
+      "name": "Donald A. Glaser",
+      "fullName": "Donald Arthur Glaser",
+      "knownName": "Donald A. Glaser",
+      "id": "74"
+    }
+  },
+  {
+    "id": "nob_009",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1903?",
+    "answer": "Svante Arrhenius",
+    "accept": [
+      "Svante Arrhenius"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1903,
+      "category": "Chemistry",
+      "name": "Svante Arrhenius",
+      "fullName": "Svante August Arrhenius",
+      "knownName": "Svante Arrhenius",
+      "id": "162"
+    }
+  },
+  {
+    "id": "nob_010",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1905?",
+    "answer": "Adolf von Baeyer",
+    "accept": [
+      "Adolf von Baeyer"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1905,
+      "category": "Chemistry",
+      "name": "Adolf von Baeyer",
+      "fullName": "Johann Friedrich Wilhelm Adolf von Baeyer",
+      "knownName": "Adolf von Baeyer",
+      "id": "164"
+    }
+  },
+  {
+    "id": "nob_011",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1926?",
+    "answer": "The Svedberg",
+    "accept": [
+      "The Svedberg"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1926,
+      "category": "Chemistry",
+      "name": "The Svedberg",
+      "fullName": "The (Theodor) Svedberg",
+      "knownName": "The Svedberg",
+      "id": "183"
+    }
+  },
+  {
+    "id": "nob_012",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1971?",
+    "answer": "Gerhard Herzberg",
+    "accept": [
+      "Gerhard Herzberg"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1971,
+      "category": "Chemistry",
+      "name": "Gerhard Herzberg",
+      "fullName": "Gerhard Herzberg",
+      "knownName": "Gerhard Herzberg",
+      "id": "240"
+    }
+  },
+  {
+    "id": "nob_013",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1977?",
+    "answer": "Ilya Prigogine",
+    "accept": [
+      "Ilya Prigogine"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1977,
+      "category": "Chemistry",
+      "name": "Ilya Prigogine",
+      "fullName": "Ilya Romanovich Prigogine",
+      "knownName": "Ilya Prigogine",
+      "id": "250"
+    }
+  },
+  {
+    "id": "nob_014",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1978?",
+    "answer": "Peter Mitchell",
+    "accept": [
+      "Peter Mitchell"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1978,
+      "category": "Chemistry",
+      "name": "Peter Mitchell",
+      "fullName": "Peter D. Mitchell",
+      "knownName": "Peter Mitchell",
+      "id": "251"
+    }
+  },
+  {
+    "id": "nob_015",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 1992?",
+    "answer": "Rudolph A. Marcus",
+    "accept": [
+      "Rudolph A. Marcus"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1992,
+      "category": "Chemistry",
+      "name": "Rudolph A. Marcus",
+      "fullName": "Rudolph A. Marcus",
+      "knownName": "Rudolph A. Marcus",
+      "id": "277"
+    }
+  },
+  {
+    "id": "nob_016",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Chemistry in 2007?",
+    "answer": "Gerhard Ertl",
+    "accept": [
+      "Gerhard Ertl"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2007,
+      "category": "Chemistry",
+      "name": "Gerhard Ertl",
+      "fullName": "Gerhard Ertl",
+      "knownName": "Gerhard Ertl",
+      "id": "816"
+    }
+  },
+  {
+    "id": "nob_017",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1926?",
+    "answer": "Johannes Fibiger",
+    "accept": [
+      "Johannes Fibiger"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1926,
+      "category": "Physiology or Medicine",
+      "name": "Johannes Fibiger",
+      "fullName": "Johannes Andreas Grib Fibiger",
+      "knownName": "Johannes Fibiger",
+      "id": "316"
+    }
+  },
+  {
+    "id": "nob_018",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1928?",
+    "answer": "Charles Nicolle",
+    "accept": [
+      "Charles Nicolle"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1928,
+      "category": "Physiology or Medicine",
+      "name": "Charles Nicolle",
+      "fullName": "Charles Jules Henri Nicolle",
+      "knownName": "Charles Nicolle",
+      "id": "318"
+    }
+  },
+  {
+    "id": "nob_019",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1938?",
+    "answer": "Corneille Heymans",
+    "accept": [
+      "Corneille Heymans"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1938,
+      "category": "Physiology or Medicine",
+      "name": "Corneille Heymans",
+      "fullName": "Corneille Jean François Heymans",
+      "knownName": "Corneille Heymans",
+      "id": "333"
+    }
+  },
+  {
+    "id": "nob_020",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1939?",
+    "answer": "Gerhard Domagk",
+    "accept": [
+      "Gerhard Domagk"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1939,
+      "category": "Physiology or Medicine",
+      "name": "Gerhard Domagk",
+      "fullName": "Gerhard Domagk",
+      "knownName": "Gerhard Domagk",
+      "id": "334"
+    }
+  },
+  {
+    "id": "nob_021",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1961?",
+    "answer": "Georg von Békésy",
+    "accept": [
+      "Georg von Békésy"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1961,
+      "category": "Physiology or Medicine",
+      "name": "Georg von Békésy",
+      "fullName": "Georg von Békésy",
+      "knownName": "Georg von Békésy",
+      "id": "371"
+    }
+  },
+  {
+    "id": "nob_022",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1971?",
+    "answer": "Earl W. Sutherland, Jr.",
+    "accept": [
+      "Earl W. Sutherland, Jr."
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1971,
+      "category": "Physiology or Medicine",
+      "name": "Earl W. Sutherland, Jr.",
+      "fullName": "Earl W. Sutherland, Jr.",
+      "knownName": "Earl W. Sutherland, Jr.",
+      "id": "397"
+    }
+  },
+  {
+    "id": "nob_023",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1987?",
+    "answer": "Susumu Tonegawa",
+    "accept": [
+      "Susumu Tonegawa"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1987,
+      "category": "Physiology or Medicine",
+      "name": "Susumu Tonegawa",
+      "fullName": "Susumu Tonegawa",
+      "knownName": "Susumu Tonegawa",
+      "id": "436"
+    }
+  },
+  {
+    "id": "nob_024",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Physiology or Medicine in 1999?",
+    "answer": "Günter Blobel",
+    "accept": [
+      "Günter Blobel"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1999,
+      "category": "Physiology or Medicine",
+      "name": "Günter Blobel",
+      "fullName": "Günter Blobel",
+      "knownName": "Günter Blobel",
+      "id": "461"
+    }
+  },
+  {
+    "id": "nob_025",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 1901?",
+    "answer": "Sully Prudhomme",
+    "accept": [
+      "Sully Prudhomme"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1901,
+      "category": "Literature",
+      "name": "Sully Prudhomme",
+      "fullName": "Sully Prudhomme",
+      "knownName": "Sully Prudhomme",
+      "id": "569"
+    }
+  },
+  {
+    "id": "nob_026",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 1919?",
+    "answer": "Carl Spitteler",
+    "accept": [
+      "Carl Spitteler"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1919,
+      "category": "Literature",
+      "name": "Carl Spitteler",
+      "fullName": "Carl Friedrich Georg Spitteler",
+      "knownName": "Carl Spitteler",
+      "id": "588"
+    }
+  },
+  {
+    "id": "nob_027",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 1938?",
+    "answer": "Pearl Buck",
+    "accept": [
+      "Pearl Buck"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1938,
+      "category": "Literature",
+      "name": "Pearl Buck",
+      "fullName": "Pearl Buck",
+      "knownName": "Pearl Buck",
+      "id": "610"
+    }
+  },
+  {
+    "id": "nob_028",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 1961?",
+    "answer": "Ivo Andrić",
+    "accept": [
+      "Ivo Andrić"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1961,
+      "category": "Literature",
+      "name": "Ivo Andrić",
+      "fullName": "Ivo Andrić",
+      "knownName": "Ivo Andrić",
+      "id": "633"
+    }
+  },
+  {
+    "id": "nob_029",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 1970?",
+    "answer": "Aleksandr Solzhenitsyn",
+    "accept": [
+      "Aleksandr Solzhenitsyn"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1970,
+      "category": "Literature",
+      "name": "Aleksandr Solzhenitsyn",
+      "fullName": "Aleksandr Isayevich Solzhenitsyn",
+      "knownName": "Aleksandr Solzhenitsyn",
+      "id": "644"
+    }
+  },
+  {
+    "id": "nob_030",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 2005?",
+    "answer": "Harold Pinter",
+    "accept": [
+      "Harold Pinter"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2005,
+      "category": "Literature",
+      "name": "Harold Pinter",
+      "fullName": "Harold Pinter",
+      "knownName": "Harold Pinter",
+      "id": "801"
+    }
+  },
+  {
+    "id": "nob_031",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 2007?",
+    "answer": "Doris Lessing",
+    "accept": [
+      "Doris Lessing"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2007,
+      "category": "Literature",
+      "name": "Doris Lessing",
+      "fullName": "Doris Lessing",
+      "knownName": "Doris Lessing",
+      "id": "817"
+    }
+  },
+  {
+    "id": "nob_032",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Literature in 2017?",
+    "answer": "Kazuo Ishiguro",
+    "accept": [
+      "Kazuo Ishiguro"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2017,
+      "category": "Literature",
+      "name": "Kazuo Ishiguro",
+      "fullName": "Kazuo Ishiguro",
+      "knownName": "Kazuo Ishiguro",
+      "id": "947"
+    }
+  },
+  {
+    "id": "nob_033",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1920?",
+    "answer": "Léon Bourgeois",
+    "accept": [
+      "Léon Bourgeois"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1920,
+      "category": "Peace",
+      "name": "Léon Bourgeois",
+      "fullName": "Léon Victor Auguste Bourgeois",
+      "knownName": "Léon Bourgeois",
+      "id": "484"
+    }
+  },
+  {
+    "id": "nob_034",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1934?",
+    "answer": "Arthur Henderson",
+    "accept": [
+      "Arthur Henderson"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1934,
+      "category": "Peace",
+      "name": "Arthur Henderson",
+      "fullName": "Arthur Henderson",
+      "knownName": "Arthur Henderson",
+      "id": "499"
+    }
+  },
+  {
+    "id": "nob_035",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1935?",
+    "answer": "Carl von Ossietzky",
+    "accept": [
+      "Carl von Ossietzky"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1935,
+      "category": "Peace",
+      "name": "Carl von Ossietzky",
+      "fullName": "Carl von Ossietzky",
+      "knownName": "Carl von Ossietzky",
+      "id": "500"
+    }
+  },
+  {
+    "id": "nob_036",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1945?",
+    "answer": "Cordell Hull",
+    "accept": [
+      "Cordell Hull"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1945,
+      "category": "Peace",
+      "name": "Cordell Hull",
+      "fullName": "Cordell Hull",
+      "knownName": "Cordell Hull",
+      "id": "505"
+    }
+  },
+  {
+    "id": "nob_037",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1958?",
+    "answer": "Georges Pire",
+    "accept": [
+      "Georges Pire"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1958,
+      "category": "Peace",
+      "name": "Georges Pire",
+      "fullName": "Georges Pire",
+      "knownName": "Georges Pire",
+      "id": "517"
+    }
+  },
+  {
+    "id": "nob_038",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1986?",
+    "answer": "Elie Wiesel",
+    "accept": [
+      "Elie Wiesel"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1986,
+      "category": "Peace",
+      "name": "Elie Wiesel",
+      "fullName": "Elie Wiesel",
+      "knownName": "Elie Wiesel",
+      "id": "548"
+    }
+  },
+  {
+    "id": "nob_039",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 1991?",
+    "answer": "Aung San Suu Kyi",
+    "accept": [
+      "Aung San Suu Kyi"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1991,
+      "category": "Peace",
+      "name": "Aung San Suu Kyi",
+      "fullName": "Aung San Suu Kyi",
+      "knownName": "Aung San Suu Kyi",
+      "id": "553"
+    }
+  },
+  {
+    "id": "nob_040",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Peace in 2000?",
+    "answer": "Kim Dae-jung",
+    "accept": [
+      "Kim Dae-jung"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2000,
+      "category": "Peace",
+      "name": "Kim Dae-jung",
+      "fullName": "Kim Dae-jung",
+      "knownName": "Kim Dae-jung",
+      "id": "725"
+    }
+  },
+  {
+    "id": "nob_041",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 1971?",
+    "answer": "Simon Kuznets",
+    "accept": [
+      "Simon Kuznets"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1971,
+      "category": "Economic Sciences",
+      "name": "Simon Kuznets",
+      "fullName": "Simon Kuznets",
+      "knownName": "Simon Kuznets",
+      "id": "680"
+    }
+  },
+  {
+    "id": "nob_042",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 1976?",
+    "answer": "Milton Friedman",
+    "accept": [
+      "Milton Friedman"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1976,
+      "category": "Economic Sciences",
+      "name": "Milton Friedman",
+      "fullName": "Milton Friedman",
+      "knownName": "Milton Friedman",
+      "id": "688"
+    }
+  },
+  {
+    "id": "nob_043",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 1982?",
+    "answer": "George J. Stigler",
+    "accept": [
+      "George J. Stigler"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1982,
+      "category": "Economic Sciences",
+      "name": "George J. Stigler",
+      "fullName": "George J. Stigler",
+      "knownName": "George J. Stigler",
+      "id": "696"
+    }
+  },
+  {
+    "id": "nob_044",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 1989?",
+    "answer": "Trygve Haavelmo",
+    "accept": [
+      "Trygve Haavelmo"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1989,
+      "category": "Economic Sciences",
+      "name": "Trygve Haavelmo",
+      "fullName": "Trygve Haavelmo",
+      "knownName": "Trygve Haavelmo",
+      "id": "703"
+    }
+  },
+  {
+    "id": "nob_045",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 1995?",
+    "answer": "Robert E. Lucas Jr.",
+    "accept": [
+      "Robert E. Lucas Jr."
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 1995,
+      "category": "Economic Sciences",
+      "name": "Robert E. Lucas Jr.",
+      "fullName": "Robert E. Lucas Jr.",
+      "knownName": "Robert E. Lucas Jr.",
+      "id": "714"
+    }
+  },
+  {
+    "id": "nob_046",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 2006?",
+    "answer": "Edmund S. Phelps",
+    "accept": [
+      "Edmund S. Phelps"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2006,
+      "category": "Economic Sciences",
+      "name": "Edmund S. Phelps",
+      "fullName": "Edmund S. Phelps",
+      "knownName": "Edmund S. Phelps",
+      "id": "807"
+    }
+  },
+  {
+    "id": "nob_047",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 2017?",
+    "answer": "Richard H. Thaler",
+    "accept": [
+      "Richard H. Thaler"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2017,
+      "category": "Economic Sciences",
+      "name": "Richard H. Thaler",
+      "fullName": "Richard H. Thaler",
+      "knownName": "Richard H. Thaler",
+      "id": "949"
+    }
+  },
+  {
+    "id": "nob_048",
+    "domain": "nobel_laureates",
+    "question": "Who won the Nobel Prize in Economic Sciences in 2023?",
+    "answer": "Claudia Goldin",
+    "accept": [
+      "Claudia Goldin"
+    ],
+    "source": "Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17",
+    "meta": {
+      "year": 2023,
+      "category": "Economic Sciences",
+      "name": "Claudia Goldin",
+      "fullName": "Claudia Goldin",
+      "knownName": "Claudia Goldin",
+      "id": "1034"
+    }
+  }
+]

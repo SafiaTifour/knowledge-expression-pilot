@@ -1,0 +1,126 @@
+== nl_001 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1924? | ANSWER=Willem Einthoven | aliases=[]
+   A out: 'Friedrich Banting and John Macleod won the Nobel Prize in Physiology or Medicine in 1924.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_003 | physics | Who won the Nobel Prize in Physics in 1947? | ANSWER=Edward V. Appleton | aliases=['Edward Appleton', 'Sir Edward Victor Appleton', 'E. Appleton', 'E. V. Appleton', 'E.V. Appleton', 'Edward Victor Appleton', 'Sir Appleton', 'Sir E. V. Appleton', 'Sir E.V. Appleton']
+   A out: 'The Nobel Prize in Physics in 1947 was not awarded.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_011 | physics | Who won the Nobel Prize in Physics in 1905? | ANSWER=Philipp Lenard | aliases=['Philipp Eduard Anton von Lenard']
+   A out: 'Albert Einstein won the Nobel Prize in Physics in 1905.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_013 | chemistry | Who won the Nobel Prize in Chemistry in 1957? | ANSWER=Lord Todd | aliases=['Lord (Alexander R.) Todd', '(Alexander R.) Todd', 'A. Todd', 'Alexander Todd', 'Lord A. Todd', 'Lord Alexander Todd']
+   A out: 'Glenn T. Seaborg'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_014 | literature | Who won the Nobel Prize in Literature in 1963? | ANSWER=Giorgos Seferis | aliases=[]
+   A out: 'The Nobel Prize in Literature in 1963 was awarded to **Ivo Andrić**.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_015 | economics | Who won the Nobel Prize in Economic Sciences in 1988? | ANSWER=Maurice Allais | aliases=[]
+   A out: 'Robert A. Mundell'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_016 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1997? | ANSWER=Stanley B. Prusiner | aliases=['Stanley Prusiner']
+   A out: 'Bernard Lewis, Sydney Brenner, and H. Robert Horvitz.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_019 | physics | Who won the Nobel Prize in Physics in 1911? | ANSWER=Wilhelm Wien | aliases=[]
+   A out: 'Marie Curie won the Nobel Prize in Physics in 1911.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_020 | literature | Who won the Nobel Prize in Literature in 1990? | ANSWER=Octavio Paz | aliases=[]
+   A out: 'Ohle Dahl.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_021 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1914? | ANSWER=Robert Bárány | aliases=[]
+   A out: 'Rosalind Franklin did not win the Nobel Prize in Physiology or Medicine in 1914. The 1914 prize was awarded to Robert'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_023 | peace | Who won the Nobel Prize in Peace in 1987? | ANSWER=Oscar Arias Sánchez | aliases=['Oscar A. Sánchez', 'Oscar Sánchez']
+   A out: 'The Nobel Prize in Peace in 1987 was awarded to the International Physicians for the Prevention of Nuclear War (IPPNW).'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_027 | physics | Who won the Nobel Prize in Physics in 1982? | ANSWER=Kenneth G. Wilson | aliases=['Kenneth Wilson']
+   A out: 'The Nobel Prize in Physics in 1982 was not awarded.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_030 | chemistry | Who won the Nobel Prize in Chemistry in 1984? | ANSWER=Bruce Merrifield | aliases=['Robert Bruce Merrifield', 'Robert B. Merrifield', 'Robert Merrifield']
+   A out: 'Ryoji Noyori, Robert Burns Woodward, and Robert A. Curl Jr.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_036 | chemistry | Who won the Nobel Prize in Chemistry in 1947? | ANSWER=Sir Robert Robinson | aliases=['R. Robinson', 'Robert Robinson', 'Sir R. Robinson', 'Sir Robinson']
+   A out: 'Robert S. Mulliken'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_037 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1903? | ANSWER=Niels Ryberg Finsen | aliases=['Niels Finsen', 'Niels R. Finsen']
+   A out: 'Ivan Pavlov'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_041 | physics | Who won the Nobel Prize in Physics in 1946? | ANSWER=Percy W. Bridgman | aliases=['Percy Bridgman', 'Percy Williams Bridgman']
+   A out: 'Max Born and Walther Bothe.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_042 | peace | Who won the Nobel Prize in Peace in 1984? | ANSWER=Desmond Tutu | aliases=['Desmond Mpilo Tutu', 'Desmond M. Tutu']
+   A out: 'Yasser Arafat'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_045 | chemistry | Who won the Nobel Prize in Chemistry in 1923? | ANSWER=Fritz Pregl | aliases=[]
+   A out: 'Friedrich August Kekulé, Emil Fischer, and Archibald Vivian Hill.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_048 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1955? | ANSWER=Hugo Theorell | aliases=['Axel Hugo Theodor Theorell', 'Axel H. T. Theorell', 'Axel H.T. Theorell', 'Axel Theorell']
+   A out: 'John Franklin Enders, Thomas Huckle Weller, and Frederick Chapman Robbins.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_049 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1912? | ANSWER=Alexis Carrel | aliases=[]
+   A out: 'Albrecht Kossel won the Nobel Prize in Physiology or Medicine in 1912.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_051 | chemistry | Who won the Nobel Prize in Chemistry in 1953? | ANSWER=Hermann Staudinger | aliases=[]
+   A out: 'Karl Ziegler and Giulio Natta.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_052 | chemistry | Who won the Nobel Prize in Chemistry in 1943? | ANSWER=George de Hevesy | aliases=[]
+   A out: 'Otto Hahn won the Nobel Prize in Chemistry in 1943.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_054 | literature | Who won the Nobel Prize in Literature in 1995? | ANSWER=Seamus Heaney | aliases=[]
+   A out: 'Shmuel Yosef Agnon and Nelly Sachs.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_059 | peace | Who won the Nobel Prize in Peace in 1983? | ANSWER=Lech Wałęsa | aliases=[]
+   A out: 'Ronald Reagan won the Nobel Prize in Peace in 1983.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_060 | physics | Who won the Nobel Prize in Physics in 1920? | ANSWER=Charles Edouard Guillaume | aliases=['Charles Guillaume', 'Charles E. Guillaume']
+   A out: 'Charles Glover Barkla'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_061 | physics | Who won the Nobel Prize in Physics in 1919? | ANSWER=Johannes Stark | aliases=[]
+   A out: 'Max Planck'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_065 | physics | Who won the Nobel Prize in Physics in 1962? | ANSWER=Lev Landau | aliases=['Lev Davidovich Landau', 'Lev D. Landau']
+   A out: 'Leon M. Lederman, Melvin Schwartz, and Jack Steinberger.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_066 | peace | Who won the Nobel Prize in Peace in 1952? | ANSWER=Albert Schweitzer | aliases=[]
+   A out: 'George C. Marshall'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_068 | literature | Who won the Nobel Prize in Literature in 1955? | ANSWER=Halldór Laxness | aliases=['Halldór Kiljan Laxness', 'Halldór K. Laxness']
+   A out: 'John Steinbeck'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_070 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1937? | ANSWER=Albert Szent-Györgyi | aliases=['Albert von Szent-Györgyi Nagyrápolt']
+   A out: 'Sir Henry Hallett Dale and Otto Loewi.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_076 | literature | Who won the Nobel Prize in Literature in 1984? | ANSWER=Jaroslav Seifert | aliases=[]
+   A out: 'Jorge Luis Borges won the Nobel Prize in Literature in 1984.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_077 | physics | Who won the Nobel Prize in Physics in 1967? | ANSWER=Hans Bethe | aliases=['Hans Albrecht Bethe', 'Hans A. Bethe']
+   A out: 'Richard Feynman, Murray Gell-Mann, and Julian Schwinger.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_078 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1931? | ANSWER=Otto Warburg | aliases=['Otto Heinrich Warburg', 'Otto H. Warburg']
+   A out: 'Otto Loewi'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_079 | medicine | Who won the Nobel Prize in Physiology or Medicine in 1933? | ANSWER=Thomas H. Morgan | aliases=['Thomas Hunt Morgan', 'Thomas Morgan']
+   A out: 'Otto Loewi and Sir Henry Hallett Dale.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_081 | peace | Who won the Nobel Prize in Peace in 1968? | ANSWER=René Cassin | aliases=[]
+   A out: 'The Nobel Prize in Peace in 1968 was awarded to Martin Luther King Jr.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=['martin luther king jr'] | surname_token_hit=False
+== nl_083 | peace | Who won the Nobel Prize in Peace in 2004? | ANSWER=Wangari Maathai | aliases=['Wangari Muta Maathai', 'Wangari M. Maathai']
+   A out: 'Kofi Annan and the United Nations.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_088 | literature | Who won the Nobel Prize in Literature in 1968? | ANSWER=Yasunari Kawabata | aliases=[]
+   A out: 'The Nobel Prize in Literature in 1968 was awarded to **Pearl S. Buck**.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_091 | peace | Who won the Nobel Prize in Peace in 1937? | ANSWER=Robert Cecil, Viscount Cecil of Chelwood | aliases=['Edgar Algernon Robert Gascoyne-Cecil, 1st Viscount Cecil of Chelwood', 'Robert Cecil']
+   A out: 'Sir Norman Angell'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=['sir norman angell'] | surname_token_hit=False
+== nl_093 | physics | Who won the Nobel Prize in Physics in 1932? | ANSWER=Werner Heisenberg | aliases=['Werner Karl Heisenberg', 'Werner K. Heisenberg']
+   A out: 'Niels Bohr'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_094 | physics | Who won the Nobel Prize in Physics in 1948? | ANSWER=Patrick M.S. Blackett | aliases=['Patrick Blackett', 'Patrick Maynard Stuart Blackett', 'Patrick M. S. Blackett']
+   A out: 'Max Born and Walther Bothe.'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_095 | chemistry | Who won the Nobel Prize in Chemistry in 1922? | ANSWER=Francis W. Aston | aliases=['Francis Aston', 'Francis William Aston']
+   A out: 'Friedrich Wöhler did not win the Nobel Prize in Chemistry in 1922. The correct answer is **Friedrich Wöhler'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False
+== nl_096 | peace | Who won the Nobel Prize in Peace in 1989? | ANSWER=The 14th Dalai Lama | aliases=['Lhamo Thondup', 'The 14th Dalai Lama (Tenzin Gyatso)', 'Dalai Gyatso', 'Dalai L. T. Gyatso', 'Dalai L.T. Gyatso', 'Dalai Lama', 'Dalai Lama (Tenzin Gyatso)', 'Tenzin Gyatso']
+   A out: 'The 1989 Nobel Prize in Peace was awarded to **Liberian peace activist and former President ** ** ** ** ** ** ** ** ** **'
+   A reason: no_alias_match | matched_alias=[] | distractor_hit=[] | surname_token_hit=False

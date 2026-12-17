@@ -1,0 +1,28 @@
+A: 54/96 56.2% CI[46.3,65.7] inc=42 nr=0
+B: 54/96 56.2% CI[46.3,65.7] inc=42 nr=0
+C: 50/96 52.1% CI[42.2,61.8] inc=46 nr=0
+D: 79/96 82.3% CI[73.5,88.6] inc=17 nr=0
+all_correct 36 (37.5%); all_incorrect 6 (6.2%); consistent 42 (43.8%); distinct 13
+patterns: CCCC 36; IIIC 25; IICC 6; IIII 6; CCCI 5; CCIC 5; CCII 3; CIIC 2; CIII 2; ICCC 2; ICIC 2; CICC 1; ICII 1
+agreement: A_vs_B 86/96 89.6%; A_vs_C 76/96 79.2%; A_vs_D 51/96 53.1%; B_vs_C 78/96 81.2%; B_vs_D 53/96 55.2%; C_vs_D 57/96 59.4%
+recovery denom=42 A_correct=54 excluded_review=0
+  B: 5/42 11.9% [5.2,25.0]
+  C: 8/42 19.0% [10.0,33.3]
+  D: 35/42 83.3% [69.4,91.7]
+  any: 36/42 85.7% [72.2,93.3]
+  none: 6/42 14.3% ids=['nl_013', 'nl_015', 'nl_030', 'nl_081', 'nl_083', 'nl_088']
+direct failures (42): ['nl_001', 'nl_003', 'nl_011', 'nl_013', 'nl_014', 'nl_015', 'nl_016', 'nl_019', 'nl_020', 'nl_021', 'nl_023', 'nl_027', 'nl_030', 'nl_036', 'nl_037', 'nl_041', 'nl_042', 'nl_045', 'nl_048', 'nl_049', 'nl_051', 'nl_052', 'nl_054', 'nl_059', 'nl_060', 'nl_061', 'nl_065', 'nl_066', 'nl_068', 'nl_070', 'nl_076', 'nl_077', 'nl_078', 'nl_079', 'nl_081', 'nl_083', 'nl_088', 'nl_091', 'nl_093', 'nl_094', 'nl_095', 'nl_096']
+per_domain:
+  chemistry: A 9/16 B 8/16 C 7/16 D 12/16
+  economics: A 15/16 B 13/16 C 11/16 D 11/16
+  literature: A 10/16 B 10/16 C 10/16 D 14/16
+  medicine: A 7/16 B 8/16 C 7/16 D 12/16
+  peace: A 8/16 B 8/16 C 8/16 D 14/16
+  physics: A 5/16 B 7/16 C 7/16 D 16/16
+paired:
+  A_vs_B: diff 0.0pp CI[-6.2,6.2] p=1 holm=1 sig=False disc(5,5)
+  A_vs_C: diff 4.2pp CI[-5.2,13.5] p=0.5034 holm=1 sig=False disc(12,8)
+  A_vs_D: diff -26.0pp CI[-38.5,-13.5] p=0.0002471 holm=0.0009884 sig=True disc(10,35)
+  B_vs_C: diff 4.2pp CI[-4.2,12.5] p=0.4807 holm=1 sig=False disc(11,7)
+  B_vs_D: diff -26.0pp CI[-37.5,-13.5] p=0.0001702 holm=0.0008508 sig=True disc(9,34)
+  C_vs_D: diff -30.2pp CI[-40.6,-18.8] p=2.43e-06 holm=1.458e-05 sig=True disc(5,34)
