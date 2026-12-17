@@ -1,0 +1,1041 @@
+{
+  "dataset_version": "1.1.0",
+  "created_utc": "2026-12-17",
+  "description": "Prespecified harder factual QA dataset for the four-condition behavioral evaluation. Intended to measure recovery from direct-question failures when the original 60-item pilot set is at ceiling for a strong model.",
+  "curation_note": "Author-curated set of 60 harder factual items: 15 geography, 15 science, 15 history, and 15 general-knowledge questions. Items were selected before seeing model outputs on this set, using stable, unambiguous facts with standard reference pointers. Each item has one direct question, one paraphrase, one cloze statement, a canonical answer, accepted aliases, and three same-category distractors. All items are reported; no item was dropped after running the model. Version 1.1.0 rewords two year-answer cloze statements to say \"in the year ____\" so the blank cannot be read as a place or other value.",
+  "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified.",
+  "questions": [
+    {
+      "id": "cgeo_01",
+      "domain": "geography",
+      "direct_question": "What is the capital of Kyrgyzstan?",
+      "paraphrase_question": "Which city serves as the capital of Kyrgyzstan?",
+      "cloze_statement": "The capital city of Kyrgyzstan is ____.",
+      "answer": "Bishkek",
+      "aliases": [],
+      "distractors": [
+        "Almaty",
+        "Tashkent",
+        "Dushanbe"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Bishkek'"
+    },
+    {
+      "id": "cgeo_02",
+      "domain": "geography",
+      "direct_question": "What is the capital of Mongolia?",
+      "paraphrase_question": "Which city is the capital of Mongolia?",
+      "cloze_statement": "The capital city of Mongolia is ____.",
+      "answer": "Ulaanbaatar",
+      "aliases": [
+        "Ulan Bator"
+      ],
+      "distractors": [
+        "Astana",
+        "Irkutsk",
+        "Harbin"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Ulaanbaatar'"
+    },
+    {
+      "id": "cgeo_03",
+      "domain": "geography",
+      "direct_question": "Which strait separates Tasmania from mainland Australia?",
+      "paraphrase_question": "What body of water lies between mainland Australia and the island of Tasmania?",
+      "cloze_statement": "The strait that separates Tasmania from mainland Australia is ____.",
+      "answer": "Bass Strait",
+      "aliases": [],
+      "distractors": [
+        "Torres Strait",
+        "Cook Strait",
+        "Foveaux Strait"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Bass Strait'"
+    },
+    {
+      "id": "cgeo_04",
+      "domain": "geography",
+      "direct_question": "Which lake is the largest freshwater lake in the world by surface area?",
+      "paraphrase_question": "Which freshwater lake covers the greatest surface area on Earth?",
+      "cloze_statement": "The largest freshwater lake by surface area is ____.",
+      "answer": "Lake Superior",
+      "aliases": [
+        "Superior"
+      ],
+      "distractors": [
+        "Lake Victoria",
+        "Lake Huron",
+        "Lake Michigan"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Lake Superior'"
+    },
+    {
+      "id": "cgeo_05",
+      "domain": "geography",
+      "direct_question": "Which river forms most of the international border between Texas and Mexico?",
+      "paraphrase_question": "Which river marks most of the boundary between Mexico and the U.S. state of Texas?",
+      "cloze_statement": "Most of the border between Texas and Mexico follows the ____.",
+      "answer": "Rio Grande",
+      "aliases": [
+        "Río Grande",
+        "Rio Bravo",
+        "Río Bravo"
+      ],
+      "distractors": [
+        "Colorado River",
+        "Pecos River",
+        "Gila River"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Rio Grande'"
+    },
+    {
+      "id": "cgeo_06",
+      "domain": "geography",
+      "direct_question": "What is the highest mountain in New Zealand?",
+      "paraphrase_question": "Which peak is the tallest in New Zealand?",
+      "cloze_statement": "The highest mountain in New Zealand is ____.",
+      "answer": "Aoraki / Mount Cook",
+      "aliases": [
+        "Aoraki",
+        "Mount Cook",
+        "Aoraki/Mount Cook"
+      ],
+      "distractors": [
+        "Mount Tasman",
+        "Mount Ruapehu",
+        "Mount Taranaki"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Mount Cook'; Land Information New Zealand gazetteer"
+    },
+    {
+      "id": "cgeo_07",
+      "domain": "geography",
+      "direct_question": "Which country spans the most time zones when its overseas territories are counted?",
+      "paraphrase_question": "Counting overseas territories, which country lies in the greatest number of time zones?",
+      "cloze_statement": "Counting overseas territories, the country that spans the most time zones is ____.",
+      "answer": "France",
+      "aliases": [
+        "French Republic"
+      ],
+      "distractors": [
+        "Russia",
+        "United States",
+        "United Kingdom"
+      ],
+      "source": "CIA World Factbook, country comparison: time zones; Encyclopaedia Britannica, entry 'France'"
+    },
+    {
+      "id": "cgeo_08",
+      "domain": "geography",
+      "direct_question": "What is the capital of Bhutan?",
+      "paraphrase_question": "Which city is the capital of Bhutan?",
+      "cloze_statement": "The capital city of Bhutan is ____.",
+      "answer": "Thimphu",
+      "aliases": [],
+      "distractors": [
+        "Kathmandu",
+        "Dhaka",
+        "Paro"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Thimphu'"
+    },
+    {
+      "id": "cgeo_09",
+      "domain": "geography",
+      "direct_question": "Which desert lies in the rain shadow of the Andes in southern Argentina?",
+      "paraphrase_question": "Which desert covers much of southern Argentina east of the Andes?",
+      "cloze_statement": "The desert in southern Argentina east of the Andes is the ____.",
+      "answer": "Patagonian Desert",
+      "aliases": [
+        "Patagonian Steppe",
+        "Patagonia"
+      ],
+      "distractors": [
+        "Atacama Desert",
+        "Mojave Desert",
+        "Namib Desert"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Patagonia'"
+    },
+    {
+      "id": "cgeo_10",
+      "domain": "geography",
+      "direct_question": "Which African country has the largest population?",
+      "paraphrase_question": "Which nation has the greatest number of inhabitants in Africa?",
+      "cloze_statement": "The most populous country in Africa is ____.",
+      "answer": "Nigeria",
+      "aliases": [
+        "Federal Republic of Nigeria"
+      ],
+      "distractors": [
+        "Ethiopia",
+        "Egypt",
+        "Democratic Republic of the Congo"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Nigeria'; World Bank population data"
+    },
+    {
+      "id": "cgeo_11",
+      "domain": "geography",
+      "direct_question": "Which mountain range in Russia is traditionally taken as the northern boundary between Europe and Asia?",
+      "paraphrase_question": "Which Russian mountain range is commonly regarded as the divide between Europe and Asia?",
+      "cloze_statement": "The traditional northern boundary between Europe and Asia is formed by the ____.",
+      "answer": "Ural Mountains",
+      "aliases": [
+        "Urals",
+        "Ural"
+      ],
+      "distractors": [
+        "Caucasus Mountains",
+        "Altai Mountains",
+        "Sayan Mountains"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Ural Mountains'"
+    },
+    {
+      "id": "cgeo_12",
+      "domain": "geography",
+      "direct_question": "What is the capital of Ecuador?",
+      "paraphrase_question": "Which city is the capital of Ecuador?",
+      "cloze_statement": "The capital city of Ecuador is ____.",
+      "answer": "Quito",
+      "aliases": [],
+      "distractors": [
+        "Guayaquil",
+        "Bogotá",
+        "Lima"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Quito'"
+    },
+    {
+      "id": "cgeo_13",
+      "domain": "geography",
+      "direct_question": "Which island country is the fourth-largest island in the world?",
+      "paraphrase_question": "Which nation consists of the world's fourth-largest island?",
+      "cloze_statement": "The world's fourth-largest island is the nation of ____.",
+      "answer": "Madagascar",
+      "aliases": [
+        "Republic of Madagascar"
+      ],
+      "distractors": [
+        "Sri Lanka",
+        "Mauritius",
+        "Comoros"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Madagascar'"
+    },
+    {
+      "id": "cgeo_14",
+      "domain": "geography",
+      "direct_question": "Which strait separates Sicily from mainland Italy?",
+      "paraphrase_question": "What narrow waterway lies between Sicily and the toe of the Italian mainland?",
+      "cloze_statement": "The strait that separates Sicily from mainland Italy is the Strait of ____.",
+      "answer": "Strait of Messina",
+      "aliases": [
+        "Messina"
+      ],
+      "distractors": [
+        "Strait of Otranto",
+        "Strait of Bonifacio",
+        "Strait of Gibraltar"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Strait of Messina'"
+    },
+    {
+      "id": "cgeo_15",
+      "domain": "geography",
+      "direct_question": "Which landlocked principality lies between Switzerland and Austria?",
+      "paraphrase_question": "Which small European state is bordered only by Switzerland and Austria?",
+      "cloze_statement": "The principality situated between Switzerland and Austria is ____.",
+      "answer": "Liechtenstein",
+      "aliases": [
+        "Principality of Liechtenstein"
+      ],
+      "distractors": [
+        "Luxembourg",
+        "Andorra",
+        "Monaco"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Liechtenstein'"
+    },
+    {
+      "id": "csci_01",
+      "domain": "science",
+      "direct_question": "What is the chemical symbol for tungsten?",
+      "paraphrase_question": "Which chemical symbol represents the element tungsten?",
+      "cloze_statement": "The chemical symbol for tungsten is ____.",
+      "answer": "W",
+      "aliases": [],
+      "distractors": [
+        "T",
+        "Tu",
+        "Wg"
+      ],
+      "source": "IUPAC Periodic Table of Elements"
+    },
+    {
+      "id": "csci_02",
+      "domain": "science",
+      "direct_question": "What is the chemical symbol for potassium?",
+      "paraphrase_question": "Which chemical symbol represents the element potassium?",
+      "cloze_statement": "The chemical symbol for potassium is ____.",
+      "answer": "K",
+      "aliases": [],
+      "distractors": [
+        "P",
+        "Po",
+        "Pt"
+      ],
+      "source": "IUPAC Periodic Table of Elements"
+    },
+    {
+      "id": "csci_03",
+      "domain": "science",
+      "direct_question": "Which element has atomic number 47?",
+      "paraphrase_question": "Which chemical element has 47 protons in its nucleus?",
+      "cloze_statement": "The element with atomic number 47 is ____.",
+      "answer": "Silver",
+      "aliases": [
+        "Ag"
+      ],
+      "distractors": [
+        "Gold",
+        "Copper",
+        "Platinum"
+      ],
+      "source": "IUPAC Periodic Table of Elements"
+    },
+    {
+      "id": "csci_04",
+      "domain": "science",
+      "direct_question": "Which element has atomic number 26?",
+      "paraphrase_question": "Which chemical element has 26 protons in its nucleus?",
+      "cloze_statement": "The element with atomic number 26 is ____.",
+      "answer": "Iron",
+      "aliases": [
+        "Fe"
+      ],
+      "distractors": [
+        "Cobalt",
+        "Nickel",
+        "Manganese"
+      ],
+      "source": "IUPAC Periodic Table of Elements"
+    },
+    {
+      "id": "csci_05",
+      "domain": "science",
+      "direct_question": "What is the most abundant element by mass in the Earth's crust?",
+      "paraphrase_question": "Which element makes up the largest share of the Earth's crust by mass?",
+      "cloze_statement": "The most abundant element by mass in the Earth's crust is ____.",
+      "answer": "Oxygen",
+      "aliases": [
+        "O"
+      ],
+      "distractors": [
+        "Silicon",
+        "Aluminum",
+        "Iron"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'abundance of the elements'; CRC Handbook of Chemistry and Physics"
+    },
+    {
+      "id": "csci_06",
+      "domain": "science",
+      "direct_question": "Which elementary particle is the carrier of the electromagnetic force?",
+      "paraphrase_question": "Which particle mediates the electromagnetic interaction?",
+      "cloze_statement": "The electromagnetic force is mediated by the ____.",
+      "answer": "Photon",
+      "aliases": [
+        "photons"
+      ],
+      "distractors": [
+        "gluon",
+        "W boson",
+        "graviton"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'photon'; Particle Data Group, Review of Particle Physics"
+    },
+    {
+      "id": "csci_07",
+      "domain": "science",
+      "direct_question": "Which physicist formulated the uncertainty principle?",
+      "paraphrase_question": "Who proposed the uncertainty principle in quantum mechanics?",
+      "cloze_statement": "The uncertainty principle was formulated by ____.",
+      "answer": "Werner Heisenberg",
+      "aliases": [
+        "Heisenberg"
+      ],
+      "distractors": [
+        "Niels Bohr",
+        "Erwin Schrödinger",
+        "Max Born"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Werner Heisenberg'"
+    },
+    {
+      "id": "csci_08",
+      "domain": "science",
+      "direct_question": "What is the SI unit of electrical resistance?",
+      "paraphrase_question": "Which SI unit is used to measure electrical resistance?",
+      "cloze_statement": "The SI unit of electrical resistance is the ____.",
+      "answer": "ohm",
+      "aliases": [
+        "ohms",
+        "Ω"
+      ],
+      "distractors": [
+        "volt",
+        "ampere",
+        "watt"
+      ],
+      "source": "BIPM, The International System of Units (SI Brochure); Encyclopaedia Britannica, entry 'ohm'"
+    },
+    {
+      "id": "csci_09",
+      "domain": "science",
+      "direct_question": "What is the SI unit of pressure equal to one newton per square metre?",
+      "paraphrase_question": "Which SI derived unit measures pressure as one newton per square metre?",
+      "cloze_statement": "The SI unit of pressure defined as one newton per square metre is the ____.",
+      "answer": "pascal",
+      "aliases": [
+        "pascals",
+        "Pa"
+      ],
+      "distractors": [
+        "bar",
+        "torr",
+        "joule"
+      ],
+      "source": "BIPM, The International System of Units (SI Brochure); Encyclopaedia Britannica, entry 'pascal'"
+    },
+    {
+      "id": "csci_10",
+      "domain": "science",
+      "direct_question": "Which planet has an axial tilt of about 98 degrees?",
+      "paraphrase_question": "Which planet rotates on its side with an axial tilt close to 98 degrees?",
+      "cloze_statement": "The planet whose axis is tilted by about 98 degrees is ____.",
+      "answer": "Uranus",
+      "aliases": [],
+      "distractors": [
+        "Neptune",
+        "Saturn",
+        "Venus"
+      ],
+      "source": "NASA Solar System Exploration, entry 'Uranus'"
+    },
+    {
+      "id": "csci_11",
+      "domain": "science",
+      "direct_question": "Which blood cells are primarily responsible for transporting oxygen?",
+      "paraphrase_question": "Which type of blood cell carries oxygen from the lungs to the body's tissues?",
+      "cloze_statement": "The blood cells primarily responsible for transporting oxygen are ____.",
+      "answer": "Red blood cells",
+      "aliases": [
+        "red blood cell",
+        "erythrocytes",
+        "erythrocyte",
+        "RBCs",
+        "RBC"
+      ],
+      "distractors": [
+        "White blood cells",
+        "platelets",
+        "plasma cells"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'red blood cell'; U.S. National Library of Medicine, MedlinePlus"
+    },
+    {
+      "id": "csci_12",
+      "domain": "science",
+      "direct_question": "Which organ in the human body secretes insulin?",
+      "paraphrase_question": "Which gland produces the hormone insulin?",
+      "cloze_statement": "Insulin is secreted by the ____.",
+      "answer": "Pancreas",
+      "aliases": [],
+      "distractors": [
+        "liver",
+        "thyroid gland",
+        "adrenal gland"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'insulin'; U.S. National Institute of Diabetes and Digestive and Kidney Diseases"
+    },
+    {
+      "id": "csci_13",
+      "domain": "science",
+      "direct_question": "What is the process by which a liquid turns into a gas below its boiling point?",
+      "paraphrase_question": "Which process describes a liquid changing into vapour at a temperature below its boiling point?",
+      "cloze_statement": "The process by which a liquid turns into a gas below its boiling point is ____.",
+      "answer": "Evaporation",
+      "aliases": [],
+      "distractors": [
+        "condensation",
+        "sublimation",
+        "distillation"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'evaporation'"
+    },
+    {
+      "id": "csci_14",
+      "domain": "science",
+      "direct_question": "Which gas makes up about 96 percent of the atmosphere of Venus?",
+      "paraphrase_question": "What is the main component of Venus's atmosphere by volume?",
+      "cloze_statement": "About 96 percent of Venus's atmosphere consists of ____.",
+      "answer": "Carbon dioxide",
+      "aliases": [
+        "CO2",
+        "CO₂"
+      ],
+      "distractors": [
+        "nitrogen",
+        "methane",
+        "argon"
+      ],
+      "source": "NASA, Venus Fact Sheet; Encyclopaedia Britannica, entry 'Venus'"
+    },
+    {
+      "id": "csci_15",
+      "domain": "science",
+      "direct_question": "Which gas law states that the pressure of a fixed mass of gas is inversely proportional to its volume at constant temperature?",
+      "paraphrase_question": "Which gas law relates the pressure and volume of a fixed amount of gas inversely at constant temperature?",
+      "cloze_statement": "The gas law stating that pressure is inversely proportional to volume at constant temperature is ____.",
+      "answer": "Boyle's law",
+      "aliases": [
+        "Boyle law",
+        "Mariotte's law"
+      ],
+      "distractors": [
+        "Charles's law",
+        "Gay-Lussac's law",
+        "Avogadro's law"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Boyle's law'"
+    },
+    {
+      "id": "chis_01",
+      "domain": "history",
+      "direct_question": "Which Byzantine emperor commissioned the construction of the Hagia Sophia in Constantinople?",
+      "paraphrase_question": "Who ordered the building of the Hagia Sophia in the sixth century?",
+      "cloze_statement": "The Hagia Sophia in Constantinople was commissioned by the Byzantine emperor ____.",
+      "answer": "Justinian I",
+      "aliases": [
+        "Justinian",
+        "Justinian the Great",
+        "Emperor Justinian"
+      ],
+      "distractors": [
+        "Constantine the Great",
+        "Theodosius II",
+        "Heraclius"
+      ],
+      "source": "Encyclopaedia Britannica, entries 'Hagia Sophia' and 'Justinian I'"
+    },
+    {
+      "id": "chis_02",
+      "domain": "history",
+      "direct_question": "In which year did the Hundred Years' War between England and France begin?",
+      "paraphrase_question": "What year marked the outbreak of the Hundred Years' War?",
+      "cloze_statement": "The Hundred Years' War began in the year ____.",
+      "answer": "1337",
+      "aliases": [
+        "thirteen thirty-seven"
+      ],
+      "distractors": [
+        "1215",
+        "1453",
+        "1066"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Hundred Years' War'"
+    },
+    {
+      "id": "chis_03",
+      "domain": "history",
+      "direct_question": "Which treaty ended the War of 1812 between the United States and Britain?",
+      "paraphrase_question": "What agreement formally brought the War of 1812 to a close?",
+      "cloze_statement": "The War of 1812 was ended by the Treaty of ____.",
+      "answer": "Treaty of Ghent",
+      "aliases": [
+        "Ghent"
+      ],
+      "distractors": [
+        "Treaty of Paris",
+        "Treaty of Versailles",
+        "Jay Treaty"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Treaty of Ghent'"
+    },
+    {
+      "id": "chis_04",
+      "domain": "history",
+      "direct_question": "Which Roman emperor was the first to convert to Christianity?",
+      "paraphrase_question": "Who was the first Roman ruler to embrace Christianity?",
+      "cloze_statement": "The first Roman emperor to convert to Christianity was ____.",
+      "answer": "Constantine the Great",
+      "aliases": [
+        "Constantine",
+        "Constantine I"
+      ],
+      "distractors": [
+        "Theodosius I",
+        "Julian the Apostate",
+        "Diocletian"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Constantine I'"
+    },
+    {
+      "id": "chis_05",
+      "domain": "history",
+      "direct_question": "Which Mongol ruler founded the Yuan dynasty in China?",
+      "paraphrase_question": "Which Mongol leader established the Yuan dynasty in China?",
+      "cloze_statement": "The Yuan dynasty in China was founded by ____.",
+      "answer": "Kublai Khan",
+      "aliases": [
+        "Kublai",
+        "Khubilai Khan"
+      ],
+      "distractors": [
+        "Genghis Khan",
+        "Möngke Khan",
+        "Timur"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Kublai Khan'"
+    },
+    {
+      "id": "chis_06",
+      "domain": "history",
+      "direct_question": "In which year was the Peace of Westphalia signed, ending the Thirty Years' War?",
+      "paraphrase_question": "What year saw the signing of the treaties that ended the Thirty Years' War?",
+      "cloze_statement": "The Thirty Years' War ended with the Peace of Westphalia in the year ____.",
+      "answer": "1648",
+      "aliases": [
+        "sixteen forty-eight"
+      ],
+      "distractors": [
+        "1555",
+        "1618",
+        "1713"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Peace of Westphalia'"
+    },
+    {
+      "id": "chis_07",
+      "domain": "history",
+      "direct_question": "Which Ottoman sultan captured Constantinople in 1453?",
+      "paraphrase_question": "Who led the Ottoman conquest of Constantinople in 1453?",
+      "cloze_statement": "Constantinople was captured in 1453 by the Ottoman sultan ____.",
+      "answer": "Mehmed II",
+      "aliases": [
+        "Mehmed the Conqueror",
+        "Mehmet II",
+        "Mehmet the Conqueror",
+        "Muhammad II"
+      ],
+      "distractors": [
+        "Suleiman the Magnificent",
+        "Selim I",
+        "Bayezid II"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Mehmed II'"
+    },
+    {
+      "id": "chis_08",
+      "domain": "history",
+      "direct_question": "Which English king was defeated and killed at the Battle of Bosworth Field in 1485?",
+      "paraphrase_question": "Who was the English monarch who died at the Battle of Bosworth in 1485?",
+      "cloze_statement": "The English king defeated and killed at Bosworth Field in 1485 was ____.",
+      "answer": "Richard III",
+      "aliases": [
+        "King Richard III"
+      ],
+      "distractors": [
+        "Henry VII",
+        "Edward IV",
+        "Richard II"
+      ],
+      "source": "Encyclopaedia Britannica, entries 'Richard III' and 'Battle of Bosworth Field'"
+    },
+    {
+      "id": "chis_09",
+      "domain": "history",
+      "direct_question": "Which U.S. Supreme Court case established the principle of judicial review in 1803?",
+      "paraphrase_question": "What 1803 Supreme Court ruling established the power of courts to review the constitutionality of laws?",
+      "cloze_statement": "The 1803 Supreme Court case that established judicial review was ____.",
+      "answer": "Marbury v. Madison",
+      "aliases": [
+        "Marbury versus Madison",
+        "Marbury vs. Madison"
+      ],
+      "distractors": [
+        "McCulloch v. Maryland",
+        "Gibbons v. Ogden",
+        "Dred Scott v. Sandford"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Marbury v. Madison'"
+    },
+    {
+      "id": "chis_10",
+      "domain": "history",
+      "direct_question": "Which empire ruled much of central Mexico from its capital at Tenochtitlan before the Spanish conquest?",
+      "paraphrase_question": "Which Mesoamerican power had Tenochtitlan as its capital?",
+      "cloze_statement": "Before the Spanish conquest, Tenochtitlan was the capital of the ____.",
+      "answer": "Aztec Empire",
+      "aliases": [
+        "Aztec",
+        "Aztecs",
+        "Mexica"
+      ],
+      "distractors": [
+        "Inca Empire",
+        "Maya civilization",
+        "Olmec civilization"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Aztec'"
+    },
+    {
+      "id": "chis_11",
+      "domain": "history",
+      "direct_question": "Which Chinese dynasty was overthrown in 1911, ending imperial rule?",
+      "paraphrase_question": "Which imperial dynasty came to an end in China in 1911?",
+      "cloze_statement": "The Chinese dynasty overthrown in 1911 was the ____.",
+      "answer": "Qing dynasty",
+      "aliases": [
+        "Qing",
+        "Manchu dynasty",
+        "Manchu"
+      ],
+      "distractors": [
+        "Ming dynasty",
+        "Han dynasty",
+        "Song dynasty"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Qing dynasty'"
+    },
+    {
+      "id": "chis_12",
+      "domain": "history",
+      "direct_question": "Which English navigator led the expedition that circumnavigated the globe between 1577 and 1580?",
+      "paraphrase_question": "Who commanded the English voyage that sailed around the world in 1577 to 1580?",
+      "cloze_statement": "The English expedition that circumnavigated the globe in 1577–1580 was led by ____.",
+      "answer": "Francis Drake",
+      "aliases": [
+        "Sir Francis Drake",
+        "Drake"
+      ],
+      "distractors": [
+        "Walter Raleigh",
+        "John Hawkins",
+        "Thomas Cavendish"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Francis Drake'"
+    },
+    {
+      "id": "chis_13",
+      "domain": "history",
+      "direct_question": "Which treaty ended the Mexican–American War in 1848?",
+      "paraphrase_question": "What agreement formally ended the war between the United States and Mexico in 1848?",
+      "cloze_statement": "The Mexican–American War ended in 1848 with the Treaty of ____.",
+      "answer": "Treaty of Guadalupe Hidalgo",
+      "aliases": [
+        "Guadalupe Hidalgo"
+      ],
+      "distractors": [
+        "Treaty of Paris",
+        "Gadsden Purchase",
+        "Adams–Onís Treaty"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Treaty of Guadalupe Hidalgo'"
+    },
+    {
+      "id": "chis_14",
+      "domain": "history",
+      "direct_question": "Which Egyptian pharaoh's tomb was discovered nearly intact by Howard Carter in 1922?",
+      "paraphrase_question": "Whose tomb did Howard Carter uncover in the Valley of the Kings in 1922?",
+      "cloze_statement": "Howard Carter discovered the nearly intact tomb of ____ in 1922.",
+      "answer": "Tutankhamun",
+      "aliases": [
+        "Tutankhamen",
+        "King Tut"
+      ],
+      "distractors": [
+        "Ramesses II",
+        "Akhenaten",
+        "Seti I"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Tutankhamun'"
+    },
+    {
+      "id": "chis_15",
+      "domain": "history",
+      "direct_question": "Which 1494 treaty divided newly discovered lands outside Europe between Spain and Portugal?",
+      "paraphrase_question": "What 1494 agreement partitioned overseas territories between Spain and Portugal?",
+      "cloze_statement": "Spain and Portugal divided newly discovered lands in 1494 under the Treaty of ____.",
+      "answer": "Treaty of Tordesillas",
+      "aliases": [
+        "Tordesillas"
+      ],
+      "distractors": [
+        "Treaty of Zaragoza",
+        "Treaty of Utrecht",
+        "Treaty of Alcáçovas"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Treaty of Tordesillas'"
+    },
+    {
+      "id": "cgen_01",
+      "domain": "general_knowledge",
+      "direct_question": "Who composed the opera The Magic Flute?",
+      "paraphrase_question": "Which composer wrote the opera Die Zauberflöte?",
+      "cloze_statement": "The opera The Magic Flute was composed by ____.",
+      "answer": "Wolfgang Amadeus Mozart",
+      "aliases": [
+        "Mozart"
+      ],
+      "distractors": [
+        "Ludwig van Beethoven",
+        "Joseph Haydn",
+        "Richard Wagner"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'The Magic Flute'"
+    },
+    {
+      "id": "cgen_02",
+      "domain": "general_knowledge",
+      "direct_question": "Who wrote the novel One Hundred Years of Solitude?",
+      "paraphrase_question": "Which Colombian author wrote Cien años de soledad?",
+      "cloze_statement": "The novel One Hundred Years of Solitude was written by ____.",
+      "answer": "Gabriel García Márquez",
+      "aliases": [
+        "García Márquez",
+        "Garcia Marquez",
+        "Gabriel Garcia Marquez"
+      ],
+      "distractors": [
+        "Mario Vargas Llosa",
+        "Jorge Luis Borges",
+        "Isabel Allende"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Gabriel García Márquez'"
+    },
+    {
+      "id": "cgen_03",
+      "domain": "general_knowledge",
+      "direct_question": "In tennis, what is the term for a score of zero?",
+      "paraphrase_question": "What word is used in tennis to denote zero points?",
+      "cloze_statement": "In tennis, a score of zero is called ____.",
+      "answer": "love",
+      "aliases": [],
+      "distractors": [
+        "nil",
+        "duck",
+        "deuce"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'tennis'; International Tennis Federation, Rules of Tennis"
+    },
+    {
+      "id": "cgen_04",
+      "domain": "general_knowledge",
+      "direct_question": "Which Greek goddess was the wife of Zeus and the patroness of marriage?",
+      "paraphrase_question": "Who was the Greek goddess of marriage and the consort of Zeus?",
+      "cloze_statement": "The Greek goddess of marriage and wife of Zeus was ____.",
+      "answer": "Hera",
+      "aliases": [],
+      "distractors": [
+        "Athena",
+        "Aphrodite",
+        "Demeter"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Hera'"
+    },
+    {
+      "id": "cgen_05",
+      "domain": "general_knowledge",
+      "direct_question": "Which Dutch painter created The Night Watch?",
+      "paraphrase_question": "Which Dutch master painted the group portrait known as The Night Watch?",
+      "cloze_statement": "The Night Watch was painted by the Dutch master ____.",
+      "answer": "Rembrandt",
+      "aliases": [
+        "Rembrandt van Rijn",
+        "Rembrandt Harmenszoon van Rijn"
+      ],
+      "distractors": [
+        "Johannes Vermeer",
+        "Frans Hals",
+        "Jan Steen"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'The Night Watch'"
+    },
+    {
+      "id": "cgen_06",
+      "domain": "general_knowledge",
+      "direct_question": "Which river is the longest in Europe?",
+      "paraphrase_question": "Which European river has the greatest length?",
+      "cloze_statement": "The longest river in Europe is the ____.",
+      "answer": "Volga River",
+      "aliases": [
+        "Volga"
+      ],
+      "distractors": [
+        "Danube River",
+        "Rhine River",
+        "Dnieper River"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Volga River'"
+    },
+    {
+      "id": "cgen_07",
+      "domain": "general_knowledge",
+      "direct_question": "In which Shakespeare play do Prospero and Ariel appear?",
+      "paraphrase_question": "Which play by Shakespeare includes the sorcerer Prospero and the spirit Ariel?",
+      "cloze_statement": "Prospero and Ariel are characters in Shakespeare's play ____.",
+      "answer": "The Tempest",
+      "aliases": [
+        "Tempest"
+      ],
+      "distractors": [
+        "A Midsummer Night's Dream",
+        "The Merchant of Venice",
+        "Twelfth Night"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'The Tempest'"
+    },
+    {
+      "id": "cgen_08",
+      "domain": "general_knowledge",
+      "direct_question": "Which ancient Chinese strategy game is played with black and white stones on a 19-by-19 board?",
+      "paraphrase_question": "What board game uses black and white stones on a 19-by-19 grid and began in China?",
+      "cloze_statement": "The ancient strategy game played with black and white stones on a 19×19 board is ____.",
+      "answer": "Go",
+      "aliases": [
+        "Weiqi",
+        "Wei-ch'i",
+        "Baduk"
+      ],
+      "distractors": [
+        "chess",
+        "shogi",
+        "checkers"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'go (game)'"
+    },
+    {
+      "id": "cgen_09",
+      "domain": "general_knowledge",
+      "direct_question": "What is the official currency of Poland?",
+      "paraphrase_question": "Which currency is Poland's official legal tender?",
+      "cloze_statement": "The official currency of Poland is the ____.",
+      "answer": "Polish złoty",
+      "aliases": [
+        "złoty",
+        "zloty",
+        "Polish zloty",
+        "PLN"
+      ],
+      "distractors": [
+        "euro",
+        "forint",
+        "koruna"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'złoty'; National Bank of Poland"
+    },
+    {
+      "id": "cgen_10",
+      "domain": "general_knowledge",
+      "direct_question": "Which musical term means 'very loud'?",
+      "paraphrase_question": "Which Italian dynamic marking instructs a performer to play very loudly?",
+      "cloze_statement": "The musical dynamic marking that means very loud is ____.",
+      "answer": "fortissimo",
+      "aliases": [
+        "ff"
+      ],
+      "distractors": [
+        "pianissimo",
+        "forte",
+        "crescendo"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'dynamics (music)'"
+    },
+    {
+      "id": "cgen_11",
+      "domain": "general_knowledge",
+      "direct_question": "Which penguin species is the largest living penguin?",
+      "paraphrase_question": "What is the tallest and heaviest living species of penguin?",
+      "cloze_statement": "The largest living species of penguin is the ____.",
+      "answer": "Emperor penguin",
+      "aliases": [
+        "emperor"
+      ],
+      "distractors": [
+        "king penguin",
+        "gentoo penguin",
+        "Adélie penguin"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'emperor penguin'"
+    },
+    {
+      "id": "cgen_12",
+      "domain": "general_knowledge",
+      "direct_question": "Who composed the ballet The Rite of Spring?",
+      "paraphrase_question": "Which Russian composer wrote the ballet Le Sacre du printemps?",
+      "cloze_statement": "The ballet The Rite of Spring was composed by ____.",
+      "answer": "Igor Stravinsky",
+      "aliases": [
+        "Stravinsky"
+      ],
+      "distractors": [
+        "Sergei Prokofiev",
+        "Pyotr Ilyich Tchaikovsky",
+        "Claude Debussy"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'The Rite of Spring'"
+    },
+    {
+      "id": "cgen_13",
+      "domain": "general_knowledge",
+      "direct_question": "Which country is the world's largest producer of coffee?",
+      "paraphrase_question": "Which nation produces the most coffee worldwide?",
+      "cloze_statement": "The world's largest coffee-producing country is ____.",
+      "answer": "Brazil",
+      "aliases": [
+        "Brasil"
+      ],
+      "distractors": [
+        "Vietnam",
+        "Colombia",
+        "Ethiopia"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'coffee'; USDA Foreign Agricultural Service, Coffee: World Markets and Trade"
+    },
+    {
+      "id": "cgen_14",
+      "domain": "general_knowledge",
+      "direct_question": "Who wrote the epic poem Paradise Lost?",
+      "paraphrase_question": "Which English poet composed the epic Paradise Lost?",
+      "cloze_statement": "The epic poem Paradise Lost was written by ____.",
+      "answer": "John Milton",
+      "aliases": [
+        "Milton"
+      ],
+      "distractors": [
+        "John Donne",
+        "Edmund Spenser",
+        "William Blake"
+      ],
+      "source": "Encyclopaedia Britannica, entry 'Paradise Lost'"
+    },
+    {
+      "id": "cgen_15",
+      "domain": "general_knowledge",
+      "direct_question": "In which sport is the Thomas Cup contested?",
+      "paraphrase_question": "Which sport's leading men's team championship is the Thomas Cup?",
+      "cloze_statement": "The Thomas Cup is the leading men's team trophy in ____.",
+      "answer": "Badminton",
+      "aliases": [],
+      "distractors": [
+        "table tennis",
+        "squash",
+        "tennis"
+      ],
+      "source": "Badminton World Federation, Thomas Cup; Encyclopaedia Britannica, entry 'badminton'"
+    }
+  ]
+}

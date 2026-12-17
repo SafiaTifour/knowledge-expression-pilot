@@ -1,0 +1,1658 @@
+{
+  "dataset_version": "1.0.1",
+  "created_utc": "2026-12-17T11:51:40Z",
+  "domains": [
+    "physics",
+    "chemistry",
+    "medicine",
+    "literature",
+    "peace",
+    "economics"
+  ],
+  "description": "Niche-domain pilot dataset: sole recipients of the Nobel Prize and the Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel (asked as 'Nobel Prize in Economic Sciences'), 1901-2020. Six prize categories, 16 items each, 96 items total.",
+  "curation_note": "Built programmatically from the official Nobel Prize laureates API. Only year-category pairs with a single person laureate and portion '1' are used. Year-category pairs and persons in the earlier 48-item direct-only screening pool (results/dev_screening/nobel_candidates.json) are excluded, so these items were never screened on the model before the frozen four-condition run. Aliases are deterministic name variants: Nobel API known name, full name, given name plus family name, and first given name plus family name. Distractors are three other sole laureates from the same category, sampled deterministically and never sharing the answer surname. Paraphrase swaps 'won' for 'was awarded'; cloze blanks the laureate name. Version 1.0.1 adds middle-initial alias forms (for example 'Hans A. Bethe') and the curated alias 'Abiy Ahmed' for Abiy Ahmed Ali, after the first v1.0.0 run audit found these correct output forms were not being matched.",
+  "verification_statement": "Answers, names, and prize years come from the official Nobel Prize laureates API (api.nobelprize.org) and were checked programmatically for sole-laureate status. No independent human auditor reviewed the items, and the dataset is not independently verified beyond the API record.",
+  "questions": [
+    {
+      "id": "nl_001",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1924?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1924?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1924 was awarded to ____.",
+      "answer": "Willem Einthoven",
+      "aliases": [],
+      "distractors": [
+        "Sir Alexander Fleming",
+        "Robert W. Holley",
+        "Ralph M. Steinman"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 315, 1924 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_002",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1944?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1944?",
+      "cloze_statement": "The Nobel Prize in Physics in 1944 was awarded to ____.",
+      "answer": "Isidor Isaac Rabi",
+      "aliases": [
+        "Isidor Rabi",
+        "Isidor I. Rabi"
+      ],
+      "distractors": [
+        "Sin-Itiro Tomonaga",
+        "Gerd Binnig",
+        "William Bragg"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 49, 1944 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_003",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1947?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1947?",
+      "cloze_statement": "The Nobel Prize in Physics in 1947 was awarded to ____.",
+      "answer": "Edward V. Appleton",
+      "aliases": [
+        "Edward Appleton",
+        "Sir Edward Victor Appleton",
+        "E. Appleton",
+        "E. V. Appleton",
+        "E.V. Appleton",
+        "Edward Victor Appleton",
+        "Sir Appleton",
+        "Sir E. V. Appleton",
+        "Sir E.V. Appleton"
+      ],
+      "distractors": [
+        "Albert Einstein",
+        "Albert A. Michelson",
+        "Yoichiro Nambu"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 52, 1947 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_004",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1999?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1999?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1999 was awarded to ____.",
+      "answer": "Ahmed Zewail",
+      "aliases": [
+        "Ahmed H. Zewail"
+      ],
+      "distractors": [
+        "Thomas R. Cech",
+        "Sir J. Fraser Stoddart",
+        "Richard R. Schrock"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 292, 1999 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_005",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1971?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1971?",
+      "cloze_statement": "The Nobel Prize in Peace in 1971 was awarded to ____.",
+      "answer": "Willy Brandt",
+      "aliases": [],
+      "distractors": [
+        "Rigoberta Menchú Tum",
+        "Yasser Arafat",
+        "Charles G. Dawes"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 529, 1971 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_006",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1953?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1953?",
+      "cloze_statement": "The Nobel Prize in Peace in 1953 was awarded to ____.",
+      "answer": "George C. Marshall",
+      "aliases": [
+        "George Catlett Marshall",
+        "George Marshall"
+      ],
+      "distractors": [
+        "Hjalmar Branting",
+        "Tobias Asser",
+        "Aristide Briand"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 514, 1953 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_007",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1990?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1990?",
+      "cloze_statement": "The Nobel Prize in Peace in 1990 was awarded to ____.",
+      "answer": "Mikhail Gorbachev",
+      "aliases": [
+        "Mikhail Sergeyevich Gorbachev",
+        "Mikhail S. Gorbachev"
+      ],
+      "distractors": [
+        "Philip Noel-Baker",
+        "Henri La Fontaine",
+        "Tobias Asser"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 552, 1990 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_008",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1979?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1979?",
+      "cloze_statement": "The Nobel Prize in Peace in 1979 was awarded to ____.",
+      "answer": "Mother Teresa",
+      "aliases": [
+        "Anjezë Bojaxhiu",
+        "Anjezë Gonxhe Bojaxhiu",
+        "Anjezë G. Bojaxhiu"
+      ],
+      "distractors": [
+        "Charles G. Dawes",
+        "Ludwig Quidde",
+        "Ernesto Teodoro Moneta"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 540, 1979 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_009",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 2014?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 2014?",
+      "cloze_statement": "The Nobel Prize in Literature in 2014 was awarded to ____.",
+      "answer": "Patrick Modiano",
+      "aliases": [],
+      "distractors": [
+        "Octavio Paz",
+        "Jacinto Benavente",
+        "Rabindranath Tagore"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 912, 2014 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_010",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1901?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1901?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1901 was awarded to ____.",
+      "answer": "Jacobus H. van 't Hoff",
+      "aliases": [
+        "Jacobus Henricus van 't Hoff",
+        "Jacobus van 't Hoff"
+      ],
+      "distractors": [
+        "Dan Shechtman",
+        "Jean-Pierre Sauvage",
+        "Willard F. Libby"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 160, 1901 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_011",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1905?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1905?",
+      "cloze_statement": "The Nobel Prize in Physics in 1905 was awarded to ____.",
+      "answer": "Philipp Lenard",
+      "aliases": [
+        "Philipp Eduard Anton von Lenard"
+      ],
+      "distractors": [
+        "Paul A.M. Dirac",
+        "Brian P. Schmidt",
+        "Frits Zernike"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 9, 1905 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_012",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 2019?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 2019?",
+      "cloze_statement": "The Nobel Prize in Peace in 2019 was awarded to ____.",
+      "answer": "Abiy Ahmed Ali",
+      "aliases": [
+        "Abiy A. Ali",
+        "Abiy Ahmed",
+        "Abiy Ali"
+      ],
+      "distractors": [
+        "Wangari Maathai",
+        "Betty Williams",
+        "Alfonso García Robles"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 981, 2019 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_013",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1957?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1957?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1957 was awarded to ____.",
+      "answer": "Lord Todd",
+      "aliases": [
+        "Lord (Alexander R.) Todd",
+        "(Alexander R.) Todd",
+        "A. Todd",
+        "Alexander Todd",
+        "Lord A. Todd",
+        "Lord Alexander Todd"
+      ],
+      "distractors": [
+        "Hartmut Michel",
+        "Leopold Ruzicka",
+        "Linus Pauling"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 221, 1957 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_014",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1963?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1963?",
+      "cloze_statement": "The Nobel Prize in Literature in 1963 was awarded to ____.",
+      "answer": "Giorgos Seferis",
+      "aliases": [],
+      "distractors": [
+        "Tomas Tranströmer",
+        "Bjørnstjerne Bjørnson",
+        "Günter Grass"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 635, 1963 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_015",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1988?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1988?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1988 was awarded to ____.",
+      "answer": "Maurice Allais",
+      "aliases": [],
+      "distractors": [
+        "Robert J. Shiller",
+        "Ragnar Frisch",
+        "James M. Buchanan Jr."
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 702, 1988 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_016",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1997?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1997?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1997 was awarded to ____.",
+      "answer": "Stanley B. Prusiner",
+      "aliases": [
+        "Stanley Prusiner"
+      ],
+      "distractors": [
+        "Joseph L. Goldstein",
+        "Herbert S. Gasser",
+        "Albrecht Kossel"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 457, 1997 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_017",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 2014?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 2014?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 2014 was awarded to ____.",
+      "answer": "Jean Tirole",
+      "aliases": [],
+      "distractors": [
+        "Finn E. Kydland",
+        "James Tobin",
+        "A. Michael Spence"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 915, 2014 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_018",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 2016?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 2016?",
+      "cloze_statement": "The Nobel Prize in Peace in 2016 was awarded to ____.",
+      "answer": "Juan Manuel Santos",
+      "aliases": [
+        "Juan Santos",
+        "Juan M. Santos"
+      ],
+      "distractors": [
+        "Hjalmar Branting",
+        "Fredrik Bajer",
+        "Yasser Arafat"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 934, 2016 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_019",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1911?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1911?",
+      "cloze_statement": "The Nobel Prize in Physics in 1911 was awarded to ____.",
+      "answer": "Wilhelm Wien",
+      "aliases": [],
+      "distractors": [
+        "Lawrence Bragg",
+        "John H. Van Vleck",
+        "Igor Y. Tamm"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 16, 1911 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_020",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1990?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1990?",
+      "cloze_statement": "The Nobel Prize in Literature in 1990 was awarded to ____.",
+      "answer": "Octavio Paz",
+      "aliases": [],
+      "distractors": [
+        "Grazia Deledda",
+        "Vicente Aleixandre",
+        "Pablo Neruda"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 667, 1990 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_021",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1914?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1914?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1914 was awarded to ____.",
+      "answer": "Robert Bárány",
+      "aliases": [],
+      "distractors": [
+        "George E. Palade",
+        "Thomas H. Morgan",
+        "Paul Greengard"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 308, 1914 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_022",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1938?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1938?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1938 was awarded to ____.",
+      "answer": "Richard Kuhn",
+      "aliases": [],
+      "distractors": [
+        "Otto Wallach",
+        "Robert S. Mulliken",
+        "Kurt Alder"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 198, 1938 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_023",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1987?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1987?",
+      "cloze_statement": "The Nobel Prize in Peace in 1987 was awarded to ____.",
+      "answer": "Oscar Arias Sánchez",
+      "aliases": [
+        "Oscar A. Sánchez",
+        "Oscar Sánchez"
+      ],
+      "distractors": [
+        "Martin Luther King Jr.",
+        "Tobias Asser",
+        "Kailash Satyarthi"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 549, 1987 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_024",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1951?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1951?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1951 was awarded to ____.",
+      "answer": "Max Theiler",
+      "aliases": [],
+      "distractors": [
+        "William P. Murphy",
+        "James P. Allison",
+        "Gerty Cori"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 352, 1951 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_025",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1985?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1985?",
+      "cloze_statement": "The Nobel Prize in Physics in 1985 was awarded to ____.",
+      "answer": "Klaus von Klitzing",
+      "aliases": [],
+      "distractors": [
+        "J. Hans D. Jensen",
+        "Albert Fert",
+        "Sin-Itiro Tomonaga"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 126, 1985 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_026",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1987?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1987?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1987 was awarded to ____.",
+      "answer": "Robert M. Solow",
+      "aliases": [
+        "Robert Solow"
+      ],
+      "distractors": [
+        "Ronald H. Coase",
+        "Gary Becker",
+        "Esther Duflo"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 701, 1987 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_027",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1982?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1982?",
+      "cloze_statement": "The Nobel Prize in Physics in 1982 was awarded to ____.",
+      "answer": "Kenneth G. Wilson",
+      "aliases": [
+        "Kenneth Wilson"
+      ],
+      "distractors": [
+        "Clinton Davisson",
+        "Donna Strickland",
+        "Makoto Kobayashi"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 121, 1982 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_028",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1906?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1906?",
+      "cloze_statement": "The Nobel Prize in Peace in 1906 was awarded to ____.",
+      "answer": "Theodore Roosevelt",
+      "aliases": [
+        "Theodore Roosevelt Jr."
+      ],
+      "distractors": [
+        "Aristide Briand",
+        "Joseph Rotblat",
+        "Andrei Sakharov"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 470, 1906 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_029",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 2015?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 2015?",
+      "cloze_statement": "The Nobel Prize in Literature in 2015 was awarded to ____.",
+      "answer": "Svetlana Alexievich",
+      "aliases": [],
+      "distractors": [
+        "Knut Hamsun",
+        "Ivan Bunin",
+        "Henrik Pontoppidan"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 924, 2015 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_030",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1984?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1984?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1984 was awarded to ____.",
+      "answer": "Bruce Merrifield",
+      "aliases": [
+        "Robert Bruce Merrifield",
+        "Robert B. Merrifield",
+        "Robert Merrifield"
+      ],
+      "distractors": [
+        "Roger D. Kornberg",
+        "Wendell M. Stanley",
+        "Dudley R. Herschbach"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 261, 1984 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_031",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1953?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1953?",
+      "cloze_statement": "The Nobel Prize in Physics in 1953 was awarded to ____.",
+      "answer": "Frits Zernike",
+      "aliases": [],
+      "distractors": [
+        "Sir Chandrasekhara Venkata Raman",
+        "Charles K. Kao",
+        "Rudolf Mössbauer"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 60, 1953 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_032",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1982?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1982?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1982 was awarded to ____.",
+      "answer": "Aaron Klug",
+      "aliases": [],
+      "distractors": [
+        "Emil Fischer",
+        "William Knowles",
+        "John B. Goodenough"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 259, 1982 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_033",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1909?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1909?",
+      "cloze_statement": "The Nobel Prize in Literature in 1909 was awarded to ____.",
+      "answer": "Selma Lagerlöf",
+      "aliases": [
+        "Selma Ottilia Lovisa Lagerlöf",
+        "Selma O. L. Lagerlöf",
+        "Selma O.L. Lagerlöf"
+      ],
+      "distractors": [
+        "Jaroslav Seifert",
+        "Heinrich Böll",
+        "Halldór Laxness"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 579, 1909 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_034",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1903?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1903?",
+      "cloze_statement": "The Nobel Prize in Literature in 1903 was awarded to ____.",
+      "answer": "Bjørnstjerne Bjørnson",
+      "aliases": [
+        "Bjørnstjerne Martinus Bjørnson",
+        "Bjørnstjerne M. Bjørnson"
+      ],
+      "distractors": [
+        "Eyvind Johnson",
+        "William Butler Yeats",
+        "Elfriede Jelinek"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 572, 1903 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_035",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1986?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1986?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1986 was awarded to ____.",
+      "answer": "James M. Buchanan Jr.",
+      "aliases": [
+        "James Buchanan Jr.",
+        "James Buchanan",
+        "James M. Buchanan"
+      ],
+      "distractors": [
+        "James E. Meade",
+        "John F. Nash Jr.",
+        "Paul Krugman"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 700, 1986 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_036",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1947?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1947?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1947 was awarded to ____.",
+      "answer": "Sir Robert Robinson",
+      "aliases": [
+        "R. Robinson",
+        "Robert Robinson",
+        "Sir R. Robinson",
+        "Sir Robinson"
+      ],
+      "distractors": [
+        "Thomas R. Cech",
+        "John Pople",
+        "Michael Smith"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 207, 1947 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_037",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1903?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1903?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1903 was awarded to ____.",
+      "answer": "Niels Ryberg Finsen",
+      "aliases": [
+        "Niels Finsen",
+        "Niels R. Finsen"
+      ],
+      "distractors": [
+        "Alfred G. Gilman",
+        "Herbert S. Gasser",
+        "Howard M. Temin"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 295, 1903 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_038",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1910?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1910?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1910 was awarded to ____.",
+      "answer": "Otto Wallach",
+      "aliases": [],
+      "distractors": [
+        "Richard Zsigmondy",
+        "Charles J. Pedersen",
+        "Adolf Butenandt"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 169, 1910 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_039",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1925?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1925?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1925 was awarded to ____.",
+      "answer": "Richard Zsigmondy",
+      "aliases": [
+        "Richard Adolf Zsigmondy",
+        "Richard A. Zsigmondy"
+      ],
+      "distractors": [
+        "Michael Levitt",
+        "Sir Gregory P. Winter",
+        "Ahmed Zewail"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 182, 1925 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_040",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1998?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1998?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1998 was awarded to ____.",
+      "answer": "Amartya Sen",
+      "aliases": [],
+      "distractors": [
+        "Dale T. Mortensen",
+        "Bertil Ohlin",
+        "Maurice Allais"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 719, 1998 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_041",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1946?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1946?",
+      "cloze_statement": "The Nobel Prize in Physics in 1946 was awarded to ____.",
+      "answer": "Percy W. Bridgman",
+      "aliases": [
+        "Percy Bridgman",
+        "Percy Williams Bridgman"
+      ],
+      "distractors": [
+        "Pierre Curie",
+        "Luis Alvarez",
+        "Bertram N. Brockhouse"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 51, 1946 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_042",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1984?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1984?",
+      "cloze_statement": "The Nobel Prize in Peace in 1984 was awarded to ____.",
+      "answer": "Desmond Tutu",
+      "aliases": [
+        "Desmond Mpilo Tutu",
+        "Desmond M. Tutu"
+      ],
+      "distractors": [
+        "Seán MacBride",
+        "Jimmy Carter",
+        "Alfonso García Robles"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 546, 1984 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_043",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1983?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1983?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1983 was awarded to ____.",
+      "answer": "Gerard Debreu",
+      "aliases": [],
+      "distractors": [
+        "Robert W. Fogel",
+        "Joseph E. Stiglitz",
+        "Dale T. Mortensen"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 697, 1983 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_044",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1981?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1981?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1981 was awarded to ____.",
+      "answer": "James Tobin",
+      "aliases": [],
+      "distractors": [
+        "Oliver E. Williamson",
+        "Vernon L. Smith",
+        "Merton H. Miller"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 695, 1981 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_045",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1923?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1923?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1923 was awarded to ____.",
+      "answer": "Fritz Pregl",
+      "aliases": [],
+      "distractors": [
+        "Robert F. Curl Jr.",
+        "John Pople",
+        "Jean-Marie Lehn"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 181, 1923 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_046",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1999?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1999?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1999 was awarded to ____.",
+      "answer": "Robert Mundell",
+      "aliases": [
+        "Robert A. Mundell"
+      ],
+      "distractors": [
+        "Friedrich von Hayek",
+        "Bengt Holmström",
+        "James Tobin"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 720, 1999 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_047",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 2011?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 2011?",
+      "cloze_statement": "The Nobel Prize in Literature in 2011 was awarded to ____.",
+      "answer": "Tomas Tranströmer",
+      "aliases": [],
+      "distractors": [
+        "Gabriela Mistral",
+        "Mikhail Sholokhov",
+        "Eyvind Johnson"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 868, 2011 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_048",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1955?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1955?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1955 was awarded to ____.",
+      "answer": "Hugo Theorell",
+      "aliases": [
+        "Axel Hugo Theodor Theorell",
+        "Axel H. T. Theorell",
+        "Axel H.T. Theorell",
+        "Axel Theorell"
+      ],
+      "distractors": [
+        "Christiaan Eijkman",
+        "Stanley B. Prusiner",
+        "Edward A. Doisy"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 359, 1955 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_049",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1912?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1912?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1912 was awarded to ____.",
+      "answer": "Alexis Carrel",
+      "aliases": [],
+      "distractors": [
+        "Bengt I. Samuelsson",
+        "Camillo Golgi",
+        "George Beadle"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 306, 1912 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_050",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1992?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1992?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1992 was awarded to ____.",
+      "answer": "Gary Becker",
+      "aliases": [
+        "Gary S. Becker"
+      ],
+      "distractors": [
+        "Merton H. Miller",
+        "Maurice Allais",
+        "Roger B. Myerson"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 708, 1992 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_051",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1953?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1953?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1953 was awarded to ____.",
+      "answer": "Hermann Staudinger",
+      "aliases": [],
+      "distractors": [
+        "Linus Pauling",
+        "Max F. Perutz",
+        "Venkatraman Ramakrishnan"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 216, 1953 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_052",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1943?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1943?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1943 was awarded to ____.",
+      "answer": "George de Hevesy",
+      "aliases": [],
+      "distractors": [
+        "George Porter",
+        "Wilhelm Ostwald",
+        "Kenichi Fukui"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 201, 1943 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_053",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1970?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1970?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1970 was awarded to ____.",
+      "answer": "Paul A. Samuelson",
+      "aliases": [
+        "Paul Samuelson"
+      ],
+      "distractors": [
+        "Myron Scholes",
+        "James A. Mirrlees",
+        "William D. Nordhaus"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 679, 1970 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_054",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1995?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1995?",
+      "cloze_statement": "The Nobel Prize in Literature in 1995 was awarded to ____.",
+      "answer": "Seamus Heaney",
+      "aliases": [],
+      "distractors": [
+        "John Galsworthy",
+        "Henri Bergson",
+        "Roger Martin du Gard"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 672, 1995 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_055",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1952?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1952?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1952 was awarded to ____.",
+      "answer": "Selman A. Waksman",
+      "aliases": [
+        "Selman Abraham Waksman",
+        "Selman Waksman"
+      ],
+      "distractors": [
+        "Oliver Smithies",
+        "Robert G. Edwards",
+        "Baruch S. Blumberg"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 353, 1952 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_056",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1907?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1907?",
+      "cloze_statement": "The Nobel Prize in Physics in 1907 was awarded to ____.",
+      "answer": "Albert A. Michelson",
+      "aliases": [
+        "Albert Abraham Michelson",
+        "Albert Michelson"
+      ],
+      "distractors": [
+        "Brian D. Josephson",
+        "Adam G. Riess",
+        "Lawrence Bragg"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 11, 1907 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_057",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 2003?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 2003?",
+      "cloze_statement": "The Nobel Prize in Literature in 2003 was awarded to ____.",
+      "answer": "J. M. Coetzee",
+      "aliases": [
+        "J. Coetzee",
+        "John M. Coetzee",
+        "J.M. Coetzee",
+        "John Coetzee"
+      ],
+      "distractors": [
+        "Frans Eemil Sillanpää",
+        "Karl Gjellerup",
+        "Dario Fo"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 763, 2003 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_058",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1984?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1984?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1984 was awarded to ____.",
+      "answer": "Richard Stone",
+      "aliases": [],
+      "distractors": [
+        "Leonid Hurwicz",
+        "Lloyd S. Shapley",
+        "Tjalling C. Koopmans"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 698, 1984 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_059",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1983?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1983?",
+      "cloze_statement": "The Nobel Prize in Peace in 1983 was awarded to ____.",
+      "answer": "Lech Wałęsa",
+      "aliases": [],
+      "distractors": [
+        "Mikhail Gorbachev",
+        "Tawakkol Karman",
+        "Tobias Asser"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 545, 1983 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_060",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1920?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1920?",
+      "cloze_statement": "The Nobel Prize in Physics in 1920 was awarded to ____.",
+      "answer": "Charles Edouard Guillaume",
+      "aliases": [
+        "Charles Guillaume",
+        "Charles E. Guillaume"
+      ],
+      "distractors": [
+        "Frank Wilczek",
+        "Pieter Zeeman",
+        "Clinton Davisson"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 25, 1920 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_061",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1919?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1919?",
+      "cloze_statement": "The Nobel Prize in Physics in 1919 was awarded to ____.",
+      "answer": "Johannes Stark",
+      "aliases": [],
+      "distractors": [
+        "Arthur H. Compton",
+        "Gérard Mourou",
+        "Rainer Weiss"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 24, 1919 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_062",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1954?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1954?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1954 was awarded to ____.",
+      "answer": "Linus Pauling",
+      "aliases": [
+        "Linus Carl Pauling",
+        "Linus C. Pauling"
+      ],
+      "distractors": [
+        "Robert S. Mulliken",
+        "Ada E. Yonath",
+        "Koichi Tanaka"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 217, 1954 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_063",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1907?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1907?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1907 was awarded to ____.",
+      "answer": "Alphonse Laveran",
+      "aliases": [
+        "Charles Louis Alphonse Laveran",
+        "Charles L. A. Laveran",
+        "Charles L.A. Laveran",
+        "Charles Laveran"
+      ],
+      "distractors": [
+        "Hans Spemann",
+        "Edwin G. Krebs",
+        "Baruj Benacerraf"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 300, 1907 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_064",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1904?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1904?",
+      "cloze_statement": "The Nobel Prize in Physics in 1904 was awarded to ____.",
+      "answer": "Lord Rayleigh",
+      "aliases": [
+        "Lord Rayleigh (John William Strutt)",
+        "John Strutt",
+        "John W. Strutt",
+        "John William Strutt",
+        "Lord R. J. W. Strutt",
+        "Lord R.J.W. Strutt",
+        "Lord Strutt",
+        "R. J. W. Strutt",
+        "R. Strutt",
+        "R.J.W. Strutt",
+        "Rayleigh (John William Strutt)",
+        "Rayleigh J. W. Strutt",
+        "Rayleigh J.W. Strutt",
+        "Rayleigh Strutt"
+      ],
+      "distractors": [
+        "Carl Wieman",
+        "Wilhelm Wien",
+        "Michel Mayor"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 8, 1904 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_065",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1962?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1962?",
+      "cloze_statement": "The Nobel Prize in Physics in 1962 was awarded to ____.",
+      "answer": "Lev Landau",
+      "aliases": [
+        "Lev Davidovich Landau",
+        "Lev D. Landau"
+      ],
+      "distractors": [
+        "David J. Wineland",
+        "Alexei Abrikosov",
+        "Raymond Davis Jr."
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 77, 1962 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_066",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1952?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1952?",
+      "cloze_statement": "The Nobel Prize in Peace in 1952 was awarded to ____.",
+      "answer": "Albert Schweitzer",
+      "aliases": [],
+      "distractors": [
+        "Oscar Arias Sánchez",
+        "The 14th Dalai Lama",
+        "Yitzhak Rabin"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 513, 1952 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_067",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1918?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1918?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1918 was awarded to ____.",
+      "answer": "Fritz Haber",
+      "aliases": [],
+      "distractors": [
+        "Jens C. Skou",
+        "Akira Suzuki",
+        "Edwin M. McMillan"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 177, 1918 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_068",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1955?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1955?",
+      "cloze_statement": "The Nobel Prize in Literature in 1955 was awarded to ____.",
+      "answer": "Halldór Laxness",
+      "aliases": [
+        "Halldór Kiljan Laxness",
+        "Halldór K. Laxness"
+      ],
+      "distractors": [
+        "Patrick White",
+        "Camilo José Cela",
+        "Rabindranath Tagore"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 626, 1955 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_069",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1973?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1973?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1973 was awarded to ____.",
+      "answer": "Wassily Leontief",
+      "aliases": [
+        "Wassily Wassilyevich Leontief",
+        "Wassily W. Leontief"
+      ],
+      "distractors": [
+        "Robert F. Engle III",
+        "Ronald H. Coase",
+        "Robert J. Shiller"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 683, 1973 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_070",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1937?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1937?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1937 was awarded to ____.",
+      "answer": "Albert Szent-Györgyi",
+      "aliases": [
+        "Albert von Szent-Györgyi Nagyrápolt"
+      ],
+      "distractors": [
+        "Sir Bernard Katz",
+        "Willem Einthoven",
+        "J. Robin Warren"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 332, 1937 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_071",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1910?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1910?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1910 was awarded to ____.",
+      "answer": "Albrecht Kossel",
+      "aliases": [],
+      "distractors": [
+        "Gertrude B. Elion",
+        "Renato Dulbecco",
+        "Edwin G. Krebs"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 304, 1910 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_072",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1904?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1904?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1904 was awarded to ____.",
+      "answer": "Ivan Pavlov",
+      "aliases": [
+        "Ivan Petrovich Pavlov",
+        "Ivan P. Pavlov"
+      ],
+      "distractors": [
+        "Fritz Lipmann",
+        "Sir John B. Gurdon",
+        "Allvar Gullstrand"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 296, 1904 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_073",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1991?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1991?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1991 was awarded to ____.",
+      "answer": "Ronald H. Coase",
+      "aliases": [
+        "Ronald Coase"
+      ],
+      "distractors": [
+        "Wassily Leontief",
+        "George A. Akerlof",
+        "William D. Nordhaus"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 707, 1991 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_074",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 2009?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 2009?",
+      "cloze_statement": "The Nobel Prize in Literature in 2009 was awarded to ____.",
+      "answer": "Herta Müller",
+      "aliases": [],
+      "distractors": [
+        "Vicente Aleixandre",
+        "Olga Tokarczuk",
+        "José Saramago"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 844, 2009 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_075",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1991?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1991?",
+      "cloze_statement": "The Nobel Prize in Literature in 1991 was awarded to ____.",
+      "answer": "Nadine Gordimer",
+      "aliases": [],
+      "distractors": [
+        "Gabriel García Márquez",
+        "Joseph Brodsky",
+        "Giosuè Carducci"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 668, 1991 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_076",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1984?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1984?",
+      "cloze_statement": "The Nobel Prize in Literature in 1984 was awarded to ____.",
+      "answer": "Jaroslav Seifert",
+      "aliases": [],
+      "distractors": [
+        "Erik Axel Karlfeldt",
+        "Ivan Bunin",
+        "Louise Glück"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 661, 1984 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_077",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1967?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1967?",
+      "cloze_statement": "The Nobel Prize in Physics in 1967 was awarded to ____.",
+      "answer": "Hans Bethe",
+      "aliases": [
+        "Hans Albrecht Bethe",
+        "Hans A. Bethe"
+      ],
+      "distractors": [
+        "F. Duncan M. Haldane",
+        "Val Fitch",
+        "George F. Smoot"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 88, 1967 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_078",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1931?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1931?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1931 was awarded to ____.",
+      "answer": "Otto Warburg",
+      "aliases": [
+        "Otto Heinrich Warburg",
+        "Otto H. Warburg"
+      ],
+      "distractors": [
+        "Thomas H. Morgan",
+        "Andrew Huxley",
+        "Rita Levi-Montalcini"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 322, 1931 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_079",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1933?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1933?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1933 was awarded to ____.",
+      "answer": "Thomas H. Morgan",
+      "aliases": [
+        "Thomas Hunt Morgan",
+        "Thomas Morgan"
+      ],
+      "distractors": [
+        "Hans Krebs",
+        "Peter Medawar",
+        "Nikolaas Tinbergen"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 325, 1933 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_080",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1902?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1902?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1902 was awarded to ____.",
+      "answer": "Ronald Ross",
+      "aliases": [],
+      "distractors": [
+        "Sir Peter J. Ratcliffe",
+        "Paul Ehrlich",
+        "Rodney R. Porter"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 294, 1902 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_081",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1968?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1968?",
+      "cloze_statement": "The Nobel Prize in Peace in 1968 was awarded to ____.",
+      "answer": "René Cassin",
+      "aliases": [],
+      "distractors": [
+        "Martin Luther King Jr.",
+        "Juan Manuel Santos",
+        "Christian Lange"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 526, 1968 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_082",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 2008?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 2008?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 2008 was awarded to ____.",
+      "answer": "Paul Krugman",
+      "aliases": [],
+      "distractors": [
+        "Thomas C. Schelling",
+        "Franco Modigliani",
+        "Myron Scholes"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 834, 2008 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_083",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 2004?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 2004?",
+      "cloze_statement": "The Nobel Prize in Peace in 2004 was awarded to ____.",
+      "answer": "Wangari Maathai",
+      "aliases": [
+        "Wangari Muta Maathai",
+        "Wangari M. Maathai"
+      ],
+      "distractors": [
+        "Rigoberta Menchú Tum",
+        "Ellen Johnson Sirleaf",
+        "Klas Pontus Arnoldson"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 783, 2004 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_084",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1976?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1976?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1976 was awarded to ____.",
+      "answer": "William Lipscomb",
+      "aliases": [
+        "William N. Lipscomb"
+      ],
+      "distractors": [
+        "Nikolay Semenov",
+        "Akira Yoshino",
+        "Hans Fischer"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 249, 1976 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_085",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1982?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1982?",
+      "cloze_statement": "The Nobel Prize in Literature in 1982 was awarded to ____.",
+      "answer": "Gabriel García Márquez",
+      "aliases": [],
+      "distractors": [
+        "Giorgos Seferis",
+        "Dario Fo",
+        "Karl Gjellerup"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 659, 1982 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_086",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1985?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1985?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1985 was awarded to ____.",
+      "answer": "Franco Modigliani",
+      "aliases": [],
+      "distractors": [
+        "Kenneth J. Arrow",
+        "Robert Mundell",
+        "Michael Kremer"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 699, 1985 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_087",
+      "domain": "medicine",
+      "direct_question": "Who won the Nobel Prize in Physiology or Medicine in 1946?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physiology or Medicine in 1946?",
+      "cloze_statement": "The Nobel Prize in Physiology or Medicine in 1946 was awarded to ____.",
+      "answer": "Hermann J. Muller",
+      "aliases": [
+        "Hermann Joseph Muller",
+        "Hermann Muller"
+      ],
+      "distractors": [
+        "Charles B. Huggins",
+        "Otto Meyerhof",
+        "Werner Arber"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 342, 1946 Physiology or Medicine); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_088",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1968?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1968?",
+      "cloze_statement": "The Nobel Prize in Literature in 1968 was awarded to ____.",
+      "answer": "Yasunari Kawabata",
+      "aliases": [],
+      "distractors": [
+        "Ivan Bunin",
+        "Eyvind Johnson",
+        "Kenzaburo Oe"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 642, 1968 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_089",
+      "domain": "literature",
+      "direct_question": "Who won the Nobel Prize in Literature in 1913?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Literature in 1913?",
+      "cloze_statement": "The Nobel Prize in Literature in 1913 was awarded to ____.",
+      "answer": "Rabindranath Tagore",
+      "aliases": [],
+      "distractors": [
+        "Harry Martinson",
+        "Claude Simon",
+        "Elias Canetti"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 583, 1913 Literature); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_090",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1949?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1949?",
+      "cloze_statement": "The Nobel Prize in Peace in 1949 was awarded to ____.",
+      "answer": "Lord Boyd Orr",
+      "aliases": [
+        "John Boyd Orr",
+        "John Boyd Orr, Baron Boyd-Orr of Brechin Mearn",
+        "B. Orr",
+        "Boyd Orr",
+        "John B. Orr",
+        "John Orr",
+        "Lord B. Orr",
+        "Lord Orr"
+      ],
+      "distractors": [
+        "Betty Williams",
+        "Sir Norman Angell",
+        "Alva Myrdal"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 510, 1949 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_091",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1937?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1937?",
+      "cloze_statement": "The Nobel Prize in Peace in 1937 was awarded to ____.",
+      "answer": "Robert Cecil, Viscount Cecil of Chelwood",
+      "aliases": [
+        "Edgar Algernon Robert Gascoyne-Cecil, 1st Viscount Cecil of Chelwood",
+        "Robert Cecil"
+      ],
+      "distractors": [
+        "Oscar Arias Sánchez",
+        "Sir Norman Angell",
+        "Juan Manuel Santos"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 502, 1937 Peace); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_092",
+      "domain": "economics",
+      "direct_question": "Who won the Nobel Prize in Economic Sciences in 1980?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Economic Sciences in 1980?",
+      "cloze_statement": "The Nobel Prize in Economic Sciences in 1980 was awarded to ____.",
+      "answer": "Lawrence R. Klein",
+      "aliases": [
+        "Lawrence Klein"
+      ],
+      "distractors": [
+        "Paul A. Samuelson",
+        "Harry M. Markowitz",
+        "Amartya Sen"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 694, 1980 Economic Sciences); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_093",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1932?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1932?",
+      "cloze_statement": "The Nobel Prize in Physics in 1932 was awarded to ____.",
+      "answer": "Werner Heisenberg",
+      "aliases": [
+        "Werner Karl Heisenberg",
+        "Werner K. Heisenberg"
+      ],
+      "distractors": [
+        "Brian P. Schmidt",
+        "Konstantin Novoselov",
+        "Albert A. Michelson"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 38, 1932 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_094",
+      "domain": "physics",
+      "direct_question": "Who won the Nobel Prize in Physics in 1948?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Physics in 1948?",
+      "cloze_statement": "The Nobel Prize in Physics in 1948 was awarded to ____.",
+      "answer": "Patrick M.S. Blackett",
+      "aliases": [
+        "Patrick Blackett",
+        "Patrick Maynard Stuart Blackett",
+        "Patrick M. S. Blackett"
+      ],
+      "distractors": [
+        "Richard P. Feynman",
+        "Percy W. Bridgman",
+        "Horst L. Störmer"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 53, 1948 Physics); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_095",
+      "domain": "chemistry",
+      "direct_question": "Who won the Nobel Prize in Chemistry in 1922?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Chemistry in 1922?",
+      "cloze_statement": "The Nobel Prize in Chemistry in 1922 was awarded to ____.",
+      "answer": "Francis W. Aston",
+      "aliases": [
+        "Francis Aston",
+        "Francis William Aston"
+      ],
+      "distractors": [
+        "Avram Hershko",
+        "Dorothy Crowfoot Hodgkin",
+        "Artturi Virtanen"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 180, 1922 Chemistry); accessed 2026-12-17"
+    },
+    {
+      "id": "nl_096",
+      "domain": "peace",
+      "direct_question": "Who won the Nobel Prize in Peace in 1989?",
+      "paraphrase_question": "Who was awarded the Nobel Prize in Peace in 1989?",
+      "cloze_statement": "The Nobel Prize in Peace in 1989 was awarded to ____.",
+      "answer": "The 14th Dalai Lama",
+      "aliases": [
+        "Lhamo Thondup",
+        "The 14th Dalai Lama (Tenzin Gyatso)",
+        "Dalai Gyatso",
+        "Dalai L. T. Gyatso",
+        "Dalai L.T. Gyatso",
+        "Dalai Lama",
+        "Dalai Lama (Tenzin Gyatso)",
+        "Tenzin Gyatso"
+      ],
+      "distractors": [
+        "Louis Renault",
+        "Ferdinand Buisson",
+        "Tobias Asser"
+      ],
+      "source": "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates (laureate id 551, 1989 Peace); accessed 2026-12-17"
+    }
+  ]
+}
