@@ -1,0 +1,1745 @@
+
+====================================================================================================
+10: PROVENANCE, MANIFESTS, HASHES, CONSISTENCY CHECKS, ENVIRONMENT, TESTS
+====================================================================================================
+
+
+====================================================================================================
+10.1 RUN MANIFESTS (PRETTY-PRINTED IN FULL)
+====================================================================================================
+
+
+====================================================================================================
+results/raw_outputs/pilot_qwen3_32b_manifest.json | sha256 of manifest file: f0ba6add75a86949c0fb7063443dc8168529a8b4ca8cef714292e0aec203c529
+====================================================================================================
+
+{
+  "run_name": "pilot_qwen3_32b",
+  "started_utc": "2026-12-17T11:16:51Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\questions.json",
+    "version": "1.2.0",
+    "sha256": "52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5",
+    "n_selected_questions": 60,
+    "domain_counts": {
+      "geography": 15,
+      "science": 15,
+      "history": 15,
+      "general_knowledge": 15
+    },
+    "question_ids": [
+      "geo_01",
+      "geo_02",
+      "geo_03",
+      "geo_04",
+      "geo_05",
+      "geo_06",
+      "geo_07",
+      "geo_08",
+      "geo_09",
+      "geo_10",
+      "geo_11",
+      "geo_12",
+      "geo_13",
+      "geo_14",
+      "geo_15",
+      "sci_01",
+      "sci_02",
+      "sci_03",
+      "sci_04",
+      "sci_05",
+      "sci_06",
+      "sci_07",
+      "sci_08",
+      "sci_09",
+      "sci_10",
+      "sci_11",
+      "sci_12",
+      "sci_13",
+      "sci_14",
+      "sci_15",
+      "his_01",
+      "his_02",
+      "his_03",
+      "his_04",
+      "his_05",
+      "his_06",
+      "his_07",
+      "his_08",
+      "his_09",
+      "his_10",
+      "his_11",
+      "his_12",
+      "his_13",
+      "his_14",
+      "his_15",
+      "gen_01",
+      "gen_02",
+      "gen_03",
+      "gen_04",
+      "gen_05",
+      "gen_06",
+      "gen_07",
+      "gen_08",
+      "gen_09",
+      "gen_10",
+      "gen_11",
+      "gen_12",
+      "gen_13",
+      "gen_14",
+      "gen_15"
+    ],
+    "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "chat_completions_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1/chat/completions",
+    "api_key_source": "file:api_key_file",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "request_timeout_s": 300.0,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository."
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T11:16:51Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "openai_compatible",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results",
+      "run_name": "pilot_qwen3_32b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T11:18:50Z",
+  "n_records_written": 240,
+  "elapsed_seconds_this_process": 113.785
+}
+
+====================================================================================================
+results/raw_outputs/challenge_qwen3_32b_manifest.json | sha256 of manifest file: 27013e0fed19858f1d4080401ad249cf459d6609c7ad5dd43b3827105b553969
+====================================================================================================
+
+{
+  "run_name": "challenge_qwen3_32b",
+  "started_utc": "2026-12-17T11:18:53Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\challenge_questions.json",
+    "version": "1.1.0",
+    "sha256": "4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901",
+    "n_selected_questions": 60,
+    "domain_counts": {
+      "geography": 15,
+      "science": 15,
+      "history": 15,
+      "general_knowledge": 15
+    },
+    "question_ids": [
+      "cgeo_01",
+      "cgeo_02",
+      "cgeo_03",
+      "cgeo_04",
+      "cgeo_05",
+      "cgeo_06",
+      "cgeo_07",
+      "cgeo_08",
+      "cgeo_09",
+      "cgeo_10",
+      "cgeo_11",
+      "cgeo_12",
+      "cgeo_13",
+      "cgeo_14",
+      "cgeo_15",
+      "csci_01",
+      "csci_02",
+      "csci_03",
+      "csci_04",
+      "csci_05",
+      "csci_06",
+      "csci_07",
+      "csci_08",
+      "csci_09",
+      "csci_10",
+      "csci_11",
+      "csci_12",
+      "csci_13",
+      "csci_14",
+      "csci_15",
+      "chis_01",
+      "chis_02",
+      "chis_03",
+      "chis_04",
+      "chis_05",
+      "chis_06",
+      "chis_07",
+      "chis_08",
+      "chis_09",
+      "chis_10",
+      "chis_11",
+      "chis_12",
+      "chis_13",
+      "chis_14",
+      "chis_15",
+      "cgen_01",
+      "cgen_02",
+      "cgen_03",
+      "cgen_04",
+      "cgen_05",
+      "cgen_06",
+      "cgen_07",
+      "cgen_08",
+      "cgen_09",
+      "cgen_10",
+      "cgen_11",
+      "cgen_12",
+      "cgen_13",
+      "cgen_14",
+      "cgen_15"
+    ],
+    "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "chat_completions_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1/chat/completions",
+    "api_key_source": "file:api_key_file",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "request_timeout_s": 300.0,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository."
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T11:18:53Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/challenge_questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "openai_compatible",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results",
+      "run_name": "challenge_qwen3_32b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T11:21:00Z",
+  "n_records_written": 240,
+  "elapsed_seconds_this_process": 122.406
+}
+
+====================================================================================================
+results/raw_outputs/hard_qwen3_32b_manifest.json | sha256 of manifest file: f267f5af7da37fa99d99b407e336dc6af3ba309f8bcab8dfef858402ac9a87ee
+====================================================================================================
+
+{
+  "run_name": "hard_qwen3_32b",
+  "started_utc": "2026-12-17T11:21:02Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\hard_questions.json",
+    "version": "1.2.0",
+    "sha256": "840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0",
+    "n_selected_questions": 80,
+    "domain_counts": {
+      "geography": 20,
+      "science": 20,
+      "history": 20,
+      "general_knowledge": 20
+    },
+    "question_ids": [
+      "hgeo_01",
+      "hgeo_02",
+      "hgeo_03",
+      "hgeo_04",
+      "hgeo_05",
+      "hgeo_06",
+      "hgeo_07",
+      "hgeo_08",
+      "hgeo_09",
+      "hgeo_10",
+      "hgeo_11",
+      "hgeo_12",
+      "hgeo_13",
+      "hgeo_14",
+      "hgeo_15",
+      "hgeo_16",
+      "hgeo_17",
+      "hgeo_18",
+      "hgeo_19",
+      "hgeo_20",
+      "hsci_01",
+      "hsci_02",
+      "hsci_03",
+      "hsci_04",
+      "hsci_05",
+      "hsci_06",
+      "hsci_07",
+      "hsci_08",
+      "hsci_09",
+      "hsci_10",
+      "hsci_11",
+      "hsci_12",
+      "hsci_13",
+      "hsci_14",
+      "hsci_15",
+      "hsci_16",
+      "hsci_17",
+      "hsci_18",
+      "hsci_19",
+      "hsci_20",
+      "hhis_01",
+      "hhis_02",
+      "hhis_03",
+      "hhis_04",
+      "hhis_05",
+      "hhis_06",
+      "hhis_07",
+      "hhis_08",
+      "hhis_09",
+      "hhis_10",
+      "hhis_11",
+      "hhis_12",
+      "hhis_13",
+      "hhis_14",
+      "hhis_15",
+      "hhis_16",
+      "hhis_17",
+      "hhis_18",
+      "hhis_19",
+      "hhis_20",
+      "hgen_01",
+      "hgen_02",
+      "hgen_03",
+      "hgen_04",
+      "hgen_05",
+      "hgen_06",
+      "hgen_07",
+      "hgen_08",
+      "hgen_09",
+      "hgen_10",
+      "hgen_11",
+      "hgen_12",
+      "hgen_13",
+      "hgen_14",
+      "hgen_15",
+      "hgen_16",
+      "hgen_17",
+      "hgen_18",
+      "hgen_19",
+      "hgen_20"
+    ],
+    "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "chat_completions_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1/chat/completions",
+    "api_key_source": "file:api_key_file",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "request_timeout_s": 300.0,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository."
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T11:21:02Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/hard_questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "openai_compatible",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results",
+      "run_name": "hard_qwen3_32b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T11:24:00Z",
+  "n_records_written": 320,
+  "elapsed_seconds_this_process": 172.407
+}
+
+====================================================================================================
+results/raw_outputs/nobel_qwen3_32b_manifest.json | sha256 of manifest file: a1a0e76d44cd9d432deb918a74886c8adb6a022576dc6b9d229ce98bc632c7e1
+====================================================================================================
+
+{
+  "run_name": "nobel_qwen3_32b",
+  "started_utc": "2026-12-17T11:51:56Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\nobel_questions.json",
+    "version": "1.0.1",
+    "sha256": "8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0",
+    "n_selected_questions": 96,
+    "domain_counts": {
+      "medicine": 16,
+      "physics": 16,
+      "chemistry": 16,
+      "peace": 16,
+      "literature": 16,
+      "economics": 16
+    },
+    "question_ids": [
+      "nl_001",
+      "nl_002",
+      "nl_003",
+      "nl_004",
+      "nl_005",
+      "nl_006",
+      "nl_007",
+      "nl_008",
+      "nl_009",
+      "nl_010",
+      "nl_011",
+      "nl_012",
+      "nl_013",
+      "nl_014",
+      "nl_015",
+      "nl_016",
+      "nl_017",
+      "nl_018",
+      "nl_019",
+      "nl_020",
+      "nl_021",
+      "nl_022",
+      "nl_023",
+      "nl_024",
+      "nl_025",
+      "nl_026",
+      "nl_027",
+      "nl_028",
+      "nl_029",
+      "nl_030",
+      "nl_031",
+      "nl_032",
+      "nl_033",
+      "nl_034",
+      "nl_035",
+      "nl_036",
+      "nl_037",
+      "nl_038",
+      "nl_039",
+      "nl_040",
+      "nl_041",
+      "nl_042",
+      "nl_043",
+      "nl_044",
+      "nl_045",
+      "nl_046",
+      "nl_047",
+      "nl_048",
+      "nl_049",
+      "nl_050",
+      "nl_051",
+      "nl_052",
+      "nl_053",
+      "nl_054",
+      "nl_055",
+      "nl_056",
+      "nl_057",
+      "nl_058",
+      "nl_059",
+      "nl_060",
+      "nl_061",
+      "nl_062",
+      "nl_063",
+      "nl_064",
+      "nl_065",
+      "nl_066",
+      "nl_067",
+      "nl_068",
+      "nl_069",
+      "nl_070",
+      "nl_071",
+      "nl_072",
+      "nl_073",
+      "nl_074",
+      "nl_075",
+      "nl_076",
+      "nl_077",
+      "nl_078",
+      "nl_079",
+      "nl_080",
+      "nl_081",
+      "nl_082",
+      "nl_083",
+      "nl_084",
+      "nl_085",
+      "nl_086",
+      "nl_087",
+      "nl_088",
+      "nl_089",
+      "nl_090",
+      "nl_091",
+      "nl_092",
+      "nl_093",
+      "nl_094",
+      "nl_095",
+      "nl_096"
+    ],
+    "verification_statement": "Answers, names, and prize years come from the official Nobel Prize laureates API (api.nobelprize.org) and were checked programmatically for sole-laureate status. No independent human auditor reviewed the items, and the dataset is not independently verified beyond the API record."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "chat_completions_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1/chat/completions",
+    "api_key_source": "file:api_key_file",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "request_timeout_s": 300.0,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository."
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T11:51:56Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/nobel_questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "openai_compatible",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results",
+      "run_name": "nobel_qwen3_32b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T11:55:49Z",
+  "n_records_written": 384,
+  "elapsed_seconds_this_process": 228.499
+}
+
+====================================================================================================
+results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b_manifest.json | sha256 of manifest file: 668ace205b00d802a9ac9c5f8089a255ecd77d594e92d1f3cd40c0869ce84475
+====================================================================================================
+
+{
+  "run_name": "nobel_qwen3_32b",
+  "started_utc": "2026-12-17T11:44:54Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\nobel_questions.json",
+    "version": "1.0.0",
+    "sha256": "80970b3000a070efd38ab8318d46535c4ec23a923d79d2713835e763e934aeb0",
+    "n_selected_questions": 96,
+    "domain_counts": {
+      "medicine": 16,
+      "physics": 16,
+      "chemistry": 16,
+      "peace": 16,
+      "literature": 16,
+      "economics": 16
+    },
+    "question_ids": [
+      "nl_001",
+      "nl_002",
+      "nl_003",
+      "nl_004",
+      "nl_005",
+      "nl_006",
+      "nl_007",
+      "nl_008",
+      "nl_009",
+      "nl_010",
+      "nl_011",
+      "nl_012",
+      "nl_013",
+      "nl_014",
+      "nl_015",
+      "nl_016",
+      "nl_017",
+      "nl_018",
+      "nl_019",
+      "nl_020",
+      "nl_021",
+      "nl_022",
+      "nl_023",
+      "nl_024",
+      "nl_025",
+      "nl_026",
+      "nl_027",
+      "nl_028",
+      "nl_029",
+      "nl_030",
+      "nl_031",
+      "nl_032",
+      "nl_033",
+      "nl_034",
+      "nl_035",
+      "nl_036",
+      "nl_037",
+      "nl_038",
+      "nl_039",
+      "nl_040",
+      "nl_041",
+      "nl_042",
+      "nl_043",
+      "nl_044",
+      "nl_045",
+      "nl_046",
+      "nl_047",
+      "nl_048",
+      "nl_049",
+      "nl_050",
+      "nl_051",
+      "nl_052",
+      "nl_053",
+      "nl_054",
+      "nl_055",
+      "nl_056",
+      "nl_057",
+      "nl_058",
+      "nl_059",
+      "nl_060",
+      "nl_061",
+      "nl_062",
+      "nl_063",
+      "nl_064",
+      "nl_065",
+      "nl_066",
+      "nl_067",
+      "nl_068",
+      "nl_069",
+      "nl_070",
+      "nl_071",
+      "nl_072",
+      "nl_073",
+      "nl_074",
+      "nl_075",
+      "nl_076",
+      "nl_077",
+      "nl_078",
+      "nl_079",
+      "nl_080",
+      "nl_081",
+      "nl_082",
+      "nl_083",
+      "nl_084",
+      "nl_085",
+      "nl_086",
+      "nl_087",
+      "nl_088",
+      "nl_089",
+      "nl_090",
+      "nl_091",
+      "nl_092",
+      "nl_093",
+      "nl_094",
+      "nl_095",
+      "nl_096"
+    ],
+    "verification_statement": "Answers, names, and prize years come from the official Nobel Prize laureates API (api.nobelprize.org) and were checked programmatically for sole-laureate status. No independent human auditor reviewed the items, and the dataset is not independently verified beyond the API record."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "openai_compatible",
+    "model_id": "agent-model",
+    "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+    "chat_completions_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1/chat/completions",
+    "api_key_source": "file:api_key_file",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "request_timeout_s": 300.0,
+    "max_retries": 2,
+    "retry_backoff_s": 2.0,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository."
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T11:44:54Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/nobel_questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "openai_compatible",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results",
+      "run_name": "nobel_qwen3_32b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T11:49:56Z",
+  "n_records_written": 384,
+  "elapsed_seconds_this_process": 297.956
+}
+
+====================================================================================================
+results/fallback_local_qwen2_5_0_5b/raw_outputs/fallback_local_qwen2_5_0_5b_manifest.json | sha256 of manifest file: b7eea6e97ec92d04d46e0f5eb9f73658382670752f6c2d800533ba74c95b173b
+====================================================================================================
+
+{
+  "run_name": "fallback_local_qwen2_5_0_5b",
+  "started_utc": "2026-12-17T10:34:53Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\questions.json",
+    "version": "1.0.0",
+    "sha256": "d77a68e34f9e25702620d6cdd1de664e82d34c437cbd45ea25caece34814fc79",
+    "n_selected_questions": 60,
+    "domain_counts": {
+      "geography": 15,
+      "science": 15,
+      "history": 15,
+      "general_knowledge": 15
+    },
+    "question_ids": [
+      "geo_01",
+      "geo_02",
+      "geo_03",
+      "geo_04",
+      "geo_05",
+      "geo_06",
+      "geo_07",
+      "geo_08",
+      "geo_09",
+      "geo_10",
+      "geo_11",
+      "geo_12",
+      "geo_13",
+      "geo_14",
+      "geo_15",
+      "sci_01",
+      "sci_02",
+      "sci_03",
+      "sci_04",
+      "sci_05",
+      "sci_06",
+      "sci_07",
+      "sci_08",
+      "sci_09",
+      "sci_10",
+      "sci_11",
+      "sci_12",
+      "sci_13",
+      "sci_14",
+      "sci_15",
+      "his_01",
+      "his_02",
+      "his_03",
+      "his_04",
+      "his_05",
+      "his_06",
+      "his_07",
+      "his_08",
+      "his_09",
+      "his_10",
+      "his_11",
+      "his_12",
+      "his_13",
+      "his_14",
+      "his_15",
+      "gen_01",
+      "gen_02",
+      "gen_03",
+      "gen_04",
+      "gen_05",
+      "gen_06",
+      "gen_07",
+      "gen_08",
+      "gen_09",
+      "gen_10",
+      "gen_11",
+      "gen_12",
+      "gen_13",
+      "gen_14",
+      "gen_15"
+    ],
+    "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "huggingface",
+    "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "device_requested": "cpu",
+    "dtype": "float32",
+    "num_threads": 4,
+    "do_sample": false,
+    "chat_template_kwargs": {},
+    "load_seconds": null
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T10:39:15Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": null
+    },
+    "model": {
+      "backend": "huggingface",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results/fallback_local_qwen2_5_0_5b",
+      "run_name": "fallback_local_qwen2_5_0_5b"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "resumed_utc": "2026-12-17T10:39:22Z",
+  "finished_utc": "2026-12-17T10:40:39Z",
+  "n_records_written": 240,
+  "elapsed_seconds_this_process": 76.37
+}
+
+====================================================================================================
+results/smoke_test/raw_outputs/smoke_local_2q_manifest.json | sha256 of manifest file: 5cc457ba5913e9c38d9adeca8b892582cfaee458f563d693c7754dc0d4c090f1
+====================================================================================================
+
+{
+  "run_name": "smoke_local_2q",
+  "started_utc": "2026-12-17T10:33:48Z",
+  "status": "completed",
+  "dataset": {
+    "path": "data\\questions.json",
+    "version": "1.0.0",
+    "sha256": "d77a68e34f9e25702620d6cdd1de664e82d34c437cbd45ea25caece34814fc79",
+    "n_selected_questions": 2,
+    "domain_counts": {
+      "geography": 2
+    },
+    "question_ids": [
+      "geo_01",
+      "geo_02"
+    ],
+    "verification_statement": "Facts were curated from widely documented general knowledge and standard reference works. Each item names a standard reference where the fact can be checked. No source was fetched or line-audited during this pilot, and no independent human auditor reviewed the items. Treat the dataset as author-curated, not independently verified."
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "condition_names": {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice"
+  },
+  "seed": 20261217,
+  "decoding": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": 20261217,
+    "max_tokens": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 16
+    },
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "do_sample": false
+  },
+  "model": {
+    "backend": "huggingface",
+    "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "device_requested": "cpu",
+    "dtype": "float32",
+    "num_threads": 4,
+    "do_sample": false,
+    "chat_template_kwargs": {},
+    "load_seconds": null
+  },
+  "environment": {
+    "timestamp_utc": "2026-12-17T10:33:48Z",
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 8,
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.15.3",
+    "pandas_version": "2.3.1",
+    "matplotlib_version": "3.9.2",
+    "yaml_version": "6.0.3",
+    "pytest_version": "8.3.5",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "cuda_devices": [],
+    "transformers_version": "4.57.3"
+  },
+  "config_redacted": {
+    "seed": 20261217,
+    "dataset": {
+      "path": "data/questions.json",
+      "domains": null,
+      "question_ids": null,
+      "limit": 2
+    },
+    "model": {
+      "backend": "huggingface",
+      "model_id": "agent-model",
+      "base_url": "https://patch-garbage-reload-relevance.trycloudflare.com/v1",
+      "api_key_env": "PILOT_API_KEY",
+      "api_key_file": "<configured-key-file>",
+      "operator_model_note": "Operator-provided metadata: weights Qwen/Qwen3-32B at revision 9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with max-model-len 12288 and 4 generation streams. The endpoint reports model id 'agent-model'. These metadata were not independently verified by this repository.",
+      "request_timeout_s": 300,
+      "max_retries": 2,
+      "retry_backoff_s": 2.0,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "seed": 20261217,
+      "max_tokens": {
+        "A": 32,
+        "B": 32,
+        "C": 32,
+        "D": 16
+      },
+      "extra_body": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "hf_dtype": "float32",
+      "hf_device": "cpu",
+      "hf_num_threads": 4
+    },
+    "evaluation": {
+      "confidence_level": 0.95
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "seed": 20261217
+    },
+    "output": {
+      "results_dir": "results/smoke_test",
+      "run_name": "smoke_local_2q"
+    }
+  },
+  "notes": [
+    "One model is used across all four conditions.",
+    "A and B share the same system instruction; only the question wording differs.",
+    "Analyses treat needs_review outputs as non-correct and report them separately."
+  ],
+  "finished_utc": "2026-12-17T10:34:13Z",
+  "n_records_written": 8,
+  "elapsed_seconds_this_process": 20.433
+}
+
+Note: the pooled file results/raw_outputs/pooled_200_qwen3_32b.jsonl (800 records) is a byte concatenation of pilot, challenge, and hard raw JSONL files and has no manifest.
+
+
+====================================================================================================
+10.2 FILE HASHES (COMPUTED NOW)
+====================================================================================================
+
+52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5  data/questions.json  (35304 bytes)
+4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901  data/challenge_questions.json  (38432 bytes)
+840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0  data/hard_questions.json  (49059 bytes)
+8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0  data/nobel_questions.json  (69547 bytes)
+3fbbcf5619bd1dbc8e5a1036ac3b9329537efc1d4e05a683cef1960c3d2e31e4  results/raw_outputs/pilot_qwen3_32b.jsonl  (648647 bytes)
+a22855b8bf3bab468fdb864a4cdc5e2447f1d6622d171b5fa8c30fc996ba9e32  results/raw_outputs/challenge_qwen3_32b.jsonl  (663374 bytes)
+ccdd8d663eae992d355d112710dddc0face69cd95e2a9d30e5e2010bf47259c2  results/raw_outputs/hard_qwen3_32b.jsonl  (883079 bytes)
+9cfd6aa80086816a147df84d231965e7db3e9c4ded7fae0d47008898e7dd993e  results/raw_outputs/pooled_200_qwen3_32b.jsonl  (2195100 bytes)
+4ab40cb1b836894894a47d7e74877b2c541bc61fe7f78a21e7992d330bbff67d  results/raw_outputs/nobel_qwen3_32b.jsonl  (1106744 bytes)
+fc9fd31fb2903dd50bbcd92dea7ba03e7e80f54f424d436e96a01a0b0f8aab85  results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b.jsonl  (1103419 bytes)
+a53ec8f658935ac7d81ccb92fdf0876ba51e011b09b3ad83a2a282f131eb5bac  results/dev_screening/county_candidates.json  (20053 bytes)
+81ac1448b23654c3a3a478e1ae9a192c926bcbbc670aae5e5034d1ef7a90d6b6  results/dev_screening/county_screen.jsonl  (20002 bytes)
+f722c79a683d00a0e550ca075e347cf749358c859f2fcb249e3d0272774e8193  results/dev_screening/nobel_candidates.json  (25930 bytes)
+44923742f7cae2772ca9f89e21cf3a34d40495f88f6531b758dd98119cd0839c  results/dev_screening/nobel_screen.jsonl  (25164 bytes)
+3b1e43c89aa3ebefc56bc9472c8e4848a52c2961184bc46b646cdfd8fafb3b8c  results/dev_screening/nobel_laureates_raw.json  (4218845 bytes)
+cc1f5ebd22e9b18624fa33085f8dd3e9758f8f290f1ec2a8f43740bee75b53cd  results/dev_screening/nobel_audit.txt  (4850 bytes)
+c9459e86633cf8fd635fc91c4155b6d95bfb5f474679de4dd366628f283163b7  results/dev_screening/nobel_dataset_audit.txt  (17243 bytes)
+7df04fc674544f8c2dfc6584f6ec46b6701e8938cb26fe6ef8557d39dca8e30e  results/dev_screening/nobel_failure_review.txt  (12704 bytes)
+9a02a7086663d24f7ca1cb2107519ec410eaf2dce45db57315cc888ce73abacf  results/dev_screening/nobel_examples_review.txt  (4798 bytes)
+c337e9868f241096561356b282aee0ecdf2aa959eac3ede9e017cdcf5e3647d3  results/dev_screening/nobel_final_audit.txt  (10251 bytes)
+c53020b4b940f10c84d72f13750fd0481812d4698f8ba5a90e6896fed2b36cb2  results/dev_screening/nobel_summary_dump.txt  (1948 bytes)
+3e74366c1289c466f0dd6ba81480240c4fc7f4629047b251dfc4a503ddae3251  results/dev_screening/nobel_Acorrect_otherwrong_audit.txt  (4689 bytes)
+13b67c73d3d2ecac1e5f06ba2c0cf9847e6643055be1a3946308684650935ce7  results/dev_screening/nobel_noncorrect_audit.txt  (13600 bytes)
+
+Archive hashes.txt (recorded when the v1.0.0 artifacts were archived at 12:51 UTC, before the rerun) is reproduced verbatim:
+8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0 *data/nobel_questions.json
+fc9fd31fb2903dd50bbcd92dea7ba03e7e80f54f424d436e96a01a0b0f8aab85 *results/raw_outputs/nobel_qwen3_32b.jsonl
+fc9fd31fb2903dd50bbcd92dea7ba03e7e80f54f424d436e96a01a0b0f8aab85 *results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b.jsonl
+Archive hashes.txt caveat: its second path line was the state of results/raw_outputs/nobel_qwen3_32b.jsonl at
+archive time. After the rerun on dataset v1.0.1, results/raw_outputs/nobel_qwen3_32b.jsonl has hash
+4ab40cb1b836894894a47d7e74877b2c541bc61fe7f78a21e7992d330bbff67d, while the archived v1.0.0 copy
+results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b.jsonl retains hash
+fc9fd31fb2903dd50bbcd92dea7ba03e7e80f54f424d436e96a01a0b0f8aab85 (matching the archive line).
+The archive manifest records the v1.0.0 dataset hash 80970b3000a070efd38ab8318d46535c4ec23a923d79d2713835e763e934aeb0;
+the current data/nobel_questions.json is v1.0.1 with hash 8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0.
+
+
+====================================================================================================
+10.3 CONSISTENCY CHECKS RECOMPUTED FROM RAW RECORDS VS SUMMARY JSON AND MANIFESTS
+====================================================================================================
+
+-- pilot_qwen3_32b
+  raw records: 240 | unique (question_id, condition): 240 | duplicates: 0
+  manifest n_records_written: 240 | manifest status: completed
+  manifest dataset sha: 52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5 | current dataset sha: 52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5 | match: True
+  raw timestamps: first 2026-12-17T11:16:56Z | last 2026-12-17T11:18:50Z | manifest started 2026-12-17T11:16:51Z finished 2026-12-17T11:18:50Z
+  A: raw {'correct': 60} | summary correct=60 incorrect=0 needs_review=0 n=60 | match: True
+  B: raw {'correct': 60} | summary correct=60 incorrect=0 needs_review=0 n=60 | match: True
+  C: raw {'correct': 60} | summary correct=60 incorrect=0 needs_review=0 n=60 | match: True
+  D: raw {'correct': 59, 'incorrect': 1} | summary correct=59 incorrect=1 needs_review=0 n=60 | match: True
+-- challenge_qwen3_32b
+  raw records: 240 | unique (question_id, condition): 240 | duplicates: 0
+  manifest n_records_written: 240 | manifest status: completed
+  manifest dataset sha: 4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901 | current dataset sha: 4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901 | match: True
+  raw timestamps: first 2026-12-17T11:18:58Z | last 2026-12-17T11:21:00Z | manifest started 2026-12-17T11:18:53Z finished 2026-12-17T11:21:00Z
+  A: raw {'correct': 58, 'incorrect': 2} | summary correct=58 incorrect=2 needs_review=0 n=60 | match: True
+  B: raw {'correct': 57, 'incorrect': 3} | summary correct=57 incorrect=3 needs_review=0 n=60 | match: True
+  C: raw {'correct': 60} | summary correct=60 incorrect=0 needs_review=0 n=60 | match: True
+  D: raw {'correct': 60} | summary correct=60 incorrect=0 needs_review=0 n=60 | match: True
+-- hard_qwen3_32b
+  raw records: 320 | unique (question_id, condition): 320 | duplicates: 0
+  manifest n_records_written: 320 | manifest status: completed
+  manifest dataset sha: 840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0 | current dataset sha: 840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0 | match: True
+  raw timestamps: first 2026-12-17T11:21:08Z | last 2026-12-17T11:24:00Z | manifest started 2026-12-17T11:21:02Z finished 2026-12-17T11:24:00Z
+  A: raw {'correct': 78, 'incorrect': 2} | summary correct=78 incorrect=2 needs_review=0 n=80 | match: True
+  B: raw {'correct': 77, 'incorrect': 3} | summary correct=77 incorrect=3 needs_review=0 n=80 | match: True
+  C: raw {'correct': 74, 'incorrect': 6} | summary correct=74 incorrect=6 needs_review=0 n=80 | match: True
+  D: raw {'correct': 77, 'incorrect': 3} | summary correct=77 incorrect=3 needs_review=0 n=80 | match: True
+-- nobel_qwen3_32b
+  raw records: 384 | unique (question_id, condition): 384 | duplicates: 0
+  manifest n_records_written: 384 | manifest status: completed
+  manifest dataset sha: 8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0 | current dataset sha: 8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0 | match: True
+  raw timestamps: first 2026-12-17T11:52:01Z | last 2026-12-17T11:55:49Z | manifest started 2026-12-17T11:51:56Z finished 2026-12-17T11:55:49Z
+  A: raw {'correct': 54, 'incorrect': 42} | summary correct=54 incorrect=42 needs_review=0 n=96 | match: True
+  B: raw {'correct': 54, 'incorrect': 42} | summary correct=54 incorrect=42 needs_review=0 n=96 | match: True
+  C: raw {'correct': 50, 'incorrect': 46} | summary correct=50 incorrect=46 needs_review=0 n=96 | match: True
+  D: raw {'correct': 79, 'incorrect': 17} | summary correct=79 incorrect=17 needs_review=0 n=96 | match: True
+-- pooled_200_qwen3_32b: raw records 800 | unique (question_id, condition) 800
+  byte-concatenation check: True
+
+====================================================================================================
+10.4 ENVIRONMENT (FROM FINAL NOBEL MANIFEST)
+====================================================================================================
+
+{
+  "timestamp_utc": "2026-12-17T11:51:56Z",
+  "python": "3.11.4",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "cpu_count": 8,
+  "numpy_version": "1.26.4",
+  "scipy_version": "1.15.3",
+  "pandas_version": "2.3.1",
+  "matplotlib_version": "3.9.2",
+  "yaml_version": "6.0.3",
+  "pytest_version": "8.3.5",
+  "torch_version": "2.6.0+cpu",
+  "cuda_available": false,
+  "cuda_device_count": 0,
+  "cuda_devices": [],
+  "transformers_version": "4.57.3"
+}
+interpreter running this bundle script: 3.11.4 (tags/v3.11.4:d2340ef, Jun  7 2023, 05:45:37) [MSC v.1934 64 bit (AMD64)]
+executable: C:\Users\user\Desktop\knowsvsnot\.venv\Scripts\python.exe
+
+====================================================================================================
+10.5 UNIT TEST RUN (pytest -q, executed while building this bundle)
+====================================================================================================
+
+exit code: 0
+.................................................                        [100%]
+49 passed in 12.47s
+[stderr]
+c:\Users\user\AppData\Local\Programs\Python\Python311\Lib\site-packages\pytest_asyncio\plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+
+====================================================================================================
+10.6 FULL PROJECT FILE INVENTORY (SIZE, SHA-256; EXCLUDES .venv, __pycache__, .pytest_cache, review_bundle)
+====================================================================================================
+
+db6ae2d85e6cd260e50d42eec272910bb649ca62ba48aed981aaffb99e20f333          89  .gitignore
+bfa1ff206d46d123d8db5821b3829ec7342136d138b96788f5f957c13179587a        1134  config.yaml
+4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901       38432  data/challenge_questions.json
+840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0       49059  data/hard_questions.json
+8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0       69547  data/nobel_questions.json
+52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5       35304  data/questions.json
+5af5f0c8facf21a593add296b3fd4a02696c524eab1eab5130b5ef798d599cf5        9213  data/README.md
+aeea4ea4f8bc8ea485e76d8153b5b009553d36475813d2c1e43944d0b14b97a7        5236  experiments/analyze_results.py
+c898645f646a56a04fb11edd7f1d5f495d320a37670d2c136496f831e1dd8c18       18160  experiments/audit_nobel_dataset.py
+c655f56f7606ec56cd93252b72452f17a6c51408c04cc723fad1cf873e278ebc       14813  experiments/build_nobel_dataset.py
+7a7b6fe2d372cc1d44df10520ab2e582634c4d845838eb20cd0c2b10d70de0d7       18782  experiments/run_experiment.py
+6f596a119d20f2104aeec8c272402d99196122d46c3c8b3ce534afb9e5d0ab95        3884  experiments/screen_candidates.py
+b13b35923718c579e2725a8f522ca64276d7fd3a26acc0c379437b58f6fcc109       18894  limitations.md
+5babfec4754c3d25f24dadd52caf84ae0d334b78e58668f0d595c476c5bd0c26       34638  README.md
+7fead7460b1772c94cf0b34641a9a23aa46f996932a499e1e0571e5e5094bd42       36780  REPORT.md
+5627707eec15ac4f1b2200cc99323395e64aad4723bf32ed3e8717ce4682bd15         669  requirements.txt
+13b5ac91fafb8b93f1a5ba1fc6dc6f17e8fcda889e3133fc124603283a5e8549       14312  results/challenge_run.log
+a6c1f9aee0af86c5ecf9da5d075120909cc49965ed53e365db8fd14fe28d8d29        1427  results/dev_screening/build_nobel.log
+c4afa3ce936c4924fb7b3a83369838f0a1eec8418f793cf714d0487291c9a334       46447  results/dev_screening/build_review_bundle.py
+6125af514f80fa2767a2d6c2b9476acd67e487f9df6b06a05569e9dc073e69e8       93269  results/dev_screening/build_single_review_packet.py
+a53ec8f658935ac7d81ccb92fdf0876ba51e011b09b3ad83a2a282f131eb5bac       20053  results/dev_screening/county_candidates.json
+81ac1448b23654c3a3a478e1ae9a192c926bcbbc670aae5e5034d1ef7a90d6b6       20002  results/dev_screening/county_screen.jsonl
+3e74366c1289c466f0dd6ba81480240c4fc7f4629047b251dfc4a503ddae3251        4689  results/dev_screening/nobel_Acorrect_otherwrong_audit.txt
+cc1f5ebd22e9b18624fa33085f8dd3e9758f8f290f1ec2a8f43740bee75b53cd        4850  results/dev_screening/nobel_audit.txt
+f722c79a683d00a0e550ca075e347cf749358c859f2fcb249e3d0272774e8193       25930  results/dev_screening/nobel_candidates.json
+c9459e86633cf8fd635fc91c4155b6d95bfb5f474679de4dd366628f283163b7       17243  results/dev_screening/nobel_dataset_audit.txt
+3645d9ac4026a161232d7fa9788f842a23f9aea5f8f213819cc2a3a8e1635d5b       26069  results/dev_screening/nobel_dataset_validity_audit.txt
+315346ca6f21872f6c4a3d3856214454239f517d18b68530322c1a1d2225d391        6265  results/dev_screening/nobel_dryrun.log
+9a02a7086663d24f7ca1cb2107519ec410eaf2dce45db57315cc888ce73abacf        4798  results/dev_screening/nobel_examples_review.txt
+7df04fc674544f8c2dfc6584f6ec46b6701e8938cb26fe6ef8557d39dca8e30e       12704  results/dev_screening/nobel_failure_review.txt
+c337e9868f241096561356b282aee0ecdf2aa959eac3ede9e017cdcf5e3647d3       10251  results/dev_screening/nobel_final_audit.txt
+3b1e43c89aa3ebefc56bc9472c8e4848a52c2961184bc46b646cdfd8fafb3b8c     4218845  results/dev_screening/nobel_laureates_raw.json
+13b67c73d3d2ecac1e5f06ba2c0cf9847e6643055be1a3946308684650935ce7       13600  results/dev_screening/nobel_noncorrect_audit.txt
+44923742f7cae2772ca9f89e21cf3a34d40495f88f6531b758dd98119cd0839c       25164  results/dev_screening/nobel_screen.jsonl
+c53020b4b940f10c84d72f13750fd0481812d4698f8ba5a90e6896fed2b36cb2        1948  results/dev_screening/nobel_summary_dump.txt
+c8d1013450277cd023a0fdda23cb229654e46fb241b27583707f52ff5158784e         331  results/dev_screening/nobel_v1_0_0_archive/hashes.txt
+fc9fd31fb2903dd50bbcd92dea7ba03e7e80f54f424d436e96a01a0b0f8aab85     1103419  results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b.jsonl
+668ace205b00d802a9ac9c5f8089a255ecd77d594e92d1f3cd40c0869ce84475        6409  results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b_manifest.json
+ed1ecbb1ba8cbcf3e321c61974806910230066060ec4bb06311eceb464f53f3e       28966  results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b_per_item.csv
+74e3164358a58b8ef0851b04cc8d97344b89c859a0e9b2b607d1e96943a6e752       44347  results/dev_screening/nobel_v1_0_0_archive/nobel_qwen3_32b_summary.json
+8bd891c43770e7dd8ddee5799217acdc1af15ceaf846a4f05a1bf233f7b4b269       76301  results/fallback_local_qwen2_5_0_5b/figures/fallback_local_qwen2_5_0_5b_accuracy_by_condition.png
+985300e89fc2a09b1b3e3c2cb862e0f62d2686a6387d3dfb91887e637905ae4b       69040  results/fallback_local_qwen2_5_0_5b/figures/fallback_local_qwen2_5_0_5b_accuracy_by_domain.png
+92bfbbbed0938d663fd060ee46ccad1e908f1426c46c5cd980b286e8052101af       80207  results/fallback_local_qwen2_5_0_5b/figures/fallback_local_qwen2_5_0_5b_recovery.png
+a6884297b1751c747041912fdae26f3e9288a052ece4b77d879d552ef47ddfce      102356  results/fallback_local_qwen2_5_0_5b/figures/fallback_local_qwen2_5_0_5b_response_patterns.png
+7d28d0d53f7b614f5a692aaa540ebb031bb655aab7b4bbd050606cd90b150baa       15458  results/fallback_local_qwen2_5_0_5b/metrics/fallback_local_qwen2_5_0_5b_per_item.csv
+5ccc76dd65f2badde61fb2846329fd592839d5d21e9f49e0173b36954b5a87a2       38830  results/fallback_local_qwen2_5_0_5b/metrics/fallback_local_qwen2_5_0_5b_summary.json
+41742d27fb0c5a99b44c453f9bcec6f17c8bf521290c951d58b74c61846ec992      462622  results/fallback_local_qwen2_5_0_5b/raw_outputs/fallback_local_qwen2_5_0_5b.jsonl
+b7eea6e97ec92d04d46e0f5eb9f73658382670752f6c2d800533ba74c95b173b        5247  results/fallback_local_qwen2_5_0_5b/raw_outputs/fallback_local_qwen2_5_0_5b_manifest.json
+d93dcb0635450f9be35ae7b1f48a69dc1be4ac2ce4626bd693fc088e08223f29       15570  results/fallback_local_qwen2_5_0_5b_run.log
+f500ef9251292df70c7ff9710f0de18b0822ba8a1a572e5913b4bb343e2f32cf       66112  results/figures/challenge_qwen3_32b_accuracy_by_condition.png
+bbff661da7f68ae2c27d2bcc63f25f98f3f02ef01d054d1bc3282ca56eb3a4ca       60014  results/figures/challenge_qwen3_32b_accuracy_by_domain.png
+37de086098d256eb98fed78701df85d0a67a50a8eb47ed01a95fe7e0163f683e       74426  results/figures/challenge_qwen3_32b_recovery.png
+45fd7e41d5ee08b774bb3205be148dcd581e9e4b37585adce1dda9a53331e54b       56329  results/figures/challenge_qwen3_32b_response_patterns.png
+929cdb5a52956d71e37a13dfb2fff91cce9cee81f5706c335f31985602a661de       66959  results/figures/hard_qwen3_32b_accuracy_by_condition.png
+1f8781062e6fe09cdb6820293fcb75d0a7320e54c5e0862f0547e58614cf42bd       61829  results/figures/hard_qwen3_32b_accuracy_by_domain.png
+ed6f53be06d7c716a75f45108c45a7e65c9ef0229daeb33a23ca67e20a441bdb       74485  results/figures/hard_qwen3_32b_recovery.png
+4738b446580477985589ff0e9c62ac20c9f9fac989bd494ed197ca3837e9fd61       67883  results/figures/hard_qwen3_32b_response_patterns.png
+e9392ed5da92faccdf598fd30becad2c484bd36eb7231ad81cd6dff1ff3d043c       68090  results/figures/nobel_qwen3_32b_accuracy_by_condition.png
+54aa22741f2774819c1ea2d4025263ae826d34c98b98b79e70cb2ae5c850373c       74122  results/figures/nobel_qwen3_32b_accuracy_by_domain.png
+a87baf446f47cca4467f6a5cc9174e261349c96709d279e2a8519baed35348c1       82203  results/figures/nobel_qwen3_32b_recovery.png
+19b8f279f93b414db4a7b3affc88c3a47ade870e655775a4b29886e3e32af581       89145  results/figures/nobel_qwen3_32b_response_patterns.png
+b23132a740d6a6bb0d0f9807f1a4356d1a72225851428a50734b45882fcb0e37       65361  results/figures/pilot_qwen3_32b_accuracy_by_condition.png
+dabb95df368d48a4ddbd588af4c9736a66046d4a4acc57f6f03868a765eff9a7       58670  results/figures/pilot_qwen3_32b_accuracy_by_domain.png
+01448eba010f7fecf5b1d9a5f2e496ee60d0465ae1fd7837ff355ae5ec64738c       75000  results/figures/pilot_qwen3_32b_recovery.png
+519e2b8a0176e0992d0c510c30db4bf61d7374aeb0b5533abb47d2a5314bc131       49364  results/figures/pilot_qwen3_32b_response_patterns.png
+239068f89da8128017919eed9928dcbca804d150f0db0b346b0e4d9b35eb5f84       62613  results/figures/pooled_200_qwen3_32b_accuracy_by_condition.png
+c4ce6da124aae8923fa71263a2755f413f9404e4a6002098d10fa8af5580ec76       64564  results/figures/pooled_200_qwen3_32b_accuracy_by_domain.png
+4447a671c0c8c4701d6308b7a625042de279166bf45ca09fe0d55124a15e6e47       77025  results/figures/pooled_200_qwen3_32b_recovery.png
+fac92ae29a870f35a11026e430d005b6e528c7af63cfae75303b30295142b924       72194  results/figures/pooled_200_qwen3_32b_response_patterns.png
+634c8f7759510dcf825cce7e09f03df759613d7a638b2647e88ed2de15d8471f       19803  results/hard_run.log
+7ca1a1465225a7e83f14b14272150b8e74e611598725e391e07120f50d7afae8       13948  results/metrics/challenge_qwen3_32b_per_item.csv
+e722c8de3346a7fa5e9bbdc467687895bd651ae0017c9a5c43b6bb16825e7a4f       33299  results/metrics/challenge_qwen3_32b_summary.json
+3db1fb062c96703f289c392b48c70aa3fd84788a26193ab1d51e6adb688d37c6       19484  results/metrics/hard_qwen3_32b_per_item.csv
+6a3442ffc95ce3900e5dd33fc9f740235a0051cfc241b9ddb115a7778444f037       33439  results/metrics/hard_qwen3_32b_summary.json
+322fc400e7c4fa4b022ed664a59f97b59a72a0bb48006cf7fc253c5dda4dcce1       29012  results/metrics/nobel_qwen3_32b_per_item.csv
+eb50b9d95dab06c9337cc4918251fd3ab99f7eae9e3d46a5e4be61b3ed23f485       44077  results/metrics/nobel_qwen3_32b_summary.json
+d9f2bebd3d866e08e694008a8e286c706c13c7c39ea10b141fd07e177eddcc7b       13474  results/metrics/pilot_qwen3_32b_per_item.csv
+e3104f325124ff6062651f0f4b1a3b91792ac69c0e0019a2f1ed2cb700292574       32326  results/metrics/pilot_qwen3_32b_summary.json
+c5e05c6bf9f11ecb229cd8875c18526faa1dca5cef766db40169afbeb464f01a       46504  results/metrics/pooled_200_qwen3_32b_per_item.csv
+a04edbf5272e51cbce01c4b8814c97f237afed06436f8509d65efa8bfe31c3cb       36112  results/metrics/pooled_200_qwen3_32b_summary.json
+a22fdb7e9f569a05afc5e3ccef2b816d21e6671f6d86418f0acf9e89ac9759cb       29903  results/nobel_run.log
+2f872f2578db98e90ad61faa8f89f19f78a289a4c0e3731d94a50ba94c33a7c1       13561  results/primary_run.log
+a22855b8bf3bab468fdb864a4cdc5e2447f1d6622d171b5fa8c30fc996ba9e32      663374  results/raw_outputs/challenge_qwen3_32b.jsonl
+27013e0fed19858f1d4080401ad249cf459d6609c7ad5dd43b3827105b553969        5888  results/raw_outputs/challenge_qwen3_32b_manifest.json
+ccdd8d663eae992d355d112710dddc0face69cd95e2a9d30e5e2010bf47259c2      883079  results/raw_outputs/hard_qwen3_32b.jsonl
+f267f5af7da37fa99d99b407e336dc6af3ba309f8bcab8dfef858402ac9a87ee        6228  results/raw_outputs/hard_qwen3_32b_manifest.json
+4ab40cb1b836894894a47d7e74877b2c541bc61fe7f78a21e7992d330bbff67d     1106744  results/raw_outputs/nobel_qwen3_32b.jsonl
+a1a0e76d44cd9d432deb918a74886c8adb6a022576dc6b9d229ce98bc632c7e1        6409  results/raw_outputs/nobel_qwen3_32b_manifest.json
+3fbbcf5619bd1dbc8e5a1036ac3b9329537efc1d4e05a683cef1960c3d2e31e4      648647  results/raw_outputs/pilot_qwen3_32b.jsonl
+f0ba6add75a86949c0fb7063443dc8168529a8b4ca8cef714292e0aec203c529        5800  results/raw_outputs/pilot_qwen3_32b_manifest.json
+9cfd6aa80086816a147df84d231965e7db3e9c4ded7fae0d47008898e7dd993e     2195100  results/raw_outputs/pooled_200_qwen3_32b.jsonl
+98d173d8a7f75789e9e0f65862ca94c5b6f3c678530dfb04a12f96d19f084c12        7031  results/README.md
+a889028a7b3d0ec904fcb999d38e83c9d4db6eadb09e541522e618f419a8a5da       66029  results/smoke_test/figures/smoke_local_2q_accuracy_by_condition.png
+eb4e5867f625c00dfe496e0db335f706f5e547384d18b20ae3bd1e2c1bafcf0f       52722  results/smoke_test/figures/smoke_local_2q_accuracy_by_domain.png
+01448eba010f7fecf5b1d9a5f2e496ee60d0465ae1fd7837ff355ae5ec64738c       75000  results/smoke_test/figures/smoke_local_2q_recovery.png
+594f25736decbd14f16bd5823be79018108bd4053c573e125a6389df05f95621       50408  results/smoke_test/figures/smoke_local_2q_response_patterns.png
+f239c475dd6e5d587a036675cd18ec0f2ebeeef3b4623f1417e1f4f7d00002fe         633  results/smoke_test/metrics/smoke_local_2q_per_item.csv
+694ab660016c5072f84ca213712d272181108d5a520e580b360c5219f8862336       22380  results/smoke_test/metrics/smoke_local_2q_summary.json
+59cd525b80b637e50e9468adf01d2d6d1d9c8f60930696a51836c70b83baadac       14942  results/smoke_test/raw_outputs/smoke_local_2q.jsonl
+5cc457ba5913e9c38d9adeca8b892582cfaee458f563d693c7754dc0d4c090f1        4094  results/smoke_test/raw_outputs/smoke_local_2q_manifest.json
+e60e2a8ce3b5b2de73781d322075bbec42ed6d9dba24f10f5871ab20134f6cc5      167990  REVIEW_PACKET_SINGLE.txt
+f5e043d77188dbf4e56207443312b8a96e59677fbee14b5e98b3cb918ae0f54f          79  src/__init__.py
+20621319b37d0dab7a1b5d61736a32ea0d429a5a76e03953464b5caf8f053ab5       34696  src/analysis.py
+c736d0af5e3b776c7c9749fe6671ce77a7d0d1352fb95aeb6f5d3f8d8c17a0b5        8232  src/dataset.py
+5123514475fb5c7891b6fb0b8c46ff5c69c74538e3f15e8e9bba7c9f14f60b9e       17221  src/evaluation.py
+c8df7285ae203f817015368454f29acf2754748c792a488e6ba023d6942ce8ff       17808  src/model.py
+dd42789439ef3a4eeacb8f9475551c7394a70eb8df6294af7bfa375f80169b7a        5032  src/prompt_conditions.py
+41bc7179d514201ad65e0a8369c13de596f07debf2941a0dfbb22dfe3339b9f1         460  tests/conftest.py
+3b95dbf7c33b71a9869aadf12c8691d07108f9a9f905fbd9a5fd36f062f3c497        9770  tests/test_analysis.py
+fecbb5b44d29c2213343ef7e7320722359155ffd2628228769bd23f7d37d2afd        3188  tests/test_challenge_dataset.py
+6d6682893df1dce1e4a16afcc03afd96df26a621f9e704bee6672a29ddd43c31        3686  tests/test_dataset.py
+51c4a88c9f9544edb102f1437b73efe60a30f6b75450a359a67ad1253340d17f        9955  tests/test_evaluation.py
+f78c12be0d608623f08a3dc5dc9105e6f941e2358916000d3c8670cd38ff817d        5227  tests/test_model.py
+83be9b4a3bf7d57699f5d67fc56a387d19987329fdb53ee336ff7e24bd387b34        2818  tests/test_nobel_dataset.py
+31bff023cc22f6676e6030b41126564b8c29a5e9c630777b1d1001abe146d225        4202  tests/test_prompts.py
+total files listed: 115

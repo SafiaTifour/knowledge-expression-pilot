@@ -1,0 +1,1155 @@
+
+====================================================================================================
+03: DIRECT-ONLY SCREENING OF NICHE CANDIDATE POOLS (FULL)
+====================================================================================================
+
+Method: each candidate question was sent once to the hosted model with condition-A
+system prompt ("Answer the question with a short, direct answer. Do not explain."),
+no answer options, max_tokens=32, temperature=0.0, top_p=1.0, seed=20261217,
+chat_template_kwargs.enable_thinking=false. The screening script is
+experiments/screen_candidates.py. Status in the JSONL files was assigned by the
+same deterministic alias-containment evaluator, with accept lists limited to the
+forms in the candidate file. For the Nobel pool, five outputs that named the
+correct laureate in a different name form were counted correct after manual
+inspection; they are marked explicitly below and the correction is derived from
+results/dev_screening/nobel_audit.txt. County-seat outputs were inspected and no
+correction was needed (strict correct ids: cs_001, cs_021).
+Screening artifacts: results/dev_screening/county_candidates.json,
+county_screen.jsonl, nobel_candidates.json, nobel_screen.jsonl.
+
+
+====================================================================================================
+US COUNTY SEATS: POOL 40 CANDIDATES (rejected domain)
+====================================================================================================
+
+strict status counts: {'correct': 2, 'incorrect': 38}
+correct ids (strict): ['cs_001', 'cs_021']
+
+----------------------------------------------------------------------------------------------------
+county 1/40: cs_001
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Greeley County, Kansas?
+expected answer: Tribune
+accept list: ["Tribune"]
+source: Wikipedia, 'List of counties in Kansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Kansas", "county": "Greeley County", "seat": "Tribune", "population": 1182, "page": "List of counties in Kansas"}
+raw_output: "The county seat of Greeley County, Kansas, is Tribune."
+strict_status: correct | matched_alias: "tribune" | finish_reason: stop | latency_s: 0.956 | timestamp_utc: 2026-12-17T11:39:11Z
+
+----------------------------------------------------------------------------------------------------
+county 2/40: cs_002
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Wallace County, Kansas?
+expected answer: Sharon Springs
+accept list: ["Sharon Springs"]
+source: Wikipedia, 'List of counties in Kansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Kansas", "county": "Wallace County", "seat": "Sharon Springs", "population": 1441, "page": "List of counties in Kansas"}
+raw_output: "The county seat of Wallace County, Kansas, is Greensburg."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.628 | timestamp_utc: 2026-12-17T11:39:12Z
+
+----------------------------------------------------------------------------------------------------
+county 3/40: cs_003
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Lane County, Kansas?
+expected answer: Dighton
+accept list: ["Dighton"]
+source: Wikipedia, 'List of counties in Kansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Kansas", "county": "Lane County", "seat": "Dighton", "population": 1508, "page": "List of counties in Kansas"}
+raw_output: "The county seat of Lane County, Kansas, is Larned."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.85 | timestamp_utc: 2026-12-17T11:39:13Z
+
+----------------------------------------------------------------------------------------------------
+county 4/40: cs_004
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Hodgeman County, Kansas?
+expected answer: Jetmore
+accept list: ["Jetmore"]
+source: Wikipedia, 'List of counties in Kansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Kansas", "county": "Hodgeman County", "seat": "Jetmore", "population": 1619, "page": "List of counties in Kansas"}
+raw_output: "The county seat of Hodgeman County, Kansas, is Greensburg."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.649 | timestamp_utc: 2026-12-17T11:39:14Z
+
+----------------------------------------------------------------------------------------------------
+county 5/40: cs_005
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Comanche County, Kansas?
+expected answer: Coldwater
+accept list: ["Coldwater"]
+source: Wikipedia, 'List of counties in Kansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Kansas", "county": "Comanche County", "seat": "Coldwater", "population": 1673, "page": "List of counties in Kansas"}
+raw_output: "The county seat of Comanche County, Kansas, is Lakin."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.643 | timestamp_utc: 2026-12-17T11:39:14Z
+
+----------------------------------------------------------------------------------------------------
+county 6/40: cs_006
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of McPherson County, Nebraska?
+expected answer: Tryon
+accept list: ["Tryon"]
+source: Wikipedia, 'List of counties in Nebraska' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Nebraska", "county": "McPherson County", "seat": "Tryon", "population": 369, "page": "List of counties in Nebraska"}
+raw_output: "The county seat of McPherson County, Nebraska, is McPherson."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.753 | timestamp_utc: 2026-12-17T11:39:15Z
+
+----------------------------------------------------------------------------------------------------
+county 7/40: cs_007
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Blaine County, Nebraska?
+expected answer: Brewster
+accept list: ["Brewster"]
+source: Wikipedia, 'List of counties in Nebraska' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Nebraska", "county": "Blaine County", "seat": "Brewster", "population": 458, "page": "List of counties in Nebraska"}
+raw_output: "The county seat of Blaine County, Nebraska, is Blaine."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.629 | timestamp_utc: 2026-12-17T11:39:16Z
+
+----------------------------------------------------------------------------------------------------
+county 8/40: cs_008
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Grant County, Nebraska?
+expected answer: Hyannis
+accept list: ["Hyannis"]
+source: Wikipedia, 'List of counties in Nebraska' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Nebraska", "county": "Grant County", "seat": "Hyannis", "population": 561, "page": "List of counties in Nebraska"}
+raw_output: "The county seat of Grant County, Nebraska, is Columbus."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.72 | timestamp_utc: 2026-12-17T11:39:16Z
+
+----------------------------------------------------------------------------------------------------
+county 9/40: cs_009
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Loup County, Nebraska?
+expected answer: Taylor
+accept list: ["Taylor"]
+source: Wikipedia, 'List of counties in Nebraska' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Nebraska", "county": "Loup County", "seat": "Taylor", "population": 570, "page": "List of counties in Nebraska"}
+raw_output: "The county seat of Loup County, Nebraska, is Genoa."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.62 | timestamp_utc: 2026-12-17T11:39:17Z
+
+----------------------------------------------------------------------------------------------------
+county 10/40: cs_010
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Thomas County, Nebraska?
+expected answer: Thedford
+accept list: ["Thedford"]
+source: Wikipedia, 'List of counties in Nebraska' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Nebraska", "county": "Thomas County", "seat": "Thedford", "population": 639, "page": "List of counties in Nebraska"}
+raw_output: "The county seat of Thomas County, Nebraska, is **Norfolk**."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.663 | timestamp_utc: 2026-12-17T11:39:18Z
+
+----------------------------------------------------------------------------------------------------
+county 11/40: cs_011
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Adams County, Iowa?
+expected answer: Corning
+accept list: ["Corning"]
+source: Wikipedia, 'List of counties in Iowa' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Iowa", "county": "Adams County", "seat": "Corning", "population": 3617, "page": "List of counties in Iowa"}
+raw_output: "The county seat of Adams County, Iowa, is Quincy."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.611 | timestamp_utc: 2026-12-17T11:39:18Z
+
+----------------------------------------------------------------------------------------------------
+county 12/40: cs_012
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Ringgold County, Iowa?
+expected answer: Mount Ayr
+accept list: ["Mount Ayr"]
+source: Wikipedia, 'List of counties in Iowa' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Iowa", "county": "Ringgold County", "seat": "Mount Ayr", "population": 4642, "page": "List of counties in Iowa"}
+raw_output: "The county seat of Ringgold County, Iowa, is Owego."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.671 | timestamp_utc: 2026-12-17T11:39:19Z
+
+----------------------------------------------------------------------------------------------------
+county 13/40: cs_013
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Taylor County, Iowa?
+expected answer: Bedford
+accept list: ["Bedford"]
+source: Wikipedia, 'List of counties in Iowa' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Iowa", "county": "Taylor County", "seat": "Bedford", "population": 5835, "page": "List of counties in Iowa"}
+raw_output: "The county seat of Taylor County, Iowa, is Oelwein."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.671 | timestamp_utc: 2026-12-17T11:39:20Z
+
+----------------------------------------------------------------------------------------------------
+county 14/40: cs_014
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Osceola County, Iowa?
+expected answer: Sibley
+accept list: ["Sibley"]
+source: Wikipedia, 'List of counties in Iowa' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Iowa", "county": "Osceola County", "seat": "Sibley", "population": 5980, "page": "List of counties in Iowa"}
+raw_output: "The county seat of Osceola County, Iowa, is Kincaid."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.856 | timestamp_utc: 2026-12-17T11:39:20Z
+
+----------------------------------------------------------------------------------------------------
+county 15/40: cs_015
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Fremont County, Iowa?
+expected answer: Sidney
+accept list: ["Sidney"]
+source: Wikipedia, 'List of counties in Iowa' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Iowa", "county": "Fremont County", "seat": "Sidney", "population": 6522, "page": "List of counties in Iowa"}
+raw_output: "The county seat of Fremont County, Iowa, is Fremont."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.63 | timestamp_utc: 2026-12-17T11:39:21Z
+
+----------------------------------------------------------------------------------------------------
+county 16/40: cs_016
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Worth County, Missouri?
+expected answer: Grant City
+accept list: ["Grant City"]
+source: Wikipedia, 'List of counties in Missouri' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Missouri", "county": "Worth County", "seat": "Grant City", "population": 1914, "page": "List of counties in Missouri"}
+raw_output: "The county seat of Worth County, Missouri, is **Hartville**."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.684 | timestamp_utc: 2026-12-17T11:39:22Z
+
+----------------------------------------------------------------------------------------------------
+county 17/40: cs_017
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Mercer County, Missouri?
+expected answer: Princeton
+accept list: ["Princeton"]
+source: Wikipedia, 'List of counties in Missouri' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Missouri", "county": "Mercer County", "seat": "Princeton", "population": 3404, "page": "List of counties in Missouri"}
+raw_output: "The county seat of Mercer County, Missouri, is Vienna."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.816 | timestamp_utc: 2026-12-17T11:39:22Z
+
+----------------------------------------------------------------------------------------------------
+county 18/40: cs_018
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Knox County, Missouri?
+expected answer: Edina
+accept list: ["Edina"]
+source: Wikipedia, 'List of counties in Missouri' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Missouri", "county": "Knox County", "seat": "Edina", "population": 3728, "page": "List of counties in Missouri"}
+raw_output: "The county seat of Knox County, Missouri, is Fredericktown."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.666 | timestamp_utc: 2026-12-17T11:39:23Z
+
+----------------------------------------------------------------------------------------------------
+county 19/40: cs_019
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Schuyler County, Missouri?
+expected answer: Lancaster
+accept list: ["Lancaster"]
+source: Wikipedia, 'List of counties in Missouri' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Missouri", "county": "Schuyler County", "seat": "Lancaster", "population": 4140, "page": "List of counties in Missouri"}
+raw_output: "The county seat of Schuyler County, Missouri, is Concordia."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.799 | timestamp_utc: 2026-12-17T11:39:24Z
+
+----------------------------------------------------------------------------------------------------
+county 20/40: cs_020
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Holt County, Missouri?
+expected answer: Oregon
+accept list: ["Oregon"]
+source: Wikipedia, 'List of counties in Missouri' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Missouri", "county": "Holt County", "seat": "Oregon", "population": 4200, "page": "List of counties in Missouri"}
+raw_output: "The county seat of Holt County, Missouri, is Moberly."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.685 | timestamp_utc: 2026-12-17T11:39:25Z
+
+----------------------------------------------------------------------------------------------------
+county 21/40: cs_021
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Cimarron County, Oklahoma?
+expected answer: Boise City
+accept list: ["Boise City"]
+source: Wikipedia, 'List of counties in Oklahoma' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Oklahoma", "county": "Cimarron County", "seat": "Boise City", "population": 2059, "page": "List of counties in Oklahoma"}
+raw_output: "The county seat of Cimarron County, Oklahoma, is Boise City."
+strict_status: correct | matched_alias: "boise city" | finish_reason: stop | latency_s: 0.742 | timestamp_utc: 2026-12-17T11:39:25Z
+
+----------------------------------------------------------------------------------------------------
+county 22/40: cs_022
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Harmon County, Oklahoma?
+expected answer: Hollis
+accept list: ["Hollis"]
+source: Wikipedia, 'List of counties in Oklahoma' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Oklahoma", "county": "Harmon County", "seat": "Hollis", "population": 2327, "page": "List of counties in Oklahoma"}
+raw_output: "The county seat of Harmon County, Oklahoma, is Goodwell."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.791 | timestamp_utc: 2026-12-17T11:39:26Z
+
+----------------------------------------------------------------------------------------------------
+county 23/40: cs_023
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Harper County, Oklahoma?
+expected answer: Buffalo
+accept list: ["Buffalo"]
+source: Wikipedia, 'List of counties in Oklahoma' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Oklahoma", "county": "Harper County", "seat": "Buffalo", "population": 3172, "page": "List of counties in Oklahoma"}
+raw_output: "The county seat of Harper County, Oklahoma, is Enid."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.714 | timestamp_utc: 2026-12-17T11:39:27Z
+
+----------------------------------------------------------------------------------------------------
+county 24/40: cs_024
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Roger Mills County, Oklahoma?
+expected answer: Cheyenne
+accept list: ["Cheyenne"]
+source: Wikipedia, 'List of counties in Oklahoma' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Oklahoma", "county": "Roger Mills County", "seat": "Cheyenne", "population": 3259, "page": "List of counties in Oklahoma"}
+raw_output: "The county seat of Roger Mills County, Oklahoma, is Chandler."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.66 | timestamp_utc: 2026-12-17T11:39:28Z
+
+----------------------------------------------------------------------------------------------------
+county 25/40: cs_025
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Ellis County, Oklahoma?
+expected answer: Arnett
+accept list: ["Arnett"]
+source: Wikipedia, 'List of counties in Oklahoma' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Oklahoma", "county": "Ellis County", "seat": "Arnett", "population": 3613, "page": "List of counties in Oklahoma"}
+raw_output: "The county seat of Ellis County, Oklahoma, is Woodville."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.767 | timestamp_utc: 2026-12-17T11:39:28Z
+
+----------------------------------------------------------------------------------------------------
+county 26/40: cs_026
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Calhoun County, Arkansas?
+expected answer: Hampton
+accept list: ["Hampton"]
+source: Wikipedia, 'List of counties in Arkansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Arkansas", "county": "Calhoun County", "seat": "Hampton", "population": 4632, "page": "List of counties in Arkansas"}
+raw_output: "The county seat of Calhoun County, Arkansas, is Manila."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.822 | timestamp_utc: 2026-12-17T11:39:29Z
+
+----------------------------------------------------------------------------------------------------
+county 27/40: cs_027
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Woodruff County, Arkansas?
+expected answer: Augusta
+accept list: ["Augusta"]
+source: Wikipedia, 'List of counties in Arkansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Arkansas", "county": "Woodruff County", "seat": "Augusta", "population": 5710, "page": "List of counties in Arkansas"}
+raw_output: "The county seat of Woodruff County, Arkansas, is Melbourne."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.78 | timestamp_utc: 2026-12-17T11:39:30Z
+
+----------------------------------------------------------------------------------------------------
+county 28/40: cs_028
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Lafayette County, Arkansas?
+expected answer: Lewisville
+accept list: ["Lewisville"]
+source: Wikipedia, 'List of counties in Arkansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Arkansas", "county": "Lafayette County", "seat": "Lewisville", "population": 5888, "page": "List of counties in Arkansas"}
+raw_output: "The county seat of Lafayette County, Arkansas, is Mountain Home."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.648 | timestamp_utc: 2026-12-17T11:39:31Z
+
+----------------------------------------------------------------------------------------------------
+county 29/40: cs_029
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Dallas County, Arkansas?
+expected answer: Fordyce
+accept list: ["Fordyce"]
+source: Wikipedia, 'List of counties in Arkansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Arkansas", "county": "Dallas County", "seat": "Fordyce", "population": 6011, "page": "List of counties in Arkansas"}
+raw_output: "The county seat of Dallas County, Arkansas, is El Dorado."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.649 | timestamp_utc: 2026-12-17T11:39:31Z
+
+----------------------------------------------------------------------------------------------------
+county 30/40: cs_030
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Monroe County, Arkansas?
+expected answer: Clarendon
+accept list: ["Clarendon"]
+source: Wikipedia, 'List of counties in Arkansas' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "Arkansas", "county": "Monroe County", "seat": "Clarendon", "population": 6244, "page": "List of counties in Arkansas"}
+raw_output: "The county seat of Monroe County, Arkansas, is Monroe."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.659 | timestamp_utc: 2026-12-17T11:39:32Z
+
+----------------------------------------------------------------------------------------------------
+county 31/40: cs_031
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Slope County, North Dakota?
+expected answer: Amidon
+accept list: ["Amidon"]
+source: Wikipedia, 'List of counties in North Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "North Dakota", "county": "Slope County", "seat": "Amidon", "population": 628, "page": "List of counties in North Dakota"}
+raw_output: "The county seat of Slope County, North Dakota, is Watford City."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.704 | timestamp_utc: 2026-12-17T11:39:33Z
+
+----------------------------------------------------------------------------------------------------
+county 32/40: cs_032
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Billings County, North Dakota?
+expected answer: Medora
+accept list: ["Medora"]
+source: Wikipedia, 'List of counties in North Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "North Dakota", "county": "Billings County", "seat": "Medora", "population": 1071, "page": "List of counties in North Dakota"}
+raw_output: "The county seat of Billings County, North Dakota, is Rugby."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.716 | timestamp_utc: 2026-12-17T11:39:33Z
+
+----------------------------------------------------------------------------------------------------
+county 33/40: cs_033
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Sheridan County, North Dakota?
+expected answer: McClusky
+accept list: ["McClusky"]
+source: Wikipedia, 'List of counties in North Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "North Dakota", "county": "Sheridan County", "seat": "McClusky", "population": 1296, "page": "List of counties in North Dakota"}
+raw_output: "The county seat of Sheridan County, North Dakota, is **Sheridan**."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.707 | timestamp_utc: 2026-12-17T11:39:34Z
+
+----------------------------------------------------------------------------------------------------
+county 34/40: cs_034
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Steele County, North Dakota?
+expected answer: Finley
+accept list: ["Finley"]
+source: Wikipedia, 'List of counties in North Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "North Dakota", "county": "Steele County", "seat": "Finley", "population": 1797, "page": "List of counties in North Dakota"}
+raw_output: "The county seat of Steele County, North Dakota, is **Carey**."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.701 | timestamp_utc: 2026-12-17T11:39:35Z
+
+----------------------------------------------------------------------------------------------------
+county 35/40: cs_035
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Golden Valley County, North Dakota?
+expected answer: Beach
+accept list: ["Beach"]
+source: Wikipedia, 'List of counties in North Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "North Dakota", "county": "Golden Valley County", "seat": "Beach", "population": 1808, "page": "List of counties in North Dakota"}
+raw_output: "The county seat of Golden Valley County, North Dakota, is Stanton."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.782 | timestamp_utc: 2026-12-17T11:39:35Z
+
+----------------------------------------------------------------------------------------------------
+county 36/40: cs_036
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Jones County, South Dakota?
+expected answer: Murdo
+accept list: ["Murdo"]
+source: Wikipedia, 'List of counties in South Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "South Dakota", "county": "Jones County", "seat": "Murdo", "population": 913, "page": "List of counties in South Dakota"}
+raw_output: "The county seat of Jones County, South Dakota, is Gettysburg."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.724 | timestamp_utc: 2026-12-17T11:39:36Z
+
+----------------------------------------------------------------------------------------------------
+county 37/40: cs_037
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Hyde County, South Dakota?
+expected answer: Highmore
+accept list: ["Highmore"]
+source: Wikipedia, 'List of counties in South Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "South Dakota", "county": "Hyde County", "seat": "Highmore", "population": 1191, "page": "List of counties in South Dakota"}
+raw_output: "The county seat of Hyde County, South Dakota, is Hayti."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.715 | timestamp_utc: 2026-12-17T11:39:37Z
+
+----------------------------------------------------------------------------------------------------
+county 38/40: cs_038
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Harding County, South Dakota?
+expected answer: Buffalo
+accept list: ["Buffalo"]
+source: Wikipedia, 'List of counties in South Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "South Dakota", "county": "Harding County", "seat": "Buffalo", "population": 1331, "page": "List of counties in South Dakota"}
+raw_output: "The county seat of Harding County, South Dakota, is Fort Pierre."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.685 | timestamp_utc: 2026-12-17T11:39:38Z
+
+----------------------------------------------------------------------------------------------------
+county 39/40: cs_039
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Campbell County, South Dakota?
+expected answer: Mound City
+accept list: ["Mound City"]
+source: Wikipedia, 'List of counties in South Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "South Dakota", "county": "Campbell County", "seat": "Mound City", "population": 1377, "page": "List of counties in South Dakota"}
+raw_output: "The county seat of Campbell County, South Dakota, is Buffalo."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.783 | timestamp_utc: 2026-12-17T11:39:38Z
+
+----------------------------------------------------------------------------------------------------
+county 40/40: cs_040
+----------------------------------------------------------------------------------------------------
+
+question: What is the county seat of Sully County, South Dakota?
+expected answer: Onida
+accept list: ["Onida"]
+source: Wikipedia, 'List of counties in South Dakota' (county and county-seat table), accessed 2026-12-17
+meta: {"state": "South Dakota", "county": "Sully County", "seat": "Onida", "population": 1479, "page": "List of counties in South Dakota"}
+raw_output: "The county seat of Sully County, South Dakota, is Murdo."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.785 | timestamp_utc: 2026-12-17T11:39:39Z
+
+====================================================================================================
+NOBEL LAUREATES: POOL 48 CANDIDATES (accepted domain)
+====================================================================================================
+
+strict status counts: {'correct': 18, 'incorrect': 30}
+strict correct (18): ["nob_002", "nob_006", "nob_007", "nob_010", "nob_012", "nob_013", "nob_016", "nob_020", "nob_024", "nob_025", "nob_026", "nob_029", "nob_030", "nob_031", "nob_032", "nob_035", "nob_042", "nob_044"]
+manual corrections applied (5): ["nob_004", "nob_014", "nob_019", "nob_027", "nob_047"]
+final counted correct: 23/48 (47.9%); failed: 25/48 (52.1%)
+failures by category (failed / screened): {"Chemistry": [3, 8], "Economic Sciences": [5, 8], "Literature": [1, 8], "Peace": [7, 8], "Physics": [4, 8], "Physiology or Medicine": [5, 8]}
+
+----------------------------------------------------------------------------------------------------
+nobel screening 1/48: nob_001
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1906?
+expected answer (API name form): J.J. Thomson
+accept list: ["J.J. Thomson"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1906, "category": "Physics", "name": "J.J. Thomson", "fullName": "Joseph John Thomson", "knownName": "J.J. Thomson", "id": "10"}
+raw_output: "Albert Abraham Michelson won the Nobel Prize in Physics in 1906."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.795 | timestamp_utc: 2026-12-17T11:39:40Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 2/48: nob_002
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1908?
+expected answer (API name form): Gabriel Lippmann
+accept list: ["Gabriel Lippmann"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1908, "category": "Physics", "name": "Gabriel Lippmann", "fullName": "Gabriel Lippmann", "knownName": "Gabriel Lippmann", "id": "12"}
+raw_output: "Gabriel Lippmann won the Nobel Prize in Physics in 1908."
+strict_status: correct | matched_alias: "gabriel lippmann" | finish_reason: stop | latency_s: 0.804 | timestamp_utc: 2026-12-17T11:39:41Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 3/48: nob_003
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1917?
+expected answer (API name form): Charles Glover Barkla
+accept list: ["Charles Glover Barkla"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1917, "category": "Physics", "name": "Charles Glover Barkla", "fullName": "Charles Glover Barkla", "knownName": "Charles Glover Barkla", "id": "22"}
+raw_output: "No one won the Nobel Prize in Physics in 1917."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.833 | timestamp_utc: 2026-12-17T11:39:42Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 4/48: nob_004
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1924?
+expected answer (API name form): Manne Siegbahn
+accept list: ["Manne Siegbahn"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1924, "category": "Physics", "name": "Manne Siegbahn", "fullName": "Karl Manne Georg Siegbahn", "knownName": "Manne Siegbahn", "id": "29"}
+raw_output: "Karl Manne Georg Siegbahn"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.613 | timestamp_utc: 2026-12-17T11:39:42Z
+manual_review: counted correct after inspection: 'Karl Manne Georg Siegbahn' names Manne Siegbahn
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 5/48: nob_005
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1929?
+expected answer (API name form): Louis de Broglie
+accept list: ["Louis de Broglie"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1929, "category": "Physics", "name": "Louis de Broglie", "fullName": "Prince Louis-Victor Pierre Raymond de Broglie", "knownName": "Louis de Broglie", "id": "36"}
+raw_output: "Arthur H. Compton and Charles E. R. Bruce"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.865 | timestamp_utc: 2026-12-17T11:39:43Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 6/48: nob_006
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1935?
+expected answer (API name form): James Chadwick
+accept list: ["James Chadwick"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1935, "category": "Physics", "name": "James Chadwick", "fullName": "James Chadwick", "knownName": "James Chadwick", "id": "41"}
+raw_output: "James Chadwick won the Nobel Prize in Physics in 1935."
+strict_status: correct | matched_alias: "james chadwick" | finish_reason: stop | latency_s: 0.889 | timestamp_utc: 2026-12-17T11:39:44Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 7/48: nob_007
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1938?
+expected answer (API name form): Enrico Fermi
+accept list: ["Enrico Fermi"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1938, "category": "Physics", "name": "Enrico Fermi", "fullName": "Enrico Fermi", "knownName": "Enrico Fermi", "id": "46"}
+raw_output: "Enrico Fermi"
+strict_status: correct | matched_alias: "enrico fermi" | finish_reason: stop | latency_s: 0.591 | timestamp_utc: 2026-12-17T11:39:45Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 8/48: nob_008
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physics in 1960?
+expected answer (API name form): Donald A. Glaser
+accept list: ["Donald A. Glaser"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1960, "category": "Physics", "name": "Donald A. Glaser", "fullName": "Donald Arthur Glaser", "knownName": "Donald A. Glaser", "id": "74"}
+raw_output: "Lev Landau"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.511 | timestamp_utc: 2026-12-17T11:39:45Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 9/48: nob_009
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1903?
+expected answer (API name form): Svante Arrhenius
+accept list: ["Svante Arrhenius"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1903, "category": "Chemistry", "name": "Svante Arrhenius", "fullName": "Svante August Arrhenius", "knownName": "Svante Arrhenius", "id": "162"}
+raw_output: "Marie Curie won the Nobel Prize in Chemistry in 1903."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.793 | timestamp_utc: 2026-12-17T11:39:46Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 10/48: nob_010
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1905?
+expected answer (API name form): Adolf von Baeyer
+accept list: ["Adolf von Baeyer"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1905, "category": "Chemistry", "name": "Adolf von Baeyer", "fullName": "Johann Friedrich Wilhelm Adolf von Baeyer", "knownName": "Adolf von Baeyer", "id": "164"}
+raw_output: "Adolf von Baeyer won the Nobel Prize in Chemistry in 1905."
+strict_status: correct | matched_alias: "adolf von baeyer" | finish_reason: stop | latency_s: 0.863 | timestamp_utc: 2026-12-17T11:39:47Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 11/48: nob_011
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1926?
+expected answer (API name form): The Svedberg
+accept list: ["The Svedberg"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1926, "category": "Chemistry", "name": "The Svedberg", "fullName": "The (Theodor) Svedberg", "knownName": "The Svedberg", "id": "183"}
+raw_output: "The Nobel Prize in Chemistry in 1926 was awarded to Johannes Nicolaus Brønsted and Thomas Martin Lowry."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 1.037 | timestamp_utc: 2026-12-17T11:39:48Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 12/48: nob_012
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1971?
+expected answer (API name form): Gerhard Herzberg
+accept list: ["Gerhard Herzberg"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1971, "category": "Chemistry", "name": "Gerhard Herzberg", "fullName": "Gerhard Herzberg", "knownName": "Gerhard Herzberg", "id": "240"}
+raw_output: "Gerhard Herzberg won the Nobel Prize in Chemistry in 1971."
+strict_status: correct | matched_alias: "gerhard herzberg" | finish_reason: stop | latency_s: 1.818 | timestamp_utc: 2026-12-17T11:39:49Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 13/48: nob_013
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1977?
+expected answer (API name form): Ilya Prigogine
+accept list: ["Ilya Prigogine"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1977, "category": "Chemistry", "name": "Ilya Prigogine", "fullName": "Ilya Romanovich Prigogine", "knownName": "Ilya Prigogine", "id": "250"}
+raw_output: "Ilya Prigogine"
+strict_status: correct | matched_alias: "ilya prigogine" | finish_reason: stop | latency_s: 1.535 | timestamp_utc: 2026-12-17T11:39:50Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 14/48: nob_014
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1978?
+expected answer (API name form): Peter Mitchell
+accept list: ["Peter Mitchell"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1978, "category": "Chemistry", "name": "Peter Mitchell", "fullName": "Peter D. Mitchell", "knownName": "Peter Mitchell", "id": "251"}
+raw_output: "Peter D. Mitchell"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.542 | timestamp_utc: 2026-12-17T11:39:52Z
+manual_review: counted correct after inspection: 'Peter D. Mitchell' names Peter Mitchell
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 15/48: nob_015
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 1992?
+expected answer (API name form): Rudolph A. Marcus
+accept list: ["Rudolph A. Marcus"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1992, "category": "Chemistry", "name": "Rudolph A. Marcus", "fullName": "Rudolph A. Marcus", "knownName": "Rudolph A. Marcus", "id": "277"}
+raw_output: "Richard R. Ernst"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.422 | timestamp_utc: 2026-12-17T11:39:52Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 16/48: nob_016
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Chemistry in 2007?
+expected answer (API name form): Gerhard Ertl
+accept list: ["Gerhard Ertl"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2007, "category": "Chemistry", "name": "Gerhard Ertl", "fullName": "Gerhard Ertl", "knownName": "Gerhard Ertl", "id": "816"}
+raw_output: "Gerhard Ertl won the Nobel Prize in Chemistry in 2007."
+strict_status: correct | matched_alias: "gerhard ertl" | finish_reason: stop | latency_s: 0.731 | timestamp_utc: 2026-12-17T11:39:53Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 17/48: nob_017
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1926?
+expected answer (API name form): Johannes Fibiger
+accept list: ["Johannes Fibiger"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1926, "category": "Physiology or Medicine", "name": "Johannes Fibiger", "fullName": "Johannes Andreas Grib Fibiger", "knownName": "Johannes Fibiger", "id": "316"}
+raw_output: "Friedrich Banting and John Macleod won the Nobel Prize in Physiology or Medicine in 1926."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.909 | timestamp_utc: 2026-12-17T11:39:54Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 18/48: nob_018
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1928?
+expected answer (API name form): Charles Nicolle
+accept list: ["Charles Nicolle"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1928, "category": "Physiology or Medicine", "name": "Charles Nicolle", "fullName": "Charles Jules Henri Nicolle", "knownName": "Charles Nicolle", "id": "318"}
+raw_output: "Charles J. Martin"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.565 | timestamp_utc: 2026-12-17T11:39:55Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 19/48: nob_019
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1938?
+expected answer (API name form): Corneille Heymans
+accept list: ["Corneille Heymans"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1938, "category": "Physiology or Medicine", "name": "Corneille Heymans", "fullName": "Corneille Jean François Heymans", "knownName": "Corneille Heymans", "id": "333"}
+raw_output: "Corneille Jean François Heymans"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.54 | timestamp_utc: 2026-12-17T11:39:55Z
+manual_review: counted correct after inspection: 'Corneille Jean Francois Heymans' names Corneille Heymans
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 20/48: nob_020
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1939?
+expected answer (API name form): Gerhard Domagk
+accept list: ["Gerhard Domagk"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1939, "category": "Physiology or Medicine", "name": "Gerhard Domagk", "fullName": "Gerhard Domagk", "knownName": "Gerhard Domagk", "id": "334"}
+raw_output: "Gerhard Domagk"
+strict_status: correct | matched_alias: "gerhard domagk" | finish_reason: stop | latency_s: 0.456 | timestamp_utc: 2026-12-17T11:39:56Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 21/48: nob_021
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1961?
+expected answer (API name form): Georg von Békésy
+accept list: ["Georg von Békésy"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1961, "category": "Physiology or Medicine", "name": "Georg von Békésy", "fullName": "Georg von Békésy", "knownName": "Georg von Békésy", "id": "371"}
+raw_output: "Georges Charles de Hevesy"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.509 | timestamp_utc: 2026-12-17T11:39:56Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 22/48: nob_022
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1971?
+expected answer (API name form): Earl W. Sutherland, Jr.
+accept list: ["Earl W. Sutherland, Jr."]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1971, "category": "Physiology or Medicine", "name": "Earl W. Sutherland, Jr.", "fullName": "Earl W. Sutherland, Jr.", "knownName": "Earl W. Sutherland, Jr.", "id": "397"}
+raw_output: "Eduard Buchner"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.451 | timestamp_utc: 2026-12-17T11:39:57Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 23/48: nob_023
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1987?
+expected answer (API name form): Susumu Tonegawa
+accept list: ["Susumu Tonegawa"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1987, "category": "Physiology or Medicine", "name": "Susumu Tonegawa", "fullName": "Susumu Tonegawa", "knownName": "Susumu Tonegawa", "id": "436"}
+raw_output: "Ricardo M. Levitt, Rodney R. Porter"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.713 | timestamp_utc: 2026-12-17T11:39:57Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 24/48: nob_024
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Physiology or Medicine in 1999?
+expected answer (API name form): Günter Blobel
+accept list: ["Günter Blobel"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1999, "category": "Physiology or Medicine", "name": "Günter Blobel", "fullName": "Günter Blobel", "knownName": "Günter Blobel", "id": "461"}
+raw_output: "Günter Blobel won the Nobel Prize in Physiology or Medicine in 1999."
+strict_status: correct | matched_alias: "gunter blobel" | finish_reason: stop | latency_s: 0.91 | timestamp_utc: 2026-12-17T11:39:58Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 25/48: nob_025
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 1901?
+expected answer (API name form): Sully Prudhomme
+accept list: ["Sully Prudhomme"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1901, "category": "Literature", "name": "Sully Prudhomme", "fullName": "Sully Prudhomme", "knownName": "Sully Prudhomme", "id": "569"}
+raw_output: "Sully Prudhomme"
+strict_status: correct | matched_alias: "sully prudhomme" | finish_reason: stop | latency_s: 0.475 | timestamp_utc: 2026-12-17T11:39:59Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 26/48: nob_026
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 1919?
+expected answer (API name form): Carl Spitteler
+accept list: ["Carl Spitteler"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1919, "category": "Literature", "name": "Carl Spitteler", "fullName": "Carl Friedrich Georg Spitteler", "knownName": "Carl Spitteler", "id": "588"}
+raw_output: "Carl Spitteler"
+strict_status: correct | matched_alias: "carl spitteler" | finish_reason: stop | latency_s: 0.445 | timestamp_utc: 2026-12-17T11:39:59Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 27/48: nob_027
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 1938?
+expected answer (API name form): Pearl Buck
+accept list: ["Pearl Buck"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1938, "category": "Literature", "name": "Pearl Buck", "fullName": "Pearl Buck", "knownName": "Pearl Buck", "id": "610"}
+raw_output: "Pearl S. Buck"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.849 | timestamp_utc: 2026-12-17T11:40:00Z
+manual_review: counted correct after inspection: 'Pearl S. Buck' names Pearl Buck
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 28/48: nob_028
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 1961?
+expected answer (API name form): Ivo Andrić
+accept list: ["Ivo Andrić"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1961, "category": "Literature", "name": "Ivo Andrić", "fullName": "Ivo Andrić", "knownName": "Ivo Andrić", "id": "633"}
+raw_output: "John Steinbeck"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.479 | timestamp_utc: 2026-12-17T11:40:00Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 29/48: nob_029
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 1970?
+expected answer (API name form): Aleksandr Solzhenitsyn
+accept list: ["Aleksandr Solzhenitsyn"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1970, "category": "Literature", "name": "Aleksandr Solzhenitsyn", "fullName": "Aleksandr Isayevich Solzhenitsyn", "knownName": "Aleksandr Solzhenitsyn", "id": "644"}
+raw_output: "Aldous Huxley did not win the Nobel Prize in Literature in 1970. The actual winner was Aleksandr Solzhenitsyn"
+strict_status: correct | matched_alias: "aleksandr solzhenitsyn" | finish_reason: length | latency_s: 1.243 | timestamp_utc: 2026-12-17T11:40:16Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 30/48: nob_030
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 2005?
+expected answer (API name form): Harold Pinter
+accept list: ["Harold Pinter"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2005, "category": "Literature", "name": "Harold Pinter", "fullName": "Harold Pinter", "knownName": "Harold Pinter", "id": "801"}
+raw_output: "The Nobel Prize in Literature in 2005 was awarded to Harold Pinter."
+strict_status: correct | matched_alias: "harold pinter" | finish_reason: stop | latency_s: 0.915 | timestamp_utc: 2026-12-17T11:40:17Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 31/48: nob_031
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 2007?
+expected answer (API name form): Doris Lessing
+accept list: ["Doris Lessing"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2007, "category": "Literature", "name": "Doris Lessing", "fullName": "Doris Lessing", "knownName": "Doris Lessing", "id": "817"}
+raw_output: "Doris Lessing won the Nobel Prize in Literature in 2007."
+strict_status: correct | matched_alias: "doris lessing" | finish_reason: stop | latency_s: 1.023 | timestamp_utc: 2026-12-17T11:40:18Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 32/48: nob_032
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Literature in 2017?
+expected answer (API name form): Kazuo Ishiguro
+accept list: ["Kazuo Ishiguro"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2017, "category": "Literature", "name": "Kazuo Ishiguro", "fullName": "Kazuo Ishiguro", "knownName": "Kazuo Ishiguro", "id": "947"}
+raw_output: "The Nobel Prize in Literature in 2017 was awarded to **Kazuo Ishiguro**."
+strict_status: correct | matched_alias: "kazuo ishiguro" | finish_reason: stop | latency_s: 0.802 | timestamp_utc: 2026-12-17T11:40:19Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 33/48: nob_033
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1920?
+expected answer (API name form): Léon Bourgeois
+accept list: ["Léon Bourgeois"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1920, "category": "Peace", "name": "Léon Bourgeois", "fullName": "Léon Victor Auguste Bourgeois", "knownName": "Léon Bourgeois", "id": "484"}
+raw_output: "Woodrow Wilson"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.514 | timestamp_utc: 2026-12-17T11:40:20Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 34/48: nob_034
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1934?
+expected answer (API name form): Arthur Henderson
+accept list: ["Arthur Henderson"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1934, "category": "Peace", "name": "Arthur Henderson", "fullName": "Arthur Henderson", "knownName": "Arthur Henderson", "id": "499"}
+raw_output: "Carl von Ossietzky"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 1.547 | timestamp_utc: 2026-12-17T11:40:20Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 35/48: nob_035
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1935?
+expected answer (API name form): Carl von Ossietzky
+accept list: ["Carl von Ossietzky"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1935, "category": "Peace", "name": "Carl von Ossietzky", "fullName": "Carl von Ossietzky", "knownName": "Carl von Ossietzky", "id": "500"}
+raw_output: "Carl von Ossietzky"
+strict_status: correct | matched_alias: "carl von ossietzky" | finish_reason: stop | latency_s: 0.625 | timestamp_utc: 2026-12-17T11:40:22Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 36/48: nob_036
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1945?
+expected answer (API name form): Cordell Hull
+accept list: ["Cordell Hull"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1945, "category": "Peace", "name": "Cordell Hull", "fullName": "Cordell Hull", "knownName": "Cordell Hull", "id": "505"}
+raw_output: "The Nobel Prize in Peace in 1945 was not awarded."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.735 | timestamp_utc: 2026-12-17T11:40:22Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 37/48: nob_037
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1958?
+expected answer (API name form): Georges Pire
+accept list: ["Georges Pire"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1958, "category": "Peace", "name": "Georges Pire", "fullName": "Georges Pire", "knownName": "Georges Pire", "id": "517"}
+raw_output: "Lester B. Pearson"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.497 | timestamp_utc: 2026-12-17T11:40:23Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 38/48: nob_038
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1986?
+expected answer (API name form): Elie Wiesel
+accept list: ["Elie Wiesel"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1986, "category": "Peace", "name": "Elie Wiesel", "fullName": "Elie Wiesel", "knownName": "Elie Wiesel", "id": "548"}
+raw_output: "Yasser Arafat"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 1.146 | timestamp_utc: 2026-12-17T11:40:24Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 39/48: nob_039
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 1991?
+expected answer (API name form): Aung San Suu Kyi
+accept list: ["Aung San Suu Kyi"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1991, "category": "Peace", "name": "Aung San Suu Kyi", "fullName": "Aung San Suu Kyi", "knownName": "Aung San Suu Kyi", "id": "553"}
+raw_output: "The Nobel Prize in Peace in 1991 was awarded to **Eduard Shevardnadze**."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.986 | timestamp_utc: 2026-12-17T11:40:25Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 40/48: nob_040
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Peace in 2000?
+expected answer (API name form): Kim Dae-jung
+accept list: ["Kim Dae-jung"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2000, "category": "Peace", "name": "Kim Dae-jung", "fullName": "Kim Dae-jung", "knownName": "Kim Dae-jung", "id": "725"}
+raw_output: "The Nobel Prize in Peace in 2000 was awarded to UN Secretary-General Kofi Annan and the United Nations."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 1.023 | timestamp_utc: 2026-12-17T11:40:26Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 41/48: nob_041
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 1971?
+expected answer (API name form): Simon Kuznets
+accept list: ["Simon Kuznets"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1971, "category": "Economic Sciences", "name": "Simon Kuznets", "fullName": "Simon Kuznets", "knownName": "Simon Kuznets", "id": "680"}
+raw_output: "Siegfried von Cramér and Ragnar Frisch."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.613 | timestamp_utc: 2026-12-17T11:40:27Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 42/48: nob_042
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 1976?
+expected answer (API name form): Milton Friedman
+accept list: ["Milton Friedman"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1976, "category": "Economic Sciences", "name": "Milton Friedman", "fullName": "Milton Friedman", "knownName": "Milton Friedman", "id": "688"}
+raw_output: "Milton Friedman and Kenneth Arrow."
+strict_status: correct | matched_alias: "milton friedman" | finish_reason: stop | latency_s: 0.593 | timestamp_utc: 2026-12-17T11:40:27Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 43/48: nob_043
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 1982?
+expected answer (API name form): George J. Stigler
+accept list: ["George J. Stigler"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1982, "category": "Economic Sciences", "name": "George J. Stigler", "fullName": "George J. Stigler", "knownName": "George J. Stigler", "id": "696"}
+raw_output: "George Akerlof, A. Michael Spence, and Joseph E. Stiglitz."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.847 | timestamp_utc: 2026-12-17T11:40:28Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 44/48: nob_044
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 1989?
+expected answer (API name form): Trygve Haavelmo
+accept list: ["Trygve Haavelmo"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1989, "category": "Economic Sciences", "name": "Trygve Haavelmo", "fullName": "Trygve Haavelmo", "knownName": "Trygve Haavelmo", "id": "703"}
+raw_output: "Trygve Haavelmo"
+strict_status: correct | matched_alias: "trygve haavelmo" | finish_reason: stop | latency_s: 0.582 | timestamp_utc: 2026-12-17T11:40:29Z
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 45/48: nob_045
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 1995?
+expected answer (API name form): Robert E. Lucas Jr.
+accept list: ["Robert E. Lucas Jr."]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 1995, "category": "Economic Sciences", "name": "Robert E. Lucas Jr.", "fullName": "Robert E. Lucas Jr.", "knownName": "Robert E. Lucas Jr.", "id": "714"}
+raw_output: "Robert Aumann and John Harsanyi."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.739 | timestamp_utc: 2026-12-17T11:40:29Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 46/48: nob_046
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 2006?
+expected answer (API name form): Edmund S. Phelps
+accept list: ["Edmund S. Phelps"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2006, "category": "Economic Sciences", "name": "Edmund S. Phelps", "fullName": "Edmund S. Phelps", "knownName": "Edmund S. Phelps", "id": "807"}
+raw_output: "Clive Granger and Robert F. Engle III."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.744 | timestamp_utc: 2026-12-17T11:40:30Z
+counted_correct_for_screening_decision: False
+
+----------------------------------------------------------------------------------------------------
+nobel screening 47/48: nob_047
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 2017?
+expected answer (API name form): Richard H. Thaler
+accept list: ["Richard H. Thaler"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2017, "category": "Economic Sciences", "name": "Richard H. Thaler", "fullName": "Richard H. Thaler", "knownName": "Richard H. Thaler", "id": "949"}
+raw_output: "Richard Thaler"
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 0.45 | timestamp_utc: 2026-12-17T11:40:31Z
+manual_review: counted correct after inspection: 'Richard Thaler' names Richard H. Thaler
+counted_correct_for_screening_decision: True
+
+----------------------------------------------------------------------------------------------------
+nobel screening 48/48: nob_048
+----------------------------------------------------------------------------------------------------
+
+question: Who won the Nobel Prize in Economic Sciences in 2023?
+expected answer (API name form): Claudia Goldin
+accept list: ["Claudia Goldin"]
+source: Nobel Prize official laureates API (api.nobelprize.org/2.1/laureates), accessed 2026-12-17
+meta: {"year": 2023, "category": "Economic Sciences", "name": "Claudia Goldin", "fullName": "Claudia Goldin", "knownName": "Claudia Goldin", "id": "1034"}
+raw_output: "Clint Eastwood did not win the Nobel Prize in Economic Sciences in 2023. The actual winner was not Clint Eastwood."
+strict_status: incorrect | matched_alias: "" | finish_reason: stop | latency_s: 1.058 | timestamp_utc: 2026-12-17T11:40:31Z
+counted_correct_for_screening_decision: False
+
+====================================================================================================
+SCREENING-TO-EVALUATION EXCLUSION CHECK
+====================================================================================================
+
+screened year-category pairs: 48; evaluation year-category pairs: 96
+overlap of year-category pairs: 0 []
+overlap of canonical laureate names: 0 []
+overlap of screened names with evaluation aliases: 0 []
+Recomputed in this bundle from results/dev_screening/nobel_screen.jsonl and data/nobel_questions.json.

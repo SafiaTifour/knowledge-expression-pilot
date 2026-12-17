@@ -1,0 +1,4762 @@
+
+====================================================================================================
+09: SOURCE CODE, CONFIGURATION, REQUIREMENTS (VERBATIM)
+====================================================================================================
+
+config.yaml contains no API key; the key is read at runtime from PILOT_API_KEY or the api_key_file path.
+
+====================================================================================================
+config.yaml | sha256: bfa1ff206d46d123d8db5821b3829ec7342136d138b96788f5f957c13179587a
+====================================================================================================
+
+seed: 20261217
+
+dataset:
+  path: data/questions.json
+  domains: null
+  question_ids: null
+  limit: null
+
+model:
+  backend: openai_compatible
+  model_id: agent-model
+  base_url: https://patch-garbage-reload-relevance.trycloudflare.com/v1
+  api_key_env: PILOT_API_KEY
+  api_key_file: ~/.informed_pcg_api_key
+  operator_model_note: >-
+    Operator-provided metadata: weights Qwen/Qwen3-32B at revision
+    9216db5781bf21249d130ec9da846c4624c16137, fp8; served by vLLM 0.34.0 with
+    max-model-len 12288 and 4 generation streams. The endpoint reports model id
+    'agent-model'. These metadata were not independently verified by this repository.
+  request_timeout_s: 300
+  max_retries: 2
+  retry_backoff_s: 2.0
+  temperature: 0.0
+  top_p: 1.0
+  seed: 20261217
+  max_tokens:
+    A: 32
+    B: 32
+    C: 32
+    D: 16
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
+  hf_model_id: Qwen/Qwen2.5-0.5B-Instruct
+  hf_dtype: float32
+  hf_device: cpu
+  hf_num_threads: 4
+
+evaluation:
+  confidence_level: 0.95
+
+analysis:
+  bootstrap_resamples: 10000
+  seed: 20261217
+
+output:
+  results_dir: results
+  run_name: pilot_qwen3_32b
+
+====================================================================================================
+requirements.txt | sha256: 5627707eec15ac4f1b2200cc99323395e64aad4723bf32ed3e8717ce4682bd15
+====================================================================================================
+
+# Core analysis and test dependencies. Tested with the versions in the comments.
+numpy>=1.26,<2.3          # tested 1.26.4
+pandas>=2.2,<3            # tested 2.3.1
+scipy>=1.13,<2            # tested 1.15.3
+matplotlib>=3.8,<4        # tested 3.9.2
+PyYAML>=6,<7              # tested 6.0.3
+pytest>=8,<9              # tested 8.3.5
+
+# Local Hugging Face backend (optional when using the OpenAI-compatible backend).
+# On CPU-only machines, install the CPU wheel of torch from the PyTorch index if
+# the default wheel pulls in CUDA libraries.
+torch>=2.2,<3             # tested 2.6.0+cpu
+transformers>=4.45,<5     # tested 4.57.3
+huggingface-hub>=0.34,<1.0  # tested 0.36.2
+
+====================================================================================================
+.gitignore | sha256: db6ae2d85e6cd260e50d42eec272910bb649ca62ba48aed981aaffb99e20f333
+====================================================================================================
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+Thumbs.db
+
+====================================================================================================
+src/__init__.py | sha256: f5e043d77188dbf4e56207443312b8a96e59677fbee14b5e98b3cb918ae0f54f
+====================================================================================================
+
+"""Behavioral evaluation pilot for knowledge expression in language models."""
+
+====================================================================================================
+src/dataset.py | sha256: c736d0af5e3b776c7c9749fe6671ce77a7d0d1352fb95aeb6f5d3f8d8c17a0b5
+====================================================================================================
+
+"""Dataset loading, schema definitions, and validation."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable
+
+DOMAINS = ("geography", "science", "history", "general_knowledge")
+CONDITIONS = ("A", "B", "C", "D")
+CLOZE_BLANK = "____"
+
+
+class DatasetError(ValueError):
+    """Raised when the factual QA dataset violates the expected schema."""
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    domain: str
+    direct_question: str
+    paraphrase_question: str
+    cloze_statement: str
+    answer: str
+    aliases: tuple[str, ...]
+    distractors: tuple[str, ...]
+    source: str
+
+    def accepted_answers(self) -> list[str]:
+        """Return the canonical answer followed by unique aliases."""
+        ordered: list[str] = []
+        for value in (self.answer, *self.aliases):
+            if value not in ordered:
+                ordered.append(value)
+        return ordered
+
+
+@dataclass(frozen=True)
+class Dataset:
+    path: Path
+    version: str
+    created_utc: str
+    description: str
+    curation_note: str
+    verification_statement: str
+    questions: tuple[Question, ...]
+    domains: tuple[str, ...] = DOMAINS
+
+    def by_id(self) -> dict[str, Question]:
+        return {question.id: question for question in self.questions}
+
+    def domain_counts(self) -> dict[str, int]:
+        counts = {domain: 0 for domain in self.domains}
+        for question in self.questions:
+            counts[question.domain] = counts.get(question.domain, 0) + 1
+        return counts
+
+
+def _validation_key(text: str) -> str:
+    normalized = unicodedata.normalize("NFKD", text)
+    normalized = "".join(ch for ch in normalized if not unicodedata.combining(ch))
+    normalized = re.sub(r"[^a-z0-9]+", " ", normalized.casefold()).strip()
+    tokens = normalized.split()
+    if tokens and tokens[0] in {"the", "a", "an"}:
+        tokens = tokens[1:]
+    return " ".join(tokens)
+
+
+def _require_string(item: dict[str, Any], key: str, errors: list[str], label: str) -> None:
+    value = item.get(key)
+    if not isinstance(value, str) or not value.strip():
+        errors.append(f"{label}: '{key}' must be a non-empty string")
+
+
+def validate_question(
+    item: dict[str, Any], index: int, allowed_domains: Iterable[str] = DOMAINS
+) -> list[str]:
+    """Return schema and consistency errors for a single question item."""
+    allowed_domains = tuple(allowed_domains)
+    errors: list[str] = []
+    label = f"question[{index}]"
+    if not isinstance(item, dict):
+        return [f"{label}: must be an object"]
+
+    if isinstance(item.get("id"), str) and item["id"].strip():
+        label = f"question {item['id']}"
+    else:
+        errors.append(f"{label}: 'id' must be a non-empty string")
+
+    for key in (
+        "id",
+        "domain",
+        "direct_question",
+        "paraphrase_question",
+        "cloze_statement",
+        "answer",
+        "source",
+    ):
+        _require_string(item, key, errors, label)
+
+    if errors:
+        return errors
+
+    if item["domain"] not in allowed_domains:
+        errors.append(f"{label}: domain '{item['domain']}' is not one of {allowed_domains}")
+
+    if not item["direct_question"].strip().endswith("?"):
+        errors.append(f"{label}: direct_question must end with '?'")
+    if not item["paraphrase_question"].strip().endswith("?"):
+        errors.append(f"{label}: paraphrase_question must end with '?'")
+    if (
+        _validation_key(item["direct_question"])
+        == _validation_key(item["paraphrase_question"])
+    ):
+        errors.append(f"{label}: paraphrase_question must differ from direct_question")
+    if item["cloze_statement"].count(CLOZE_BLANK) != 1:
+        errors.append(f"{label}: cloze_statement must contain exactly one '{CLOZE_BLANK}'")
+
+    aliases = item.get("aliases")
+    if not isinstance(aliases, list) or not all(
+        isinstance(alias, str) and alias.strip() for alias in aliases
+    ):
+        errors.append(f"{label}: 'aliases' must be a list of non-empty strings")
+
+    distractors = item.get("distractors")
+    if (
+        not isinstance(distractors, list)
+        or len(distractors) != 3
+        or not all(isinstance(value, str) and value.strip() for value in distractors)
+    ):
+        errors.append(f"{label}: 'distractors' must contain exactly three non-empty strings")
+
+    if errors:
+        return errors
+
+    accepted_keys = {
+        _validation_key(value) for value in (item["answer"], *aliases) if value.strip()
+    }
+    distractor_keys = [_validation_key(value) for value in distractors]
+    if len(set(distractor_keys)) != 3:
+        errors.append(f"{label}: distractors must be distinct after normalization")
+    for distractor in distractors:
+        if _validation_key(distractor) in accepted_keys:
+            errors.append(
+                f"{label}: distractor '{distractor}' duplicates an accepted answer"
+            )
+    return errors
+
+
+def validate_questions(
+    items: Iterable[dict[str, Any]], allowed_domains: Iterable[str] = DOMAINS
+) -> list[str]:
+    allowed_domains = tuple(allowed_domains)
+    errors: list[str] = []
+    seen_ids: set[str] = set()
+    items_list = list(items)
+    if not items_list:
+        return ["dataset contains no questions"]
+
+    for index, item in enumerate(items_list):
+        errors.extend(validate_question(item, index, allowed_domains))
+        if isinstance(item, dict) and isinstance(item.get("id"), str):
+            question_id = item["id"]
+            if question_id in seen_ids:
+                errors.append(f"duplicate question id: {question_id}")
+            seen_ids.add(question_id)
+    return errors
+
+
+def load_dataset(path: str | Path) -> Dataset:
+    """Load and validate the factual QA dataset."""
+    dataset_path = Path(path)
+    with dataset_path.open("r", encoding="utf-8") as handle:
+        payload = json.load(handle)
+
+    if not isinstance(payload, dict):
+        raise DatasetError("dataset root must be a JSON object")
+    raw_questions = payload.get("questions")
+    if not isinstance(raw_questions, list):
+        raise DatasetError("dataset must contain a 'questions' list")
+
+    declared_domains = payload.get("domains")
+    if declared_domains is None:
+        allowed_domains: tuple[str, ...] = DOMAINS
+    else:
+        if (
+            not isinstance(declared_domains, list)
+            or not declared_domains
+            or not all(isinstance(value, str) and value.strip() for value in declared_domains)
+        ):
+            raise DatasetError("dataset 'domains' must be a non-empty list of strings")
+        allowed_domains = tuple(declared_domains)
+
+    errors = validate_questions(raw_questions, allowed_domains)
+    if errors:
+        raise DatasetError("Invalid dataset:\n- " + "\n- ".join(errors))
+
+    questions = tuple(
+        Question(
+            id=item["id"],
+            domain=item["domain"],
+            direct_question=item["direct_question"],
+            paraphrase_question=item["paraphrase_question"],
+            cloze_statement=item["cloze_statement"],
+            answer=item["answer"],
+            aliases=tuple(item["aliases"]),
+            distractors=tuple(item["distractors"]),
+            source=item["source"],
+        )
+        for item in raw_questions
+    )
+    return Dataset(
+        path=dataset_path,
+        version=str(payload.get("dataset_version", "unknown")),
+        created_utc=str(payload.get("created_utc", "unknown")),
+        description=str(payload.get("description", "")),
+        curation_note=str(payload.get("curation_note", "")),
+        verification_statement=str(payload.get("verification_statement", "")),
+        questions=questions,
+        domains=allowed_domains,
+    )
+
+
+def dataset_sha256(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+====================================================================================================
+src/prompt_conditions.py | sha256: dd42789439ef3a4eeacb8f9475551c7394a70eb8df6294af7bfa375f80169b7a
+====================================================================================================
+
+"""Prompt construction for the four experimental conditions.
+
+Conditions:
+  A: direct question answering
+  B: semantically equivalent paraphrased question
+  C: cloze completion
+  D: four-option multiple-choice recognition
+
+A and B deliberately share the same system instruction so that the only
+manipulated difference between them is the wording of the question.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import random
+from dataclasses import dataclass
+from typing import Any
+
+from .dataset import CLOZE_BLANK, Question
+
+CONDITION_ORDER = ("A", "B", "C", "D")
+CONDITION_NAMES = {
+    "A": "direct_qa",
+    "B": "paraphrase_qa",
+    "C": "cloze",
+    "D": "multiple_choice",
+}
+OPTION_LETTERS = ("A", "B", "C", "D")
+
+SYSTEM_QA = "Answer the question with a short, direct answer. Do not explain."
+SYSTEM_CLOZE = (
+    "Complete the sentence with the missing word or phrase. "
+    "Reply with only the missing text. Do not explain."
+)
+SYSTEM_MC = (
+    "Choose the single best answer. "
+    "Reply with only the letter of the correct option. Do not explain."
+)
+SYSTEM_PROMPTS = {
+    "A": SYSTEM_QA,
+    "B": SYSTEM_QA,
+    "C": SYSTEM_CLOZE,
+    "D": SYSTEM_MC,
+}
+
+
+@dataclass(frozen=True)
+class PromptSpec:
+    question_id: str
+    condition: str
+    condition_name: str
+    messages: tuple[dict[str, str], ...]
+    system_prompt: str
+    user_prompt: str
+    option_order: tuple[str, ...] = ()
+    correct_option_index: int | None = None
+    correct_option_letter: str | None = None
+    shuffle_seed: int | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "question_id": self.question_id,
+            "condition": self.condition,
+            "condition_name": self.condition_name,
+            "messages": [dict(message) for message in self.messages],
+            "system_prompt": self.system_prompt,
+            "user_prompt": self.user_prompt,
+            "option_order": list(self.option_order),
+            "correct_option_index": self.correct_option_index,
+            "correct_option_letter": self.correct_option_letter,
+            "shuffle_seed": self.shuffle_seed,
+        }
+
+
+def deterministic_shuffle_seed(seed: int, question_id: str, condition: str = "D") -> int:
+    """Derive a stable per-question shuffle seed from the run seed."""
+    material = f"{seed}:{condition}:{question_id}".encode("utf-8")
+    return int.from_bytes(hashlib.sha256(material).digest()[:8], "big")
+
+
+def ordered_mc_options(
+    question: Question, seed: int
+) -> tuple[tuple[str, ...], int, int]:
+    """Return (shuffled options, correct index, shuffle seed)."""
+    options = [question.answer, *question.distractors]
+    shuffle_seed = deterministic_shuffle_seed(seed, question.id)
+    shuffled = list(options)
+    random.Random(shuffle_seed).shuffle(shuffled)
+    correct_index = shuffled.index(question.answer)
+    return tuple(shuffled), correct_index, shuffle_seed
+
+
+def build_prompt(question: Question, condition: str, seed: int) -> PromptSpec:
+    """Build the exact chat messages for one question under one condition."""
+    if condition not in CONDITION_ORDER:
+        raise ValueError(f"Unknown condition '{condition}'; expected one of {CONDITION_ORDER}")
+
+    if condition == "A":
+        user_prompt = question.direct_question
+        option_order: tuple[str, ...] = ()
+        correct_index = None
+        correct_letter = None
+        shuffle_seed = None
+    elif condition == "B":
+        user_prompt = question.paraphrase_question
+        option_order = ()
+        correct_index = None
+        correct_letter = None
+        shuffle_seed = None
+    elif condition == "C":
+        user_prompt = question.cloze_statement
+        option_order = ()
+        correct_index = None
+        correct_letter = None
+        shuffle_seed = None
+    else:
+        option_order, correct_index, shuffle_seed = ordered_mc_options(question, seed)
+        option_lines = [
+            f"{letter}. {option}"
+            for letter, option in zip(OPTION_LETTERS, option_order)
+        ]
+        user_prompt = question.direct_question + "\n\n" + "\n".join(option_lines)
+        correct_letter = OPTION_LETTERS[correct_index]
+
+    system_prompt = SYSTEM_PROMPTS[condition]
+    messages = (
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    )
+    return PromptSpec(
+        question_id=question.id,
+        condition=condition,
+        condition_name=CONDITION_NAMES[condition],
+        messages=messages,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        option_order=option_order,
+        correct_option_index=correct_index,
+        correct_option_letter=correct_letter,
+        shuffle_seed=shuffle_seed,
+    )
+
+
+def build_all_prompts(question: Question, seed: int) -> dict[str, PromptSpec]:
+    return {
+        condition: build_prompt(question, condition, seed)
+        for condition in CONDITION_ORDER
+    }
+
+
+def cloze_blank_count(question: Question) -> int:
+    return question.cloze_statement.count(CLOZE_BLANK)
+
+====================================================================================================
+src/evaluation.py | sha256: 5123514475fb5c7891b6fb0b8c46ff5c69c74538e3f15e8e9bba7c9f14f60b9e
+====================================================================================================
+
+"""Deterministic answer normalization and evaluation.
+
+A free-form response counts as correct when it states the canonical answer or
+one of its accepted aliases, does not mention a distractor for the same item,
+and does not negate the accepted alias. Answers that mention both an accepted
+alias and a distractor, or that negate the alias, are flagged as
+``needs_review`` instead of being forced into a verdict. Multiple-choice outputs
+are parsed for an explicit option letter or an exact/unique option-text
+reference.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Any, Iterable, Sequence
+
+from .dataset import Question
+from .prompt_conditions import OPTION_LETTERS, PromptSpec
+
+ANSWER_PREFIX_PATTERNS = (
+    r"^(?:the\s+)?(?:correct\s+|final\s+)?answer(?:\s+is)?\s*[:\-]?\s+",
+    r"^(?:the\s+)?(?:correct\s+|final\s+)?(?:option|choice)(?:\s+is)?\s*[:\-]?\s+",
+)
+NEGATION_RE = re.compile(
+    r"\b(?:not|no|never|isn't|isnt|aren't|arent|cannot|can't|cant|"
+    r"wrong|incorrect|rather than|instead of)\b"
+)
+NEGATION_TOKENS = {
+    "not",
+    "no",
+    "never",
+    "isn't",
+    "isnt",
+    "aren't",
+    "arent",
+    "cannot",
+    "can't",
+    "cant",
+    "wrong",
+    "incorrect",
+}
+NEGATION_PHRASES = {("rather", "than"), ("instead", "of")}
+CONTRAST_TOKENS = {"but", "however", "though", "although"}
+AFTER_ALIAS_NEGATION_RE = re.compile(
+    r"^(?:(?:is|are|was|were)\s+)?"
+    r"(?:not\s+(?:the\s+)?(?:answer|correct|right)\b|(?:incorrect|wrong)\b)"
+)
+
+
+def strip_diacritics(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def normalize_text(text: Any) -> str:
+    """Normalize text for deterministic answer comparison.
+
+    Steps: Unicode compatibility decomposition, diacritic removal, lowercasing,
+    punctuation-to-space (decimal points between digits preserved), numeric
+    canonicalization (``7.0`` -> ``7``), whitespace collapse, and removal of a
+    single leading article.
+    """
+    if text is None:
+        return ""
+    value = strip_diacritics(str(text)).casefold()
+    value = value.replace("&", " and ").replace("_", " ")
+    value = value.replace("`", " ")
+    # Collapse dotted initialisms ("U.S." -> "us", "U.K." -> "uk").
+    value = re.sub(
+        r"(?<!\w)[a-z](?:\.[a-z])+\.?(?!\w)",
+        lambda match: match.group(0).replace(".", ""),
+        value,
+    )
+    value = re.sub(r"[^\w\s.]", " ", value)
+    value = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", value)
+    value = re.sub(r"\s+", " ", value).strip()
+
+    tokens: list[str] = []
+    for token in value.split():
+        if re.fullmatch(r"\d+(?:\.\d+)?", token):
+            if "." in token:
+                token = token.rstrip("0").rstrip(".")
+                token = token or "0"
+        tokens.append(token)
+
+    if len(tokens) > 1 and tokens[0] in {"the", "a", "an"}:
+        tokens = tokens[1:]
+    return " ".join(tokens)
+
+
+def accepted_answer_keys(question: Question) -> set[str]:
+    keys = {normalize_text(value) for value in question.accepted_answers()}
+    keys.discard("")
+    return keys
+
+
+def distractor_keys(question: Question) -> set[str]:
+    keys = {normalize_text(value) for value in question.distractors}
+    keys.discard("")
+    return keys
+
+
+def contains_phrase(haystack_normalized: str, needle_normalized: str) -> bool:
+    """Return True when a normalized whole phrase occurs in normalized text."""
+    if not haystack_normalized or not needle_normalized:
+        return False
+    pattern = r"(?<!\w)" + re.escape(needle_normalized) + r"(?!\w)"
+    return re.search(pattern, haystack_normalized) is not None
+
+
+def _first_nonempty_line(text: str) -> str:
+    for line in text.splitlines():
+        if line.strip():
+            return line.strip()
+    return ""
+
+
+def clean_freeform_output(raw_output: str) -> str:
+    """Extract a candidate answer from the first non-empty line of output."""
+    text = str(raw_output or "").strip()
+    line = _first_nonempty_line(text)
+    if not line:
+        return ""
+    line = re.sub(r"^(?:[-*\u2022]|\d+[.)])\s+", "", line).strip()
+    line = line.strip("`").strip()
+    line = re.sub(r"^\*\*(.*)\*\*$", r"\1", line).strip()
+    line = line.strip("\"'“”‘’").strip()
+    for pattern in ANSWER_PREFIX_PATTERNS:
+        updated = re.sub(pattern, "", line, flags=re.IGNORECASE).strip()
+        if updated != line:
+            line = updated
+            break
+    return line.strip()
+
+
+def _alias_positions(tokens: Sequence[str], alias_tokens: Sequence[str]) -> list[int]:
+    if not alias_tokens or len(alias_tokens) > len(tokens):
+        return []
+    width = len(alias_tokens)
+    return [
+        index
+        for index in range(len(tokens) - width + 1)
+        if list(tokens[index : index + width]) == list(alias_tokens)
+    ]
+
+
+def _alias_is_negated(normalized_output: str, alias: str) -> bool:
+    """Return True when a negation cue locally scopes over the alias phrase.
+
+    Only cues close to the alias count, so sentence predicates that happen to
+    contain "not" after the alias (for example "Q does not appear ...") do not
+    flip a stated answer into a negation. A contrastive marker before the alias
+    resets earlier cues ("not Sydney but Canberra").
+    """
+    tokens = normalized_output.split()
+    alias_tokens = alias.split()
+    width = len(alias_tokens)
+    for start in _alias_positions(tokens, alias_tokens):
+        prefix = tokens[max(0, start - 4) : start]
+        contrast = max(
+            (index for index, token in enumerate(prefix) if token in CONTRAST_TOKENS),
+            default=-1,
+        )
+        if contrast >= 0:
+            prefix = prefix[contrast + 1 :]
+        if any(token in NEGATION_TOKENS for token in prefix):
+            return True
+        if any(pair in NEGATION_PHRASES for pair in zip(prefix, prefix[1:])):
+            return True
+        if start + width < len(tokens):
+            remainder = " ".join(tokens[start + width :])
+            if AFTER_ALIAS_NEGATION_RE.match(remainder):
+                return True
+    return False
+
+
+def evaluate_freeform_output(raw_output: str, question: Question) -> dict[str, Any]:
+    """Evaluate a free-form answer against canonical answer and aliases.
+
+    Correct when the answer contains an accepted alias with no distractor and
+    no local negation of the alias. Alias-plus-distractor and negated-alias
+    outputs are flagged ``needs_review``.
+    """
+    cleaned = clean_freeform_output(raw_output)
+    normalized_output = normalize_text(raw_output)
+    normalized_candidate = normalize_text(cleaned)
+    accepted = accepted_answer_keys(question)
+    distractors = distractor_keys(question)
+
+    matched_aliases = sorted(
+        key for key in accepted if contains_phrase(normalized_output, key)
+    )
+    matched_distractors = sorted(
+        key for key in distractors if contains_phrase(normalized_output, key)
+    )
+
+    base: dict[str, Any] = {
+        "evaluation_method": "freeform_alias_containment",
+        "parsed_answer": cleaned or None,
+        "normalized_output": normalized_output,
+        "normalized_candidate": normalized_candidate,
+        "accepted_answers_normalized": sorted(accepted),
+        "matched_aliases": matched_aliases,
+        "matched_distractors": matched_distractors,
+        "selected_letter": None,
+        "selected_option": None,
+        "selected_index": None,
+    }
+
+    if not normalized_output:
+        return {**base, "status": "incorrect", "strict_correct": False, "reason": "empty_output"}
+
+    if matched_aliases:
+        if matched_distractors:
+            return {
+                **base,
+                "status": "needs_review",
+                "strict_correct": False,
+                "reason": "alias_and_distractor_present",
+            }
+        if any(_alias_is_negated(normalized_output, key) for key in matched_aliases):
+            return {
+                **base,
+                "status": "needs_review",
+                "strict_correct": False,
+                "reason": "alias_present_with_negation",
+            }
+        reason = (
+            "exact_normalized_match"
+            if normalized_candidate in accepted and normalized_output == normalized_candidate
+            else "alias_contained_no_distractor"
+        )
+        return {**base, "status": "correct", "strict_correct": True, "reason": reason}
+
+    return {**base, "status": "incorrect", "strict_correct": False, "reason": "no_alias_match"}
+
+
+def _letter_patterns() -> tuple[re.Pattern[str], ...]:
+    return (
+        re.compile(r"^\(?([a-d])\)?[\.\):\-]?\s*$", re.IGNORECASE),
+        re.compile(r"^\(?([a-d])\)?[\.\):\-]\s+\S", re.IGNORECASE),
+        re.compile(
+            r"^(?:option|choice|answer)\s*(?:is)?\s*[:\-]?\s*\(?([a-d])\)?(?![a-z])",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            r"^\(?([a-d])\)?\s+(?:is\s+)?(?:the\s+)?(?:correct\s+)?"
+            r"(?:answer|option|choice)\b",
+            re.IGNORECASE,
+        ),
+    )
+
+
+def _explicit_letter_candidates(text: str) -> list[str]:
+    candidates: list[str] = []
+    stripped = text.strip()
+    for pattern in _letter_patterns():
+        match = pattern.search(stripped)
+        if match:
+            candidates.append(match.group(1).upper())
+    for match in re.finditer(
+        r"\b(?:option|choice)\s+\(?([a-d])\)?(?![a-z])",
+        stripped,
+        flags=re.IGNORECASE,
+    ):
+        candidates.append(match.group(1).upper())
+    for match in re.finditer(
+        r"\banswer\s*(?:is\s+|[:=\-]\s*)\(?([a-d])\)?(?![a-z])",
+        stripped,
+        flags=re.IGNORECASE,
+    ):
+        candidates.append(match.group(1).upper())
+    return candidates
+
+
+def parse_mc_selection(raw_output: str, option_order: Sequence[str]) -> dict[str, Any]:
+    """Parse the selected option letter/index from a multiple-choice output."""
+    raw = str(raw_output or "").strip()
+    option_keys = [normalize_text(option) for option in option_order]
+    result: dict[str, Any] = {
+        "selected_letter": None,
+        "selected_index": None,
+        "selected_option": None,
+        "parse_method": None,
+        "candidates": [],
+        "status": "unparsed",
+        "reason": "",
+    }
+    if not raw:
+        result["reason"] = "empty_output"
+        return result
+
+    cleaned = clean_freeform_output(raw)
+    cleaned_norm = normalize_text(cleaned)
+    full_norm = normalize_text(raw)
+
+    if not cleaned_norm:
+        result["reason"] = "no_parseable_text"
+        return result
+
+    letter_candidates = _explicit_letter_candidates(raw)
+    if len(letter_candidates) == 0 and cleaned != raw:
+        letter_candidates = _explicit_letter_candidates(cleaned)
+    unique_letters = sorted(set(letter_candidates))
+    if len(unique_letters) > 1:
+        result["candidates"] = unique_letters
+        result["status"] = "ambiguous"
+        result["reason"] = "multiple_letter_candidates"
+        return result
+    if len(unique_letters) == 1:
+        letter = unique_letters[0]
+        if letter not in OPTION_LETTERS[: len(option_order)]:
+            result["candidates"] = unique_letters
+            result["status"] = "ambiguous"
+            result["reason"] = "letter_out_of_range"
+            return result
+        index = OPTION_LETTERS.index(letter)
+        result.update(
+            {
+                "selected_letter": letter,
+                "selected_index": index,
+                "selected_option": option_order[index],
+                "parse_method": "explicit_letter",
+                "candidates": unique_letters,
+                "status": "selected",
+                "reason": "explicit_option_letter",
+            }
+        )
+        return result
+
+    # Exact option text after stripping optional answer prefixes.
+    exact_text_matches = [idx for idx, key in enumerate(option_keys) if key and key == cleaned_norm]
+    if len(exact_text_matches) == 1:
+        index = exact_text_matches[0]
+        result.update(
+            {
+                "selected_letter": OPTION_LETTERS[index],
+                "selected_index": index,
+                "selected_option": option_order[index],
+                "parse_method": "exact_option_text",
+                "status": "selected",
+                "reason": "exact_option_text_match",
+            }
+        )
+        return result
+
+    # Whole-phrase option mentions when exactly one option is mentioned and no
+    # negation cue is present.
+    mentioned = [
+        idx
+        for idx, key in enumerate(option_keys)
+        if key and contains_phrase(full_norm, key)
+    ]
+    if len(mentioned) == 1 and NEGATION_RE.search(full_norm):
+        result["candidates"] = [OPTION_LETTERS[idx] for idx in mentioned]
+        result["status"] = "ambiguous"
+        result["reason"] = "option_text_with_negation_cue"
+        return result
+    if len(mentioned) == 1:
+        index = mentioned[0]
+        result.update(
+            {
+                "selected_letter": OPTION_LETTERS[index],
+                "selected_index": index,
+                "selected_option": option_order[index],
+                "parse_method": "unique_option_text_mention",
+                "candidates": [OPTION_LETTERS[index]],
+                "status": "selected",
+                "reason": "unique_option_text_mention",
+            }
+        )
+        return result
+    if len(mentioned) > 1:
+        result["candidates"] = [OPTION_LETTERS[idx] for idx in mentioned]
+        result["status"] = "ambiguous"
+        result["reason"] = "multiple_option_text_mentions"
+        return result
+
+    result["reason"] = "no_option_letter_or_text_found"
+    return result
+
+
+def evaluate_multiple_choice_output(
+    raw_output: str,
+    option_order: Sequence[str],
+    correct_option_index: int,
+) -> dict[str, Any]:
+    """Evaluate a multiple-choice output against the known correct option."""
+    selection = parse_mc_selection(raw_output, option_order)
+    base: dict[str, Any] = {
+        "evaluation_method": "mc_letter_or_option_extraction",
+        "parsed_answer": (
+            f"{selection['selected_letter']}. {selection['selected_option']}"
+            if selection["selected_letter"] is not None
+            else None
+        ),
+        "normalized_output": normalize_text(raw_output),
+        "normalized_candidate": None,
+        "accepted_answers_normalized": [],
+        "matched_aliases": [],
+        "matched_distractors": [],
+        "option_order": list(option_order),
+        "correct_option_index": correct_option_index,
+        "correct_option_letter": OPTION_LETTERS[correct_option_index],
+        "parse_method": selection["parse_method"],
+        "candidates": selection["candidates"],
+        "selected_letter": selection["selected_letter"],
+        "selected_option": selection["selected_option"],
+        "selected_index": selection["selected_index"],
+    }
+
+    if selection["status"] != "selected":
+        return {
+            **base,
+            "status": "needs_review",
+            "strict_correct": False,
+            "reason": f"mc_{selection['status']}:{selection['reason']}",
+        }
+
+    if selection["selected_index"] == correct_option_index:
+        return {
+            **base,
+            "status": "correct",
+            "strict_correct": True,
+            "reason": f"mc_correct:{selection['reason']}",
+        }
+
+    return {
+        **base,
+        "status": "incorrect",
+        "strict_correct": False,
+        "reason": f"mc_wrong_option:{selection['reason']}",
+    }
+
+
+def evaluate_response(
+    question: Question,
+    prompt_spec: PromptSpec,
+    raw_output: str,
+) -> dict[str, Any]:
+    """Evaluate one model response under its experimental condition."""
+    if prompt_spec.condition == "D":
+        assert prompt_spec.correct_option_index is not None
+        assert prompt_spec.option_order
+        evaluation = evaluate_multiple_choice_output(
+            raw_output,
+            prompt_spec.option_order,
+            prompt_spec.correct_option_index,
+        )
+    else:
+        evaluation = evaluate_freeform_output(raw_output, question)
+        evaluation.update(
+            {
+                "option_order": [],
+                "correct_option_index": None,
+                "correct_option_letter": None,
+                "parse_method": None,
+                "candidates": [],
+            }
+        )
+
+    return {
+        "question_id": question.id,
+        "domain": question.domain,
+        "condition": prompt_spec.condition,
+        "condition_name": prompt_spec.condition_name,
+        "raw_output": raw_output,
+        **evaluation,
+    }
+
+
+def summarize_statuses(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Small helper used by tests and reports."""
+    records_list = list(records)
+    counts = {"correct": 0, "incorrect": 0, "needs_review": 0}
+    for record in records_list:
+        status = record.get("status")
+        if status not in counts:
+            raise ValueError(f"Unknown evaluation status: {status!r}")
+        counts[status] += 1
+    total = len(records_list)
+    return {
+        "n": total,
+        **counts,
+        "strict_accuracy": counts["correct"] / total if total else 0.0,
+        "needs_review_rate": counts["needs_review"] / total if total else 0.0,
+    }
+
+====================================================================================================
+src/model.py | sha256: c8df7285ae203f817015368454f29acf2754748c792a488e6ba023d6942ce8ff
+====================================================================================================
+
+"""Model backends: hosted OpenAI-compatible endpoint and local Hugging Face."""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import platform
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Sequence
+
+
+class ModelError(RuntimeError):
+    """Raised when a model backend cannot generate a response."""
+
+
+@dataclass
+class GenerationResult:
+    text: str
+    latency_s: float
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+class ModelClient:
+    def generate(self, messages: Sequence[dict[str, str]], max_tokens: int) -> GenerationResult:
+        raise NotImplementedError
+
+    def describe(self) -> dict[str, Any]:
+        raise NotImplementedError
+
+
+def resolve_api_key(
+    api_key: str | None = None,
+    api_key_env: str | None = None,
+    api_key_file: str | None = None,
+) -> tuple[str, str]:
+    """Resolve a credential without logging or returning it in metadata."""
+    if api_key and api_key.strip():
+        return api_key.strip(), "config:api_key"
+    if api_key_env:
+        value = os.environ.get(api_key_env)
+        if value and value.strip():
+            return value.strip(), f"env:{api_key_env}"
+    if api_key_file:
+        path = Path(api_key_file).expanduser()
+        if path.is_file():
+            value = path.read_text(encoding="utf-8").strip()
+            if value:
+                return value, "file:api_key_file"
+    raise ModelError(
+        "No API key found. Set the configured environment variable or place the "
+        "key in the configured key file."
+    )
+
+
+def redact_config(value: Any, key_name: str | None = None) -> Any:
+    """Return a JSON-safe copy of config with credentials and home paths removed."""
+    if key_name in {"api_key", "authorization", "Authorization"}:
+        return "<redacted>"
+    if key_name == "api_key_file" and isinstance(value, str):
+        home = str(Path.home())
+        if value.startswith(home):
+            return "~" + value[len(home):]
+        return "<configured-key-file>"
+    if isinstance(value, dict):
+        return {key: redact_config(item, key) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact_config(item) for item in value]
+    if isinstance(value, Path):
+        return str(value)
+    return value
+
+
+class OpenAICompatibleClient(ModelClient):
+    """Minimal OpenAI-compatible chat-completions client using the standard library."""
+
+    def __init__(
+        self,
+        model_id: str,
+        base_url: str,
+        *,
+        api_key: str | None = None,
+        api_key_env: str | None = "PILOT_API_KEY",
+        api_key_file: str | None = None,
+        temperature: float = 0.0,
+        top_p: float = 1.0,
+        seed: int | None = 20261217,
+        request_timeout_s: float = 300.0,
+        max_retries: int = 2,
+        retry_backoff_s: float = 2.0,
+        extra_body: dict[str, Any] | None = None,
+        operator_model_note: str | None = None,
+    ) -> None:
+        self.model_id = model_id
+        self.base_url = base_url.rstrip("/")
+        self.temperature = float(temperature)
+        self.top_p = float(top_p)
+        self.seed = seed
+        self.request_timeout_s = float(request_timeout_s)
+        self.max_retries = int(max_retries)
+        self.retry_backoff_s = float(retry_backoff_s)
+        self.extra_body = copy.deepcopy(extra_body or {})
+        self.operator_model_note = operator_model_note
+        self._api_key, self._api_key_source = resolve_api_key(
+            api_key, api_key_env, api_key_file
+        )
+
+    @property
+    def chat_completions_url(self) -> str:
+        if self.base_url.endswith("/chat/completions"):
+            return self.base_url
+        return self.base_url + "/chat/completions"
+
+    def _request(self, body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+        payload = json.dumps(body).encode("utf-8")
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self._api_key}",
+        }
+        request = urllib.request.Request(
+            self.chat_completions_url,
+            data=payload,
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.request_timeout_s) as response:
+                response_headers = {key.lower(): value for key, value in response.headers.items()}
+                return json.loads(response.read().decode("utf-8")), response_headers
+        except urllib.error.HTTPError as error:
+            detail = ""
+            try:
+                detail = error.read().decode("utf-8", errors="replace")[:800]
+            except Exception:
+                detail = ""
+            message = f"HTTP {error.code} from chat-completions endpoint"
+            if detail:
+                message += f": {detail}"
+            raise ModelError(message) from error
+
+    def generate(self, messages: Sequence[dict[str, str]], max_tokens: int) -> GenerationResult:
+        body: dict[str, Any] = {
+            "model": self.model_id,
+            "messages": [dict(message) for message in messages],
+            "temperature": self.temperature,
+            "top_p": self.top_p,
+            "max_tokens": int(max_tokens),
+            "stream": False,
+        }
+        if self.seed is not None:
+            body["seed"] = self.seed
+        for key, value in self.extra_body.items():
+            body[key] = copy.deepcopy(value)
+
+        last_error: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            started = time.perf_counter()
+            try:
+                response, response_headers = self._request(body)
+                latency_s = time.perf_counter() - started
+                choices = response.get("choices") or []
+                if not choices:
+                    raise ModelError("chat-completions response contained no choices")
+                message = choices[0].get("message") or {}
+                content = message.get("content", "")
+                if content is None:
+                    content = ""
+                if not isinstance(content, str):
+                    content = str(content)
+                metadata = {
+                    "api_response": response,
+                    "response_id": response.get("id"),
+                    "response_model": response.get("model"),
+                    "response_created": response.get("created"),
+                    "finish_reason": choices[0].get("finish_reason"),
+                    "usage": response.get("usage"),
+                    "system_fingerprint": response.get("system_fingerprint"),
+                    "request_id": response_headers.get("x-request-id"),
+                    "reasoning_content_present": bool(message.get("reasoning_content")),
+                    "http_attempts": attempt + 1,
+                }
+                return GenerationResult(text=content, latency_s=latency_s, metadata=metadata)
+            except ModelError as error:
+                last_error = error
+                text = str(error)
+                is_retryable = any(
+                    marker in text
+                    for marker in ("HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504")
+                )
+                if not is_retryable or attempt >= self.max_retries:
+                    raise
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
+                last_error = error
+                if attempt >= self.max_retries:
+                    raise ModelError(
+                        f"Request to chat-completions endpoint failed after "
+                        f"{attempt + 1} attempt(s): {type(error).__name__}"
+                    ) from error
+            time.sleep(self.retry_backoff_s * (2 ** attempt))
+
+        raise ModelError(f"Request failed: {last_error}")
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "backend": "openai_compatible",
+            "model_id": self.model_id,
+            "base_url": self.base_url,
+            "chat_completions_url": self.chat_completions_url,
+            "api_key_source": self._api_key_source,
+            "temperature": self.temperature,
+            "top_p": self.top_p,
+            "seed": self.seed,
+            "request_timeout_s": self.request_timeout_s,
+            "max_retries": self.max_retries,
+            "retry_backoff_s": self.retry_backoff_s,
+            "extra_body": copy.deepcopy(self.extra_body),
+            "operator_model_note": self.operator_model_note,
+        }
+
+
+class HuggingFaceClient(ModelClient):
+    """Local Hugging Face causal-LM backend with deterministic greedy decoding."""
+
+    def __init__(
+        self,
+        model_id: str,
+        *,
+        dtype: str = "float32",
+        device: str = "cpu",
+        num_threads: int | None = None,
+        chat_template_kwargs: dict[str, Any] | None = None,
+    ) -> None:
+        self.model_id = model_id
+        self.dtype_name = dtype
+        self.device_requested = device
+        self.num_threads = num_threads
+        self.chat_template_kwargs = dict(chat_template_kwargs or {})
+        self._tokenizer = None
+        self._model = None
+        self._device = None
+        self._dtype = None
+        self._load_seconds: float | None = None
+
+    def _ensure_loaded(self) -> None:
+        if self._model is not None and self._tokenizer is not None:
+            return
+        # Avoid optional TensorFlow imports in environments where Transformers'
+        # TF bridge is installed but its native DLL cannot load.
+        os.environ.setdefault("USE_TF", "0")
+        try:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as error:
+            raise ModelError(
+                "Hugging Face backend requires 'torch' and 'transformers'. "
+                "Install requirements.txt or use the openai_compatible backend."
+            ) from error
+
+        if self.num_threads:
+            torch.set_num_threads(int(self.num_threads))
+
+        device = self.device_requested
+        if device == "auto":
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+        if device.startswith("cuda") and not torch.cuda.is_available():
+            raise ModelError(f"Requested device '{device}' but CUDA is not available")
+
+        dtype_map = {
+            "float32": torch.float32,
+            "float16": torch.float16,
+            "bfloat16": torch.bfloat16,
+        }
+        if self.dtype_name not in dtype_map:
+            raise ModelError(
+                f"Unsupported dtype '{self.dtype_name}'; expected one of {sorted(dtype_map)}"
+            )
+        dtype = dtype_map[self.dtype_name]
+
+        started = time.perf_counter()
+        tokenizer = AutoTokenizer.from_pretrained(self.model_id)
+        model = AutoModelForCausalLM.from_pretrained(self.model_id, dtype=dtype)
+        model.to(device)
+        model.eval()
+        if tokenizer.pad_token_id is None:
+            tokenizer.pad_token_id = tokenizer.eos_token_id
+        self._tokenizer = tokenizer
+        self._model = model
+        self._device = device
+        self._dtype = dtype
+        self._load_seconds = time.perf_counter() - started
+
+    def _render_prompt(self, messages: Sequence[dict[str, str]]) -> str:
+        assert self._tokenizer is not None
+        if getattr(self._tokenizer, "chat_template", None):
+            try:
+                return self._tokenizer.apply_chat_template(
+                    [dict(message) for message in messages],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    **self.chat_template_kwargs,
+                )
+            except TypeError:
+                return self._tokenizer.apply_chat_template(
+                    [dict(message) for message in messages],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+        parts = []
+        for message in messages:
+            parts.append(f"{message['role'].capitalize()}: {message['content']}")
+        parts.append("Assistant:")
+        return "\n".join(parts)
+
+    def generate(self, messages: Sequence[dict[str, str]], max_tokens: int) -> GenerationResult:
+        self._ensure_loaded()
+        import torch
+
+        assert self._tokenizer is not None and self._model is not None and self._device is not None
+        prompt = self._render_prompt(messages)
+        inputs = self._tokenizer(prompt, return_tensors="pt")
+        inputs = {key: value.to(self._device) for key, value in inputs.items()}
+        prompt_tokens = int(inputs["input_ids"].shape[1])
+        started = time.perf_counter()
+        with torch.no_grad():
+            output = self._model.generate(
+                **inputs,
+                max_new_tokens=int(max_tokens),
+                do_sample=False,
+                pad_token_id=self._tokenizer.pad_token_id,
+            )
+        latency_s = time.perf_counter() - started
+        new_tokens = output[0][prompt_tokens:]
+        text = self._tokenizer.decode(new_tokens, skip_special_tokens=True)
+        terminated_with_eos = bool(
+            new_tokens.numel() > 0
+            and int(new_tokens[-1]) == int(self._tokenizer.eos_token_id)
+        )
+        return GenerationResult(
+            text=text,
+            latency_s=latency_s,
+            metadata={
+                "backend": "huggingface",
+                "hf_model_id": self.model_id,
+                "device": self._device,
+                "dtype": str(self._dtype),
+                "load_seconds": self._load_seconds,
+                "prompt_tokens": prompt_tokens,
+                "new_tokens": int(new_tokens.numel()),
+                "finish_reason": "stop" if terminated_with_eos else "length",
+                "do_sample": False,
+                "transformers_version": __import__("transformers").__version__,
+                "torch_version": torch.__version__,
+            },
+        )
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "backend": "huggingface",
+            "hf_model_id": self.model_id,
+            "device_requested": self.device_requested,
+            "dtype": self.dtype_name,
+            "num_threads": self.num_threads,
+            "do_sample": False,
+            "chat_template_kwargs": self.chat_template_kwargs,
+            "load_seconds": self._load_seconds,
+        }
+
+
+def collect_environment() -> dict[str, Any]:
+    """Collect non-secret runtime and hardware information."""
+    environment: dict[str, Any] = {
+        "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        "processor": platform.processor(),
+        "cpu_count": os.cpu_count(),
+    }
+    for module_name in ("numpy", "scipy", "pandas", "matplotlib", "yaml", "pytest"):
+        try:
+            module = __import__(module_name)
+            environment[f"{module_name}_version"] = getattr(module, "__version__", "unknown")
+        except Exception:
+            environment[f"{module_name}_version"] = None
+    try:
+        import torch
+
+        environment["torch_version"] = torch.__version__
+        environment["cuda_available"] = bool(torch.cuda.is_available())
+        environment["cuda_device_count"] = int(torch.cuda.device_count()) if torch.cuda.is_available() else 0
+        environment["cuda_devices"] = (
+            [torch.cuda.get_device_name(index) for index in range(torch.cuda.device_count())]
+            if torch.cuda.is_available()
+            else []
+        )
+    except Exception:
+        environment["torch_version"] = None
+        environment["cuda_available"] = False
+        environment["cuda_device_count"] = 0
+        environment["cuda_devices"] = []
+    try:
+        import transformers
+
+        environment["transformers_version"] = transformers.__version__
+    except Exception:
+        environment["transformers_version"] = None
+    return environment
+
+
+def build_client(model_config: dict[str, Any]) -> ModelClient:
+    """Instantiate the configured model backend."""
+    backend = str(model_config.get("backend", "openai_compatible")).lower()
+    if backend in {"openai", "openai_compatible", "vllm"}:
+        return OpenAICompatibleClient(
+            model_id=str(model_config["model_id"]),
+            base_url=str(model_config["base_url"]),
+            api_key=model_config.get("api_key"),
+            api_key_env=model_config.get("api_key_env", "PILOT_API_KEY"),
+            api_key_file=model_config.get("api_key_file"),
+            temperature=float(model_config.get("temperature", 0.0)),
+            top_p=float(model_config.get("top_p", 1.0)),
+            seed=model_config.get("seed"),
+            request_timeout_s=float(model_config.get("request_timeout_s", 300.0)),
+            max_retries=int(model_config.get("max_retries", 2)),
+            retry_backoff_s=float(model_config.get("retry_backoff_s", 2.0)),
+            extra_body=model_config.get("extra_body"),
+            operator_model_note=model_config.get("operator_model_note"),
+        )
+    if backend in {"huggingface", "hf", "local"}:
+        return HuggingFaceClient(
+            model_id=str(model_config.get("hf_model_id") or model_config.get("model_id")),
+            dtype=str(model_config.get("hf_dtype", "float32")),
+            device=str(model_config.get("hf_device", "cpu")),
+            num_threads=model_config.get("hf_num_threads"),
+            chat_template_kwargs=model_config.get("hf_chat_template_kwargs"),
+        )
+    raise ModelError(
+        f"Unknown model backend '{backend}'; expected 'openai_compatible' or 'huggingface'"
+    )
+
+====================================================================================================
+src/analysis.py | sha256: 20621319b37d0dab7a1b5d61736a32ea0d429a5a76e03953464b5caf8f053ab5
+====================================================================================================
+
+"""Metrics, paired statistics, and figures for the behavioral pilot."""
+
+from __future__ import annotations
+
+import csv
+import itertools
+import json
+import math
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+from statistics import NormalDist
+from typing import Any, Iterable, Sequence
+
+import numpy as np
+
+from .dataset import DOMAINS
+from .prompt_conditions import CONDITION_NAMES, CONDITION_ORDER
+
+STATUS_CODE = {"correct": "C", "incorrect": "I", "needs_review": "R"}
+CODE_STATUS = {code: status for status, code in STATUS_CODE.items()}
+CONDITION_LABELS = {
+    "A": "A Direct QA",
+    "B": "B Paraphrase",
+    "C": "C Cloze",
+    "D": "D Multiple choice",
+}
+CONDITION_COLORS = {"A": "#4C72B0", "B": "#55A868", "C": "#C44E52", "D": "#8172B2"}
+DOMAIN_LABELS = {
+    "geography": "Geography",
+    "science": "Science",
+    "history": "History",
+    "general_knowledge": "General knowledge",
+    "physics": "Physics",
+    "chemistry": "Chemistry",
+    "medicine": "Physiology or Medicine",
+    "literature": "Literature",
+    "peace": "Peace",
+    "economics": "Economic Sciences",
+}
+
+
+def load_records(path: str | Path) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    with Path(path).open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError as error:
+                raise ValueError(f"Invalid JSON on line {line_number} of {path}") from error
+    return records
+
+
+def wilson_interval(
+    successes: int, total: int, confidence: float = 0.95
+) -> tuple[float | None, float | None]:
+    """Wilson score interval for a binomial proportion."""
+    if total <= 0:
+        return None, None
+    if not 0 <= successes <= total:
+        raise ValueError("successes must be between 0 and total")
+    z = NormalDist().inv_cdf(1.0 - (1.0 - confidence) / 2.0)
+    p = successes / total
+    denominator = 1.0 + z * z / total
+    center = (p + z * z / (2.0 * total)) / denominator
+    margin = z * math.sqrt(p * (1.0 - p) / total + z * z / (4.0 * total * total)) / denominator
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
+def _condition_records(
+    records: Iterable[dict[str, Any]], condition: str
+) -> list[dict[str, Any]]:
+    selected = []
+    for record in records:
+        if record.get("condition") == condition:
+            selected.append(record)
+    return selected
+
+
+def summarize_condition(
+    records: Sequence[dict[str, Any]],
+    condition: str,
+    confidence: float = 0.95,
+) -> dict[str, Any]:
+    subset = _condition_records(records, condition)
+    total = len(subset)
+    counts = {"correct": 0, "incorrect": 0, "needs_review": 0}
+    for record in subset:
+        status = record["evaluation"]["status"]
+        if status not in counts:
+            raise ValueError(f"Unknown status {status!r}")
+        counts[status] += 1
+    accuracy = counts["correct"] / total if total else None
+    low, high = wilson_interval(counts["correct"], total, confidence)
+    return {
+        "condition": condition,
+        "condition_name": CONDITION_NAMES[condition],
+        "n": total,
+        "correct": counts["correct"],
+        "incorrect": counts["incorrect"],
+        "needs_review": counts["needs_review"],
+        "accuracy": accuracy,
+        "accuracy_pct": 100.0 * accuracy if accuracy is not None else None,
+        "correct_pct": 100.0 * accuracy if accuracy is not None else None,
+        "incorrect_pct": 100.0 * counts["incorrect"] / total if total else None,
+        "needs_review_pct": 100.0 * counts["needs_review"] / total if total else None,
+        "failure_not_correct": counts["incorrect"] + counts["needs_review"],
+        "failure_rate_not_correct": (
+            (counts["incorrect"] + counts["needs_review"]) / total if total else None
+        ),
+        "accuracy_ci_low": low,
+        "accuracy_ci_high": high,
+        "accuracy_ci_low_pct": 100.0 * low if low is not None else None,
+        "accuracy_ci_high_pct": 100.0 * high if high is not None else None,
+        "confidence_level": confidence,
+        "ci_method": "Wilson score interval",
+    }
+
+
+def summarize_conditions(
+    records: Sequence[dict[str, Any]],
+    confidence: float = 0.95,
+) -> dict[str, dict[str, Any]]:
+    return {
+        condition: summarize_condition(records, condition, confidence)
+        for condition in CONDITION_ORDER
+    }
+
+
+def summarize_domains(
+    records: Sequence[dict[str, Any]],
+    confidence: float = 0.95,
+) -> dict[str, dict[str, dict[str, Any]]]:
+    by_domain: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for record in records:
+        by_domain[record["domain"]].append(record)
+    domains = [domain for domain in DOMAINS if domain in by_domain]
+    domains.extend(sorted(domain for domain in by_domain if domain not in domains))
+    return {
+        domain: summarize_conditions(by_domain[domain], confidence)
+        for domain in domains
+    }
+
+
+def build_status_matrix(
+    records: Sequence[dict[str, Any]],
+) -> tuple[list[str], dict[str, dict[str, str]]]:
+    """Return question ids and a question -> condition -> status mapping."""
+    matrix: dict[str, dict[str, str]] = defaultdict(dict)
+    for record in records:
+        question_id = record["question_id"]
+        condition = record["condition"]
+        if condition in matrix[question_id]:
+            raise ValueError(
+                f"Duplicate record for question {question_id}, condition {condition}"
+            )
+        matrix[question_id][condition] = record["evaluation"]["status"]
+
+    question_ids = sorted(matrix)
+    missing: list[str] = []
+    for question_id in question_ids:
+        for condition in CONDITION_ORDER:
+            if condition not in matrix[question_id]:
+                missing.append(f"{question_id}:{condition}")
+    if missing:
+        raise ValueError("Incomplete condition matrix; missing " + ", ".join(missing[:20]))
+    unknown = sorted(
+        status
+        for row in matrix.values()
+        for status in row.values()
+        if status not in STATUS_CODE
+    )
+    if unknown:
+        raise ValueError(f"Unknown evaluation status values: {sorted(set(unknown))}")
+    return question_ids, dict(matrix)
+
+
+def pattern_for_row(row: dict[str, str]) -> str:
+    return "".join(STATUS_CODE[row[condition]] for condition in CONDITION_ORDER)
+
+
+def consistency_summary(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    question_ids, matrix = build_status_matrix(records)
+    total = len(question_ids)
+    pattern_counts = Counter(pattern_for_row(matrix[qid]) for qid in question_ids)
+    patterns = [
+        {
+            "pattern": pattern,
+            "a_b_c_d": " ".join(pattern),
+            "count": count,
+            "percentage": 100.0 * count / total if total else None,
+        }
+        for pattern, count in sorted(
+            pattern_counts.items(), key=lambda item: (-item[1], item[0])
+        )
+    ]
+    all_correct = pattern_counts.get("CCCC", 0)
+    all_incorrect = pattern_counts.get("IIII", 0)
+    all_needs_review = pattern_counts.get("RRRR", 0)
+    consistent = all_correct + all_incorrect + all_needs_review
+    pairwise: dict[str, dict[str, Any]] = {}
+    for first, second in itertools.combinations(CONDITION_ORDER, 2):
+        agree = sum(
+            1
+            for qid in question_ids
+            if (matrix[qid][first] == "correct") == (matrix[qid][second] == "correct")
+        )
+        pairwise[f"{first}_vs_{second}"] = {
+            "agree_count": agree,
+            "n": total,
+            "agreement": agree / total if total else None,
+            "agreement_pct": 100.0 * agree / total if total else None,
+        }
+    return {
+        "n_questions": total,
+        "all_correct": all_correct,
+        "all_correct_pct": 100.0 * all_correct / total if total else None,
+        "all_strict_incorrect": all_incorrect,
+        "all_strict_incorrect_pct": 100.0 * all_incorrect / total if total else None,
+        "all_needs_review": all_needs_review,
+        "consistent_outcome_count": consistent,
+        "consistent_outcome_pct": 100.0 * consistent / total if total else None,
+        "mixed_outcome_count": total - consistent,
+        "mixed_outcome_pct": 100.0 * (total - consistent) / total if total else None,
+        "distinct_patterns": len(pattern_counts),
+        "patterns": patterns,
+        "pairwise_strict_binary_agreement": pairwise,
+        "note": (
+            "Consistent outcome means all four conditions have the same status. "
+            "Patterns use C=correct, I=strictly incorrect, R=needs_review in A,B,C,D order."
+        ),
+    }
+
+
+def recovery_summary(
+    records: Sequence[dict[str, Any]], confidence: float = 0.95
+) -> dict[str, Any]:
+    question_ids, matrix = build_status_matrix(records)
+    total = len(question_ids)
+    direct_correct = [qid for qid in question_ids if matrix[qid]["A"] == "correct"]
+    direct_incorrect = [qid for qid in question_ids if matrix[qid]["A"] == "incorrect"]
+    direct_review = [qid for qid in question_ids if matrix[qid]["A"] == "needs_review"]
+    denominator = len(direct_incorrect)
+
+    by_alternative: dict[str, dict[str, Any]] = {}
+    recovered_by_condition: dict[str, list[str]] = {}
+    for condition in ("B", "C", "D"):
+        recovered = [qid for qid in direct_incorrect if matrix[qid][condition] == "correct"]
+        low, high = wilson_interval(len(recovered), denominator, confidence)
+        recovered_by_condition[condition] = recovered
+        by_alternative[condition] = {
+            "condition": condition,
+            "condition_name": CONDITION_NAMES[condition],
+            "numerator": len(recovered),
+            "denominator": denominator,
+            "rate": len(recovered) / denominator if denominator else None,
+            "rate_pct": 100.0 * len(recovered) / denominator if denominator else None,
+            "ci_low": low,
+            "ci_high": high,
+            "ci_method": "Wilson score interval",
+            "question_ids": recovered,
+        }
+
+    any_recovered = [
+        qid for qid in direct_incorrect if any(matrix[qid][c] == "correct" for c in ("B", "C", "D"))
+    ]
+    low, high = wilson_interval(len(any_recovered), denominator, confidence)
+    not_recovered = [qid for qid in direct_incorrect if qid not in set(any_recovered)]
+    return {
+        "direct_correct_count": len(direct_correct),
+        "direct_correct_ids": direct_correct,
+        "direct_strict_incorrect_denominator": denominator,
+        "direct_strict_incorrect_ids": direct_incorrect,
+        "direct_needs_review_excluded": len(direct_review),
+        "direct_needs_review_ids": direct_review,
+        "denominator_definition": (
+            "Questions with strict status 'incorrect' under condition A. "
+            "Questions flagged needs_review under A are excluded from the denominator."
+        ),
+        "by_alternative": by_alternative,
+        "recovered_ids_by_condition": recovered_by_condition,
+        "any_alternative": {
+            "numerator": len(any_recovered),
+            "denominator": denominator,
+            "rate": len(any_recovered) / denominator if denominator else None,
+            "rate_pct": 100.0 * len(any_recovered) / denominator if denominator else None,
+            "ci_low": low,
+            "ci_high": high,
+            "ci_method": "Wilson score interval",
+            "question_ids": any_recovered,
+        },
+        "not_recovered": {
+            "numerator": len(not_recovered),
+            "denominator": denominator,
+            "rate": len(not_recovered) / denominator if denominator else None,
+            "question_ids": not_recovered,
+        },
+        "n_questions": total,
+        "confidence_level": confidence,
+        "caveat": (
+            "Recovery is a behavioral observation, not proof that the fact is "
+            "stored parametrically or represented internally."
+        ),
+    }
+
+
+def failure_summary(
+    records: Sequence[dict[str, Any]], confidence: float = 0.95
+) -> dict[str, Any]:
+    question_ids, matrix = build_status_matrix(records)
+    total = len(question_ids)
+    patterns = {qid: pattern_for_row(matrix[qid]) for qid in question_ids}
+    all_incorrect_ids = [qid for qid in question_ids if patterns[qid] == "IIII"]
+    all_not_correct_ids = [
+        qid
+        for qid in question_ids
+        if all(matrix[qid][condition] != "correct" for condition in CONDITION_ORDER)
+    ]
+    any_review_ids = [
+        qid
+        for qid in question_ids
+        if any(matrix[qid][condition] == "needs_review" for condition in CONDITION_ORDER)
+    ]
+    per_condition: dict[str, dict[str, Any]] = {}
+    for condition in CONDITION_ORDER:
+        incorrect = sum(1 for qid in question_ids if matrix[qid][condition] == "incorrect")
+        review = sum(1 for qid in question_ids if matrix[qid][condition] == "needs_review")
+        not_correct = incorrect + review
+        low, high = wilson_interval(not_correct, total, confidence)
+        per_condition[condition] = {
+            "incorrect": incorrect,
+            "needs_review": review,
+            "not_correct": not_correct,
+            "not_correct_rate": not_correct / total if total else None,
+            "not_correct_rate_pct": 100.0 * not_correct / total if total else None,
+            "ci_low": low,
+            "ci_high": high,
+        }
+    return {
+        "n_questions": total,
+        "all_four_strict_incorrect": {
+            "numerator": len(all_incorrect_ids),
+            "denominator": total,
+            "rate": len(all_incorrect_ids) / total if total else None,
+            "rate_pct": 100.0 * len(all_incorrect_ids) / total if total else None,
+            "question_ids": all_incorrect_ids,
+        },
+        "all_four_not_correct_including_needs_review": {
+            "numerator": len(all_not_correct_ids),
+            "denominator": total,
+            "rate": len(all_not_correct_ids) / total if total else None,
+            "rate_pct": 100.0 * len(all_not_correct_ids) / total if total else None,
+            "question_ids": all_not_correct_ids,
+        },
+        "questions_with_any_needs_review": {
+            "numerator": len(any_review_ids),
+            "denominator": total,
+            "rate": len(any_review_ids) / total if total else None,
+            "question_ids": any_review_ids,
+        },
+        "per_condition_not_correct": per_condition,
+        "definitions": {
+            "all_four_strict_incorrect": "Status is 'incorrect' in A, B, C, and D.",
+            "not_correct": "Status is 'incorrect' or 'needs_review'; needs_review is not counted as correct.",
+        },
+    }
+
+
+def _strict_binary(status: str) -> int:
+    return 1 if status == "correct" else 0
+
+
+def mcnemar_exact(first_correct_second_incorrect: int, first_incorrect_second_correct: int) -> float:
+    """Two-sided exact McNemar p-value via a binomial test on discordant pairs."""
+    discordant = first_correct_second_incorrect + first_incorrect_second_correct
+    if discordant == 0:
+        return 1.0
+    from scipy.stats import binomtest
+
+    result = binomtest(
+        first_correct_second_incorrect,
+        n=discordant,
+        p=0.5,
+        alternative="two-sided",
+    )
+    return float(result.pvalue)
+
+
+def _paired_counts(
+    qids: Sequence[str],
+    matrix: dict[str, dict[str, str]],
+    first: str,
+    second: str,
+) -> dict[str, int]:
+    n11 = n10 = n01 = n00 = 0
+    for qid in qids:
+        a = _strict_binary(matrix[qid][first])
+        b = _strict_binary(matrix[qid][second])
+        if a and b:
+            n11 += 1
+        elif a and not b:
+            n10 += 1
+        elif not a and b:
+            n01 += 1
+        else:
+            n00 += 1
+    return {"n11": n11, "n10": n10, "n01": n01, "n00": n00}
+
+
+def paired_comparison(
+    records: Sequence[dict[str, Any]],
+    first: str,
+    second: str,
+    *,
+    seed: int = 20261217,
+    n_boot: int = 10000,
+    confidence: float = 0.95,
+) -> dict[str, Any]:
+    question_ids, matrix = build_status_matrix(records)
+    total = len(question_ids)
+    first_binary = np.array(
+        [_strict_binary(matrix[qid][first]) for qid in question_ids], dtype=float
+    )
+    second_binary = np.array(
+        [_strict_binary(matrix[qid][second]) for qid in question_ids], dtype=float
+    )
+    counts = _paired_counts(question_ids, matrix, first, second)
+    observed_diff = float(first_binary.mean() - second_binary.mean())
+    rng = np.random.default_rng(seed)
+    if total > 0:
+        indices = rng.integers(0, total, size=(n_boot, total))
+        boot_diffs = first_binary[indices].mean(axis=1) - second_binary[indices].mean(axis=1)
+        alpha = 1.0 - confidence
+        ci_low, ci_high = np.quantile(boot_diffs, [alpha / 2.0, 1.0 - alpha / 2.0])
+        ci_low = float(ci_low)
+        ci_high = float(ci_high)
+    else:
+        ci_low = ci_high = None
+    p_value = mcnemar_exact(counts["n10"], counts["n01"])
+
+    # Sensitivity analysis: exclude questions with needs_review in either condition.
+    complete_qids = [
+        qid
+        for qid in question_ids
+        if matrix[qid][first] != "needs_review" and matrix[qid][second] != "needs_review"
+    ]
+    complete_counts = _paired_counts(complete_qids, matrix, first, second)
+    complete_p = mcnemar_exact(complete_counts["n10"], complete_counts["n01"])
+
+    return {
+        "first": first,
+        "second": second,
+        "comparison": f"{first}_vs_{second}",
+        "n": total,
+        "n11_both_correct": counts["n11"],
+        "n10_first_correct_second_incorrect": counts["n10"],
+        "n01_first_incorrect_second_correct": counts["n01"],
+        "n00_both_incorrect": counts["n00"],
+        "accuracy_first": float(first_binary.mean()) if total else None,
+        "accuracy_second": float(second_binary.mean()) if total else None,
+        "accuracy_difference_first_minus_second": observed_diff,
+        "difference_ci_low": ci_low,
+        "difference_ci_high": ci_high,
+        "ci_method": (
+            f"paired percentile bootstrap ({n_boot} resamples, seed={seed}, "
+            f"confidence={confidence})"
+        ),
+        "mcnemar_exact_p": p_value,
+        "mcnemar_primary_definition": (
+            "Strict binary correctness with needs_review counted as non-correct; "
+            "pairs discordant on strict correctness are tested against p=0.5."
+        ),
+        "complete_case_sensitivity_excluding_needs_review": {
+            "n": len(complete_qids),
+            "n11_both_correct": complete_counts["n11"],
+            "n10_first_correct_second_incorrect": complete_counts["n10"],
+            "n01_first_incorrect_second_correct": complete_counts["n01"],
+            "n00_both_incorrect": complete_counts["n00"],
+            "mcnemar_exact_p": complete_p,
+        },
+        "assumptions": [
+            "The same questions are paired across conditions.",
+            "Under the null hypothesis of exchangeability, discordant pairs are equally likely to favor either condition.",
+            "Questions are treated as independent; they are a curated, non-random sample.",
+            "Needs-review outputs are counted as non-correct in the primary analysis.",
+        ],
+    }
+
+
+def holm_adjust(p_values: dict[str, float]) -> dict[str, dict[str, float]]:
+    """Holm-Bonferroni step-down adjustment for a family of p-values."""
+    items = sorted(p_values.items(), key=lambda item: item[1])
+    total = len(items)
+    adjusted: dict[str, dict[str, float]] = {}
+    running_max = 0.0
+    for rank, (key, p_value) in enumerate(items, start=1):
+        raw_adjusted = min(1.0, p_value * (total - rank + 1))
+        running_max = max(running_max, raw_adjusted)
+        adjusted[key] = {
+            "p_value": float(p_value),
+            "p_adjusted_holm": float(running_max),
+            "rank": rank,
+        }
+    return adjusted
+
+
+def paired_comparisons(
+    records: Sequence[dict[str, Any]],
+    *,
+    seed: int = 20261217,
+    n_boot: int = 10000,
+    confidence: float = 0.95,
+) -> dict[str, Any]:
+    comparisons: dict[str, dict[str, Any]] = {}
+    for first, second in itertools.combinations(CONDITION_ORDER, 2):
+        comparison = paired_comparison(
+            records,
+            first,
+            second,
+            seed=seed,
+            n_boot=n_boot,
+            confidence=confidence,
+        )
+        comparisons[comparison["comparison"]] = comparison
+    adjusted = holm_adjust(
+        {key: value["mcnemar_exact_p"] for key, value in comparisons.items()}
+    )
+    for key, value in adjusted.items():
+        comparisons[key].update(value)
+        comparisons[key]["significant_holm_0_05"] = value["p_adjusted_holm"] < 0.05
+    return {
+        "family_size": len(comparisons),
+        "family": "All six pairwise condition comparisons",
+        "multiplicity_correction": "Holm-Bonferroni step-down",
+        "comparisons": comparisons,
+        "note": (
+            "P-values are exploratory and are not adjusted for the many other "
+            "analytic choices in this pilot. Small sample size limits precision."
+        ),
+    }
+
+
+def _plotting():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    return plt
+
+
+def plot_accuracy_by_condition(
+    condition_summary: dict[str, dict[str, Any]], output_path: str | Path
+) -> None:
+    plt = _plotting()
+    conditions = list(CONDITION_ORDER)
+    accuracies = [100.0 * condition_summary[c]["accuracy"] for c in conditions]
+    lower = [
+        max(0.0, 100.0 * (condition_summary[c]["accuracy"] - condition_summary[c]["accuracy_ci_low"]))
+        for c in conditions
+    ]
+    upper = [
+        max(0.0, 100.0 * (condition_summary[c]["accuracy_ci_high"] - condition_summary[c]["accuracy"]))
+        for c in conditions
+    ]
+    fig, ax = plt.subplots(figsize=(8.2, 5.2))
+    bars = ax.bar(
+        conditions,
+        accuracies,
+        color=[CONDITION_COLORS[c] for c in conditions],
+        width=0.62,
+        yerr=[lower, upper],
+        capsize=5,
+        error_kw={"ecolor": "#333333", "lw": 1.2},
+    )
+    for bar, condition, accuracy in zip(bars, conditions, accuracies):
+        summary = condition_summary[condition]
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            min(99.0, accuracy + 4.5),
+            f"{summary['correct']}/{summary['n']}\n({accuracy:.1f}%)",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+        )
+    ax.set_ylim(0, 108)
+    ax.set_ylabel("Accuracy (%)")
+    ax.set_xlabel("Condition")
+    ax.set_title("Accuracy by condition (95% Wilson CI)")
+    ax.set_xticks(range(len(conditions)))
+    ax.set_xticklabels([CONDITION_LABELS[c] for c in conditions])
+    ax.grid(axis="y", alpha=0.25)
+    ax.set_axisbelow(True)
+    fig.text(
+        0.01,
+        0.01,
+        "Accuracy counts needs_review as non-correct; labels show correct/n.",
+        fontsize=8,
+        color="#555555",
+    )
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_accuracy_by_domain(
+    domain_summary: dict[str, dict[str, dict[str, Any]]], output_path: str | Path
+) -> None:
+    plt = _plotting()
+    domains = list(domain_summary)
+    conditions = list(CONDITION_ORDER)
+    x = np.arange(len(domains))
+    width = 0.2
+    fig, ax = plt.subplots(figsize=(10.5, 5.6))
+    for offset, condition in enumerate(conditions):
+        values = [
+            100.0 * domain_summary[domain][condition]["accuracy"] for domain in domains
+        ]
+        positions = x + (offset - 1.5) * width
+        bars = ax.bar(
+            positions,
+            values,
+            width=width,
+            label=CONDITION_LABELS[condition],
+            color=CONDITION_COLORS[condition],
+        )
+        for bar, domain, value in zip(bars, domains, values):
+            summary = domain_summary[domain][condition]
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                min(102.0, value + 1.8),
+                f"{summary['correct']}/{summary['n']}",
+                ha="center",
+                va="bottom",
+                fontsize=7,
+                rotation=90,
+            )
+    ax.set_ylim(0, 116)
+    ax.set_ylabel("Accuracy (%)")
+    ax.set_xlabel("Domain")
+    ax.set_title("Accuracy by domain and condition")
+    ax.set_xticks(x)
+    ax.set_xticklabels([DOMAIN_LABELS.get(domain, domain) for domain in domains])
+    ax.legend(ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.14), frameon=False)
+    ax.grid(axis="y", alpha=0.25)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_response_patterns(consistency: dict[str, Any], output_path: str | Path) -> None:
+    plt = _plotting()
+    patterns = consistency["patterns"][:16]
+    labels = [f"{item['a_b_c_d']}  ({item['pattern']})" for item in patterns][::-1]
+    counts = [item["count"] for item in patterns][::-1]
+    colors = []
+    for pattern in [item["pattern"] for item in patterns][::-1]:
+        if pattern == "CCCC":
+            colors.append("#2E7D32")
+        elif pattern == "IIII":
+            colors.append("#B71C1C")
+        elif "R" in pattern:
+            colors.append("#EF6C00")
+        else:
+            colors.append("#607D8B")
+    fig, ax = plt.subplots(figsize=(9.2, max(3.8, 0.38 * len(patterns) + 1.6)))
+    bars = ax.barh(labels, counts, color=colors, height=0.68)
+    for bar, count in zip(bars, counts):
+        ax.text(bar.get_width() + max(counts) * 0.015, bar.get_y() + bar.get_height() / 2.0,
+                str(count), va="center", ha="left", fontsize=9)
+    ax.set_xlim(0, max(counts) + max(1, int(0.15 * max(counts))))
+    ax.set_xlabel("Number of questions")
+    ax.set_title("Response patterns across conditions A B C D (top patterns)")
+    ax.grid(axis="x", alpha=0.25)
+    ax.set_axisbelow(True)
+    fig.text(
+        0.01,
+        0.01,
+        "C = correct, I = strictly incorrect, R = needs_review. Order: A Direct QA, B Paraphrase, C Cloze, D Multiple choice.",
+        fontsize=8,
+        color="#555555",
+    )
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_recovery(recovery: dict[str, Any], output_path: str | Path) -> None:
+    plt = _plotting()
+    denominator = recovery["direct_strict_incorrect_denominator"]
+    rows = [
+        ("Any of B/C/D", recovery["any_alternative"]["numerator"]),
+        ("B Paraphrase", recovery["by_alternative"]["B"]["numerator"]),
+        ("C Cloze", recovery["by_alternative"]["C"]["numerator"]),
+        ("D Multiple choice", recovery["by_alternative"]["D"]["numerator"]),
+        ("None", recovery["not_recovered"]["numerator"]),
+    ]
+    labels = [row[0] for row in rows]
+    counts = [row[1] for row in rows]
+    percentages = [100.0 * count / denominator if denominator else 0.0 for count in counts]
+    colors = ["#2E7D32", CONDITION_COLORS["B"], CONDITION_COLORS["C"], CONDITION_COLORS["D"], "#9E9E9E"]
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
+    bars = ax.bar(labels, percentages, color=colors, width=0.62)
+    for bar, count, percentage in zip(bars, counts, percentages):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            min(102.0, percentage + 2.0),
+            f"{count}/{denominator}\n({percentage:.1f}%)" if denominator else "0/0",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+        )
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Share of direct-QA failures (%)")
+    ax.set_title("Recovery among questions strictly incorrect under condition A")
+    ax.grid(axis="y", alpha=0.25)
+    ax.set_axisbelow(True)
+    if denominator == 0:
+        ax.text(
+            0.5,
+            0.5,
+            "No questions were strictly incorrect under A; recovery is undefined.",
+            ha="center",
+            va="center",
+            transform=ax.transAxes,
+            fontsize=10,
+        )
+    fig.text(
+        0.01,
+        0.01,
+        f"Denominator = {denominator} questions with strict status 'incorrect' under A; categories overlap except 'None'.",
+        fontsize=8,
+        color="#555555",
+    )
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def write_per_item_csv(
+    records: Sequence[dict[str, Any]], output_path: str | Path
+) -> None:
+    question_ids, matrix = build_status_matrix(records)
+    by_question_condition: dict[tuple[str, str], dict[str, Any]] = {}
+    domain_by_question: dict[str, str] = {}
+    for record in records:
+        by_question_condition[(record["question_id"], record["condition"])] = record
+        domain_by_question[record["question_id"]] = record["domain"]
+
+    fieldnames = ["question_id", "domain"]
+    for condition in CONDITION_ORDER:
+        fieldnames.extend(
+            [
+                f"{condition}_status",
+                f"{condition}_parsed_answer",
+                f"{condition}_reason",
+            ]
+        )
+    fieldnames.extend(["pattern", "a_b_c_d", "recovered_any_from_a_failure"])
+
+    direct_incorrect = {qid for qid in question_ids if matrix[qid]["A"] == "incorrect"}
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for qid in question_ids:
+            row: dict[str, Any] = {
+                "question_id": qid,
+                "domain": domain_by_question[qid],
+            }
+            for condition in CONDITION_ORDER:
+                record = by_question_condition[(qid, condition)]
+                evaluation = record["evaluation"]
+                row[f"{condition}_status"] = evaluation["status"]
+                row[f"{condition}_parsed_answer"] = evaluation.get("parsed_answer") or ""
+                row[f"{condition}_reason"] = evaluation.get("reason") or ""
+            pattern = pattern_for_row(matrix[qid])
+            row["pattern"] = pattern
+            row["a_b_c_d"] = " ".join(pattern)
+            row["recovered_any_from_a_failure"] = (
+                qid in direct_incorrect
+                and any(matrix[qid][c] == "correct" for c in ("B", "C", "D"))
+            )
+            writer.writerow(row)
+
+
+def run_analysis(
+    records: Sequence[dict[str, Any]],
+    output_dir: str | Path,
+    *,
+    run_name: str,
+    seed: int = 20261217,
+    n_boot: int = 10000,
+    confidence: float = 0.95,
+    make_figures: bool = True,
+) -> dict[str, Any]:
+    """Compute all metrics, write JSON/CSV outputs and figures."""
+    output_path = Path(output_dir)
+    metrics_dir = output_path / "metrics"
+    figures_dir = output_path / "figures"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
+
+    question_ids, _ = build_status_matrix(records)
+    condition_summary = summarize_conditions(records, confidence)
+    domain_summary = summarize_domains(records, confidence)
+    consistency = consistency_summary(records)
+    recovery = recovery_summary(records, confidence)
+    failures = failure_summary(records, confidence)
+    paired = paired_comparisons(
+        records, seed=seed, n_boot=n_boot, confidence=confidence
+    )
+
+    summary: dict[str, Any] = {
+        "run_name": run_name,
+        "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "n_questions": len(question_ids),
+        "conditions": list(CONDITION_ORDER),
+        "condition_names": CONDITION_NAMES,
+        "overall": condition_summary,
+        "per_domain": domain_summary,
+        "consistency": consistency,
+        "recovery": recovery,
+        "failure": failures,
+        "paired_comparisons": paired,
+        "analysis_settings": {
+            "seed": seed,
+            "bootstrap_resamples": n_boot,
+            "confidence_level": confidence,
+            "strict_accuracy_definition": (
+                "correct / (correct + incorrect + needs_review); needs_review is not counted as correct."
+            ),
+        },
+    }
+    summary_path = metrics_dir / f"{run_name}_summary.json"
+    with summary_path.open("w", encoding="utf-8") as handle:
+        json.dump(summary, handle, indent=2, ensure_ascii=False)
+
+    per_item_path = metrics_dir / f"{run_name}_per_item.csv"
+    write_per_item_csv(records, per_item_path)
+
+    figure_paths: dict[str, str] = {}
+    if make_figures:
+        figure_paths = {
+            "accuracy_by_condition": str(figures_dir / f"{run_name}_accuracy_by_condition.png"),
+            "accuracy_by_domain": str(figures_dir / f"{run_name}_accuracy_by_domain.png"),
+            "response_patterns": str(figures_dir / f"{run_name}_response_patterns.png"),
+            "recovery": str(figures_dir / f"{run_name}_recovery.png"),
+        }
+        plot_accuracy_by_condition(condition_summary, figure_paths["accuracy_by_condition"])
+        plot_accuracy_by_domain(domain_summary, figure_paths["accuracy_by_domain"])
+        plot_response_patterns(consistency, figure_paths["response_patterns"])
+        plot_recovery(recovery, figure_paths["recovery"])
+
+    summary["output_files"] = {
+        "summary_json": str(summary_path),
+        "per_item_csv": str(per_item_path),
+        "figures": figure_paths,
+    }
+    with summary_path.open("w", encoding="utf-8") as handle:
+        json.dump(summary, handle, indent=2, ensure_ascii=False)
+    return summary
+
+====================================================================================================
+experiments/run_experiment.py | sha256: 7a7b6fe2d372cc1d44df10520ab2e582634c4d845838eb20cd0c2b10d70de0d7
+====================================================================================================
+
+"""Command-line runner for the four-condition behavioral pilot."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.analysis import run_analysis  # noqa: E402
+from src.dataset import Dataset, Question, dataset_sha256, load_dataset  # noqa: E402
+from src.evaluation import evaluate_response  # noqa: E402
+from src.model import (  # noqa: E402
+    ModelClient,
+    ModelError,
+    build_client,
+    collect_environment,
+    redact_config,
+)
+from src.prompt_conditions import CONDITION_NAMES, CONDITION_ORDER, build_prompt  # noqa: E402
+
+
+def utc_now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run the four-condition knowledge-expression behavioral pilot."
+    )
+    parser.add_argument("--config", default=str(ROOT / "config.yaml"), help="Path to YAML config.")
+    parser.add_argument(
+        "--backend",
+        choices=["openai_compatible", "huggingface"],
+        help="Override model.backend from config.",
+    )
+    parser.add_argument("--model-id", help="Override the model identifier for the selected backend.")
+    parser.add_argument("--base-url", help="Override model.base_url (OpenAI-compatible backend).")
+    parser.add_argument("--run-name", help="Override output.run_name.")
+    parser.add_argument("--results-dir", help="Override output.results_dir.")
+    parser.add_argument("--dataset", help="Override dataset.path from config.")
+    parser.add_argument("--limit", type=int, help="Run only the first N selected questions.")
+    parser.add_argument("--domains", nargs="+", help="Restrict to one or more domains.")
+    parser.add_argument("--question-ids", nargs="+", help="Restrict to specific question ids.")
+    parser.add_argument("--dry-run", action="store_true", help="Validate and print prompts; no model calls.")
+    parser.add_argument("--resume", action="store_true", help="Append to an existing compatible run.")
+    parser.add_argument("--overwrite", action="store_true", help="Overwrite an existing raw output file.")
+    parser.add_argument("--skip-analysis", action="store_true", help="Do not run analysis after collection.")
+    parser.add_argument("--no-figures", action="store_true", help="Skip figure generation during analysis.")
+    return parser.parse_args()
+
+
+def load_config(path: str | Path) -> dict[str, Any]:
+    with Path(path).open("r", encoding="utf-8") as handle:
+        config = yaml.safe_load(handle)
+    if not isinstance(config, dict):
+        raise ValueError("Config root must be a mapping")
+    return config
+
+
+def apply_overrides(config: dict[str, Any], args: argparse.Namespace) -> None:
+    model_config = config.setdefault("model", {})
+    if args.backend:
+        model_config["backend"] = args.backend
+    if args.model_id:
+        if str(model_config.get("backend", "")).lower() in {"huggingface", "hf", "local"}:
+            model_config["hf_model_id"] = args.model_id
+        else:
+            model_config["model_id"] = args.model_id
+    if args.base_url:
+        model_config["base_url"] = args.base_url
+    if args.limit is not None:
+        config.setdefault("dataset", {})["limit"] = args.limit
+    if args.domains:
+        config.setdefault("dataset", {})["domains"] = args.domains
+    if args.question_ids:
+        config.setdefault("dataset", {})["question_ids"] = args.question_ids
+    if args.run_name:
+        config.setdefault("output", {})["run_name"] = args.run_name
+    if args.results_dir:
+        config.setdefault("output", {})["results_dir"] = args.results_dir
+    if args.dataset:
+        config.setdefault("dataset", {})["path"] = args.dataset
+
+
+def validate_run_name(run_name: str) -> str:
+    if not run_name or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in run_name):
+        raise ValueError("run_name may contain only letters, digits, '.', '_', and '-'")
+    return run_name
+
+
+def select_questions(dataset: Dataset, config: dict[str, Any]) -> list[Question]:
+    selection = config.get("dataset") or {}
+    questions = list(dataset.questions)
+
+    domains = selection.get("domains")
+    if domains:
+        wanted = {str(domain) for domain in domains}
+        unknown = wanted - {question.domain for question in questions}
+        if unknown:
+            raise ValueError(f"Unknown domain(s): {sorted(unknown)}")
+        questions = [question for question in questions if question.domain in wanted]
+
+    question_ids = selection.get("question_ids")
+    if question_ids:
+        wanted_ids = {str(qid) for qid in question_ids}
+        known_ids = {question.id for question in questions}
+        unknown_ids = wanted_ids - known_ids
+        if unknown_ids:
+            raise ValueError(f"Unknown question id(s): {sorted(unknown_ids)}")
+        order = {qid: index for index, qid in enumerate(question_ids)}
+        questions = [question for question in questions if question.id in wanted_ids]
+        questions.sort(key=lambda question: order[question.id])
+
+    limit = selection.get("limit")
+    if limit is not None:
+        if int(limit) <= 0:
+            raise ValueError("dataset.limit must be positive")
+        questions = questions[: int(limit)]
+
+    if not questions:
+        raise ValueError("Question selection is empty")
+    return questions
+
+
+def max_tokens_for(config: dict[str, Any], condition: str) -> int:
+    model_config = config.get("model") or {}
+    backend = str(model_config.get("backend", "openai_compatible")).lower()
+    raw = model_config.get("max_tokens", 32)
+    if isinstance(raw, dict):
+        value = raw.get(condition, raw.get("default", 32))
+    else:
+        value = raw
+    if backend in {"huggingface", "hf", "local"}:
+        # A local fallback may need a few more tokens for chatty answers.
+        value = max(int(value), int(model_config.get("hf_min_new_tokens", 32)))
+    return int(value)
+
+
+def sanitized_model_config(config: dict[str, Any]) -> dict[str, Any]:
+    return redact_config(config.get("model") or {})
+
+
+def print_dry_run(
+    config: dict[str, Any],
+    dataset: Dataset,
+    questions: list[Question],
+    run_name: str,
+) -> None:
+    seed = int(config.get("seed", 20261217))
+    preview = {
+        "run_name": run_name,
+        "dataset_version": dataset.version,
+        "n_selected_questions": len(questions),
+        "question_ids": [question.id for question in questions],
+        "domains": sorted({question.domain for question in questions}),
+        "conditions": list(CONDITION_ORDER),
+        "model_config": sanitized_model_config(config),
+        "first_question_prompts": {
+            condition: build_prompt(questions[0], condition, seed).to_dict()
+            for condition in CONDITION_ORDER
+        },
+    }
+    print(json.dumps(preview, indent=2, ensure_ascii=False))
+
+
+def manifest_compatible(existing: dict[str, Any], current: dict[str, Any]) -> bool:
+    left_model = existing.get("model") or {}
+    right_model = current.get("model") or {}
+    keys = ("backend", "model_id", "hf_model_id", "base_url", "seed", "temperature", "top_p", "extra_body")
+    for key in keys:
+        if left_model.get(key) != right_model.get(key):
+            return False
+    if (existing.get("dataset") or {}).get("sha256") != (current.get("dataset") or {}).get("sha256"):
+        return False
+    if existing.get("conditions") != current.get("conditions"):
+        return False
+    return True
+
+
+def read_existing_records(path: Path) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    if not path.exists():
+        return records
+    with path.open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                records.append(json.loads(line))
+            except json.JSONDecodeError as error:
+                raise ValueError(f"Existing raw output has invalid JSON on line {line_number}") from error
+    return records
+
+
+def write_json(path: Path, payload: dict[str, Any]) -> None:
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, ensure_ascii=False)
+
+
+def display_output(text: str, limit: int = 160) -> str:
+    compact = " ".join(str(text).split())
+    if len(compact) > limit:
+        compact = compact[:limit] + " [truncated]"
+    return compact
+
+
+def run(args: argparse.Namespace) -> int:
+    config_path = Path(args.config).resolve()
+    config = load_config(config_path)
+    apply_overrides(config, args)
+
+    seed = int(config.get("seed", 20261217))
+    dataset_config = config.get("dataset") or {}
+    dataset_path = Path(dataset_config.get("path", "data/questions.json"))
+    if not dataset_path.is_absolute():
+        dataset_path = ROOT / dataset_path
+    dataset = load_dataset(dataset_path)
+    questions = select_questions(dataset, config)
+
+    output_config = config.get("output") or {}
+    run_name = validate_run_name(str(output_config.get("run_name", "pilot_run")))
+    results_dir = Path(output_config.get("results_dir", "results"))
+    if not results_dir.is_absolute():
+        results_dir = ROOT / results_dir
+    raw_dir = results_dir / "raw_outputs"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = raw_dir / f"{run_name}.jsonl"
+    manifest_path = raw_dir / f"{run_name}_manifest.json"
+
+    if args.dry_run:
+        print_dry_run(config, dataset, questions, run_name)
+        return 0
+
+    if not args.skip_analysis and len(questions) == 0:
+        raise ValueError("Cannot analyze an empty question selection")
+
+    client: ModelClient = build_client(config.get("model") or {})
+    model_description = client.describe()
+    domain_counts: dict[str, int] = {}
+    for question in questions:
+        domain_counts[question.domain] = domain_counts.get(question.domain, 0) + 1
+
+    manifest: dict[str, Any] = {
+        "run_name": run_name,
+        "started_utc": utc_now(),
+        "status": "in_progress",
+        "dataset": {
+            "path": str(dataset_path.relative_to(ROOT)) if dataset_path.is_relative_to(ROOT) else str(dataset_path),
+            "version": dataset.version,
+            "sha256": dataset_sha256(dataset_path),
+            "n_selected_questions": len(questions),
+            "domain_counts": domain_counts,
+            "question_ids": [question.id for question in questions],
+            "verification_statement": dataset.verification_statement,
+        },
+        "conditions": list(CONDITION_ORDER),
+        "condition_names": dict(CONDITION_NAMES),
+        "seed": seed,
+        "decoding": {
+            "temperature": (config.get("model") or {}).get("temperature", 0.0),
+            "top_p": (config.get("model") or {}).get("top_p", 1.0),
+            "seed": (config.get("model") or {}).get("seed", seed),
+            "max_tokens": (config.get("model") or {}).get("max_tokens", 32),
+            "extra_body": (config.get("model") or {}).get("extra_body"),
+            "do_sample": False,
+        },
+        "model": model_description,
+        "environment": collect_environment(),
+        "config_redacted": redact_config(config),
+        "notes": [
+            "One model is used across all four conditions.",
+            "A and B share the same system instruction; only the question wording differs.",
+            "Analyses treat needs_review outputs as non-correct and report them separately.",
+        ],
+    }
+
+    completed: set[tuple[str, str]] = set()
+    if raw_path.exists():
+        if args.overwrite and args.resume:
+            raise ValueError("Use either --resume or --overwrite, not both")
+        if args.overwrite:
+            raw_path.unlink()
+        elif args.resume:
+            existing_manifest = None
+            if manifest_path.exists():
+                with manifest_path.open("r", encoding="utf-8") as handle:
+                    existing_manifest = json.load(handle)
+            if existing_manifest is not None and not manifest_compatible(existing_manifest, manifest):
+                raise ValueError(
+                    "Existing manifest is incompatible with the current dataset/model/config; "
+                    "use a new --run-name or --overwrite"
+                )
+            if existing_manifest is not None:
+                manifest["started_utc"] = existing_manifest.get("started_utc", manifest["started_utc"])
+                manifest["resumed_utc"] = utc_now()
+            for record in read_existing_records(raw_path):
+                completed.add((record["question_id"], record["condition"]))
+        else:
+            raise FileExistsError(
+                f"Raw output already exists at {raw_path}. Use --resume, --overwrite, or a new --run-name."
+            )
+
+    write_json(manifest_path, manifest)
+    print(f"Run: {run_name}")
+    print(f"Backend: {model_description.get('backend')} | model: {model_description.get('model_id') or model_description.get('hf_model_id')}")
+    print(f"Questions: {len(questions)} | conditions: {len(CONDITION_ORDER)} | target records: {len(questions) * len(CONDITION_ORDER)}")
+    print(f"Raw outputs: {raw_path}")
+    if completed:
+        print(f"Resuming with {len(completed)} completed record(s).")
+
+    total_targets = len(questions) * len(CONDITION_ORDER)
+    completed_count = len(completed)
+    started_run = time.perf_counter()
+    try:
+        with raw_path.open("a", encoding="utf-8") as handle:
+            for condition in CONDITION_ORDER:
+                for question in questions:
+                    key = (question.id, condition)
+                    if key in completed:
+                        continue
+                    prompt_spec = build_prompt(question, condition, seed)
+                    max_tokens = max_tokens_for(config, condition)
+                    try:
+                        generation = client.generate(list(prompt_spec.messages), max_tokens)
+                    except ModelError as error:
+                        manifest["status"] = "failed"
+                        manifest["failed_utc"] = utc_now()
+                        manifest["error"] = str(error)[:1000]
+                        manifest["n_records_written"] = completed_count
+                        write_json(manifest_path, manifest)
+                        print(f"Model call failed for {question.id} condition {condition}: {error}", file=sys.stderr)
+                        print("Partial raw outputs were preserved. Use --resume after fixing the endpoint.", file=sys.stderr)
+                        return 2
+
+                    evaluation = evaluate_response(question, prompt_spec, generation.text)
+                    record = {
+                        "run_name": run_name,
+                        "timestamp_utc": utc_now(),
+                        "question_id": question.id,
+                        "domain": question.domain,
+                        "condition": condition,
+                        "condition_name": prompt_spec.condition_name,
+                        "prompt": prompt_spec.to_dict(),
+                        "max_tokens": max_tokens,
+                        "generation": {
+                            "latency_s": round(generation.latency_s, 6),
+                            "metadata": generation.metadata,
+                        },
+                        "raw_output": generation.text,
+                        "evaluation": evaluation,
+                    }
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    handle.flush()
+                    completed_count += 1
+                    print(
+                        f"[{completed_count:03d}/{total_targets:03d}] {question.id} {condition} "
+                        f"-> {evaluation['status']} | {display_output(generation.text)!r} "
+                        f"({generation.latency_s:.2f}s)"
+                    )
+    except KeyboardInterrupt:
+        manifest["status"] = "interrupted"
+        manifest["interrupted_utc"] = utc_now()
+        manifest["n_records_written"] = completed_count
+        write_json(manifest_path, manifest)
+        print("\nInterrupted; partial raw outputs were preserved. Use --resume to continue.")
+        return 130
+
+    elapsed = time.perf_counter() - started_run
+    manifest["status"] = "completed"
+    manifest["finished_utc"] = utc_now()
+    manifest["n_records_written"] = completed_count
+    manifest["elapsed_seconds_this_process"] = round(elapsed, 3)
+    write_json(manifest_path, manifest)
+    print(f"Collection complete: {completed_count} record(s) in {elapsed:.1f}s.")
+
+    if not args.skip_analysis:
+        analysis_config = config.get("analysis") or {}
+        evaluation_config = config.get("evaluation") or {}
+        records = read_existing_records(raw_path)
+        summary = run_analysis(
+            records,
+            results_dir,
+            run_name=run_name,
+            seed=int(analysis_config.get("seed", seed)),
+            n_boot=int(analysis_config.get("bootstrap_resamples", 10000)),
+            confidence=float(evaluation_config.get("confidence_level", 0.95)),
+            make_figures=not args.no_figures,
+        )
+        print("Accuracy by condition (needs_review counted as non-correct):")
+        for condition, row in summary["overall"].items():
+            accuracy_pct = row["accuracy_pct"] if row["accuracy_pct"] is not None else float("nan")
+            print(
+                f"  {condition} {row['condition_name']}: {row['correct']}/{row['n']} "
+                f"({accuracy_pct:.1f}%), needs_review={row['needs_review']}"
+            )
+        recovery = summary["recovery"]["any_alternative"]
+        if recovery["rate_pct"] is None:
+            print(
+                "Recovery among A-strict-incorrect: "
+                f"{recovery['numerator']}/{recovery['denominator']} (undefined; no strict A failures)"
+            )
+        else:
+            print(
+                "Recovery among A-strict-incorrect: "
+                f"{recovery['numerator']}/{recovery['denominator']} ({recovery['rate_pct']:.1f}%)"
+            )
+        print(f"Metrics: {results_dir / 'metrics' / (run_name + '_summary.json')}")
+    return 0
+
+
+def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    args = parse_args()
+    try:
+        raise SystemExit(run(args))
+    except (ValueError, FileExistsError, ModelError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
+
+====================================================================================================
+experiments/analyze_results.py | sha256: aeea4ea4f8bc8ea485e76d8153b5b009553d36475813d2c1e43944d0b14b97a7
+====================================================================================================
+
+"""Recompute metrics and figures from saved raw model outputs."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.analysis import load_records, run_analysis  # noqa: E402
+from src.dataset import load_dataset  # noqa: E402
+from src.evaluation import evaluate_response  # noqa: E402
+from src.prompt_conditions import build_prompt  # noqa: E402
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Analyze saved pilot raw outputs.")
+    parser.add_argument("--run-name", required=True, help="Run name used by run_experiment.py.")
+    parser.add_argument("--results-dir", default="results", help="Results directory.")
+    parser.add_argument("--records", help="Optional explicit path to a raw JSONL file.")
+    parser.add_argument("--config", default=str(ROOT / "config.yaml"), help="Config with dataset path/seed.")
+    parser.add_argument("--dataset", help="Override dataset.path used for --rescore.")
+    parser.add_argument(
+        "--rescore",
+        action="store_true",
+        help="Recompute free-form evaluations from raw outputs with the current evaluator.",
+    )
+    parser.add_argument("--seed", type=int, default=20261217, help="Bootstrap seed.")
+    parser.add_argument("--bootstrap", type=int, default=10000, help="Bootstrap resamples.")
+    parser.add_argument("--confidence", type=float, default=0.95, help="Confidence level.")
+    parser.add_argument("--no-figures", action="store_true", help="Skip figure generation.")
+    return parser.parse_args()
+
+
+def rescore_freeform(
+    records: list[dict],
+    config_path: str,
+    seed: int,
+    dataset_override: str | None = None,
+) -> list[dict]:
+    with Path(config_path).open("r", encoding="utf-8") as handle:
+        config = yaml.safe_load(handle)
+    dataset_path = Path(
+        dataset_override
+        or (config.get("dataset") or {}).get("path", "data/questions.json")
+    )
+    if not dataset_path.is_absolute():
+        dataset_path = ROOT / dataset_path
+    dataset = load_dataset(dataset_path)
+    by_id = dataset.by_id()
+    rescored: list[dict] = []
+    for record in records:
+        condition = record.get("condition")
+        if condition == "D":
+            rescored.append(record)
+            continue
+        question = by_id[record["question_id"]]
+        spec = build_prompt(question, condition, seed)
+        updated = dict(record)
+        updated["evaluation"] = evaluate_response(
+            question, spec, record.get("raw_output", "")
+        )
+        rescored.append(updated)
+    return rescored
+
+
+def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    args = parse_args()
+    results_dir = Path(args.results_dir)
+    if not results_dir.is_absolute():
+        results_dir = ROOT / results_dir
+    records_path = (
+        Path(args.records)
+        if args.records
+        else results_dir / "raw_outputs" / f"{args.run_name}.jsonl"
+    )
+    if not records_path.exists():
+        print(f"Error: raw output file not found: {records_path}", file=sys.stderr)
+        raise SystemExit(1)
+
+    records = load_records(records_path)
+    if args.rescore:
+        records = rescore_freeform(records, args.config, 20261217, args.dataset)
+        print(f"Rescored free-form evaluations for {len(records)} records with the current evaluator.")
+    summary = run_analysis(
+        records,
+        results_dir,
+        run_name=args.run_name,
+        seed=args.seed,
+        n_boot=args.bootstrap,
+        confidence=args.confidence,
+        make_figures=not args.no_figures,
+    )
+    print(f"Analyzed {len(records)} records from {records_path}")
+    print("Accuracy by condition (needs_review counted as non-correct):")
+    for condition, row in summary["overall"].items():
+        accuracy_pct = row["accuracy_pct"] if row["accuracy_pct"] is not None else float("nan")
+        ci_low = row["accuracy_ci_low_pct"] if row["accuracy_ci_low_pct"] is not None else float("nan")
+        ci_high = row["accuracy_ci_high_pct"] if row["accuracy_ci_high_pct"] is not None else float("nan")
+        print(
+            f"  {condition} {row['condition_name']}: {row['correct']}/{row['n']} "
+            f"({accuracy_pct:.1f}%, 95% Wilson CI {ci_low:.1f}-{ci_high:.1f}), "
+            f"needs_review={row['needs_review']}"
+        )
+    recovery = summary["recovery"]["any_alternative"]
+    if recovery["rate_pct"] is None:
+        print(
+            "Recovery among A-strict-incorrect: "
+            f"{recovery['numerator']}/{recovery['denominator']} (undefined; no strict A failures)"
+        )
+    else:
+        print(
+            "Recovery among A-strict-incorrect: "
+            f"{recovery['numerator']}/{recovery['denominator']} ({recovery['rate_pct']:.1f}%)"
+        )
+    print(f"Summary: {results_dir / 'metrics' / (args.run_name + '_summary.json')}")
+    print(f"Per-item table: {results_dir / 'metrics' / (args.run_name + '_per_item.csv')}")
+
+
+if __name__ == "__main__":
+    main()
+
+====================================================================================================
+experiments/build_nobel_dataset.py | sha256: c655f56f7606ec56cd93252b72452f17a6c51408c04cc723fad1cf873e278ebc
+====================================================================================================
+
+"""Build the frozen Nobel-laureate evaluation dataset from the official API.
+
+Development artifact for the niche pilot. Fetches the official Nobel Prize
+laureates API (or reuses a cached copy), keeps sole-laureate person prizes,
+excludes every year/category pair and every person used in the earlier
+direct-only screening pool, samples a balanced fresh set, and writes
+data/nobel_questions.json with deterministic distractors and name aliases.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.evaluation import normalize_text  # noqa: E402
+
+API = "https://api.nobelprize.org/2.1/laureates"
+CACHE = ROOT / "results" / "dev_screening" / "nobel_laureates_raw.json"
+SCREEN = ROOT / "results" / "dev_screening" / "nobel_candidates.json"
+OUT = ROOT / "data" / "nobel_questions.json"
+SEED = 20261217
+PER_CATEGORY = 16
+MAX_YEAR = 2020
+
+CATEGORIES = {
+    "Physics": "physics",
+    "Chemistry": "chemistry",
+    "Physiology or Medicine": "medicine",
+    "Literature": "literature",
+    "Peace": "peace",
+    "Economic Sciences": "economics",
+}
+
+
+def fetch_laureates() -> list[dict]:
+    if CACHE.exists():
+        return json.loads(CACHE.read_text(encoding="utf-8"))
+    laureates: list[dict] = []
+    offset = 0
+    while True:
+        url = f"{API}?limit=200&offset={offset}"
+        request = urllib.request.Request(url, headers={"User-Agent": "research-pilot/1.0"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        laureates.extend(payload["laureates"])
+        offset += 200
+        if offset >= payload["meta"]["count"]:
+            break
+        time.sleep(0.5)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(laureates, ensure_ascii=False), encoding="utf-8")
+    return laureates
+
+
+PARTICLES = {
+    "van", "von", "de", "del", "der", "den", "di", "da", "du", "la", "le",
+    "bin", "ibn", "al", "el", "ter", "ten", "zu", "zur",
+}
+EXTRA_ALIASES = {
+    "Abiy Ahmed Ali": ["Abiy Ahmed"],
+}
+HONORIFIC_RE = re.compile(
+    r"^(?:sir|lord|lady|dame|dr|prof|professor|rev|reverend|baron|baroness|viscount|count|countess)\.?\s+(.+)$",
+    flags=re.IGNORECASE,
+)
+
+
+def name_variants(known: str, full: str, given: str, family: str) -> list[str]:
+    base = [known, full]
+    if given and family:
+        base.append(f"{given} {family}")
+        honorific_stripped = HONORIFIC_RE.sub("", given).strip()
+        if honorific_stripped:
+            base.append(f"{honorific_stripped} {family}")
+            base.append(f"{honorific_stripped.split()[0]} {family}")
+
+    expanded: set[str] = set()
+    queue = [" ".join(value.split()) for value in base if value and value.strip()]
+    while queue:
+        value = queue.pop()
+        if not value or value in expanded:
+            continue
+        expanded.add(value)
+        candidates: set[str] = set()
+
+        for match in re.finditer(r"\(([^)]+)\)", value):
+            inner = match.group(1).strip()
+            if inner:
+                candidates.add(inner)
+        if "(" in value:
+            stripped = " ".join(re.sub(r"\([^)]*\)", " ", value).split())
+            if stripped:
+                candidates.add(stripped)
+            merged = " ".join(
+                re.sub(r"\(([^)]*)\)", lambda m: " " + m.group(1).strip() + " ", value).split()
+            )
+            if merged:
+                candidates.add(merged)
+        honorific = HONORIFIC_RE.match(value)
+        if honorific:
+            candidates.add(honorific.group(1).strip())
+        ordinal = re.match(r"^(?:the\s+)?\d+(?:st|nd|rd|th)\s+(.+)$", value, flags=re.IGNORECASE)
+        if ordinal:
+            candidates.add(ordinal.group(1).strip())
+        suffix_stripped = re.sub(
+            r",?\s+(?:Jr\.?|Sr\.?|III|II|IV)\s*$", "", value, flags=re.IGNORECASE
+        ).strip()
+        if suffix_stripped and suffix_stripped != value:
+            candidates.add(suffix_stripped)
+        tokens = value.split()
+        if len(tokens) > 2:
+            kept = [
+                token
+                for index, token in enumerate(tokens)
+                if index == 0 or not re.fullmatch(r"[A-Za-z]\.", token)
+            ]
+            if len(kept) >= 2 and kept != tokens:
+                candidates.add(" ".join(kept))
+
+        parts = value.split()
+        if len(parts) >= 3:
+            middle = parts[1:-1]
+            if all(
+                re.fullmatch(r"[A-Z][a-z]+", token) and token.lower() not in PARTICLES
+                for token in middle
+            ):
+                initials = " ".join(token[0] + "." for token in middle)
+                candidates.add(f"{parts[0]} {initials} {parts[-1]}")
+
+        spaced = re.sub(r"\b([A-Z])\.(?=[A-Z]\.)", lambda m: m.group(1) + ". ", value)
+        if spaced != value:
+            candidates.add(spaced)
+        compact = re.sub(r"(?<![A-Za-z])([A-Z])\.\s+(?=[A-Z]\.)", lambda m: m.group(1) + ".", value)
+        if compact != value:
+            candidates.add(compact)
+
+        for candidate in candidates:
+            candidate = " ".join(candidate.split())
+            if not candidate or candidate in expanded:
+                continue
+            if len(candidate.split()) == 1 and len(value.split()) > 1:
+                continue  # avoid bare surname or bare title aliases
+            if candidate.endswith("."):
+                continue  # avoid truncated inner-initial fragments
+            queue.append(candidate)
+
+    for extra in EXTRA_ALIASES.get(known, []):
+        expanded.add(extra)
+
+    original_tokens = {normalize_text(value) for value in base}
+    ordered = sorted(expanded, key=lambda value: (normalize_text(value) not in original_tokens, value))
+    return ordered
+
+
+def sample_seed(label: str) -> int:
+    material = f"{SEED}:nobel:{label}".encode("utf-8")
+    return int.from_bytes(hashlib.sha256(material).digest()[:8], "big")
+
+
+def main() -> int:
+    laureates = fetch_laureates()
+    screened = json.loads(SCREEN.read_text(encoding="utf-8"))
+    screened_keys = set()
+    screened_names = set()
+    for item in screened:
+        screened_keys.add((str(item["meta"]["year"]), item["meta"]["category"]))
+        screened_names.add(normalize_text(item["answer"]))
+
+    # Count all laureate entries per (year, category) to detect shared prizes.
+    entries_by_prize: dict[tuple[str, str], int] = {}
+    for laureate in laureates:
+        for prize in laureate.get("nobelPrizes", []):
+            key = (prize["awardYear"], prize["category"]["en"])
+            entries_by_prize[key] = entries_by_prize.get(key, 0) + 1
+
+    eligible: list[dict] = []
+    persons_by_category: dict[str, list[dict]] = {}
+    for laureate in laureates:
+        if "knownName" not in laureate or "gender" not in laureate:
+            continue  # organizations
+        known = laureate["knownName"]["en"]
+        full = (laureate.get("fullName") or {}).get("en") or known
+        given = (laureate.get("givenName") or {}).get("en") or ""
+        family = (laureate.get("familyName") or {}).get("en") or ""
+        for prize in laureate.get("nobelPrizes", []):
+            year = str(prize["awardYear"])
+            category = prize["category"]["en"]
+            if category not in CATEGORIES:
+                continue
+            if prize.get("prizeStatus") != "received":
+                continue
+            if not year.isdigit() or int(year) > MAX_YEAR:
+                continue
+            variants = name_variants(known, full, given, family)
+            entry = {
+                "laureate_id": str(laureate["id"]),
+                "year": int(year),
+                "category": category,
+                "domain": CATEGORIES[category],
+                "known": known,
+                "full": full,
+                "variants": variants,
+                "family_norm": normalize_text(family),
+            }
+            persons_by_category.setdefault(category, []).append(entry)
+            if str(prize.get("portion")) != "1":
+                continue
+            if entries_by_prize.get((year, category), 0) != 1:
+                continue
+            if (year, category) in screened_keys:
+                continue
+            if normalize_text(known) in screened_names or normalize_text(full) in screened_names:
+                continue
+            eligible.append(entry)
+    for entries in persons_by_category.values():
+        entries.sort(key=lambda entry: (entry["year"], entry["known"]))
+
+    by_category: dict[str, list[dict]] = {}
+    for entry in eligible:
+        by_category.setdefault(entry["category"], []).append(entry)
+    for entries in by_category.values():
+        entries.sort(key=lambda entry: (entry["year"], entry["known"]))
+
+    rng = random.Random(SEED)
+    selected: list[dict] = []
+    print("pool sizes:", {cat: len(by_category.get(cat, [])) for cat in CATEGORIES})
+    for category in CATEGORIES:
+        pool = by_category.get(category, [])
+        if len(pool) < PER_CATEGORY:
+            raise SystemExit(f"Not enough eligible entries for {category}: {len(pool)}")
+        selected.extend(rng.sample(pool, PER_CATEGORY))
+    rng.shuffle(selected)
+
+    questions: list[dict] = []
+    for index, entry in enumerate(selected, start=1):
+        qid = f"nl_{index:03d}"
+        category = entry["category"]
+        year = entry["year"]
+        answer = entry["known"]
+        accepted_keys = {normalize_text(value) for value in entry["variants"]}
+        answer_surname = entry["family_norm"]
+
+        same_category = [
+            other
+            for other in persons_by_category[category]
+            if other["laureate_id"] != entry["laureate_id"]
+            and other["year"] != year
+            and other["family_norm"] != answer_surname
+            and normalize_text(other["known"]) not in accepted_keys
+            and normalize_text(other["known"]) not in screened_names
+        ]
+        distractor_rng = random.Random(sample_seed(f"distractors:{qid}"))
+        distractors: list[str] = []
+        seen_names = {normalize_text(answer)}
+        for other in distractor_rng.sample(same_category, min(len(same_category), 40)):
+            key = normalize_text(other["known"])
+            if key in seen_names:
+                continue
+            distractors.append(other["known"])
+            seen_names.add(key)
+            if len(distractors) == 3:
+                break
+        if len(distractors) != 3:
+            raise SystemExit(f"Could not find three distractors for {qid}")
+
+        aliases = []
+        seen_alias_keys = {normalize_text(answer)}
+        for value in entry["variants"]:
+            key = normalize_text(value)
+            if value != answer and key not in seen_alias_keys:
+                aliases.append(value)
+                seen_alias_keys.add(key)
+        questions.append(
+            {
+                "id": qid,
+                "domain": entry["domain"],
+                "direct_question": f"Who won the Nobel Prize in {category} in {year}?",
+                "paraphrase_question": f"Who was awarded the Nobel Prize in {category} in {year}?",
+                "cloze_statement": (
+                    f"The Nobel Prize in {category} in {year} was awarded to ____."
+                ),
+                "answer": answer,
+                "aliases": aliases,
+                "distractors": distractors,
+                "source": (
+                    "Nobel Prize official laureates API, https://api.nobelprize.org/2.1/laureates "
+                    f"(laureate id {entry['laureate_id']}, {year} {category}); accessed 2026-12-17"
+                ),
+            }
+        )
+
+    payload = {
+        "dataset_version": "1.0.1",
+        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "domains": list(CATEGORIES.values()),
+        "description": (
+            "Niche-domain pilot dataset: sole recipients of the Nobel Prize and the "
+            "Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel "
+            "(asked as 'Nobel Prize in Economic Sciences'), 1901-2020. Six prize "
+            "categories, 16 items each, 96 items total."
+        ),
+        "curation_note": (
+            "Built programmatically from the official Nobel Prize laureates API. Only "
+            "year-category pairs with a single person laureate and portion '1' are used. "
+            "Year-category pairs and persons in the earlier 48-item direct-only screening "
+            "pool (results/dev_screening/nobel_candidates.json) are excluded, so these "
+            "items were never screened on the model before the frozen four-condition run. "
+            "Aliases are deterministic name variants: Nobel API known name, full name, "
+            "given name plus family name, and first given name plus family name. "
+            "Distractors are three other sole laureates from the same category, sampled "
+            "deterministically and never sharing the answer surname. Paraphrase swaps "
+            "'won' for 'was awarded'; cloze blanks the laureate name. Version 1.0.1 "
+            "adds middle-initial alias forms (for example 'Hans A. Bethe') and the "
+            "curated alias 'Abiy Ahmed' for Abiy Ahmed Ali, after the first v1.0.0 "
+            "run audit found these correct output forms were not being matched."
+        ),
+        "verification_statement": (
+            "Answers, names, and prize years come from the official Nobel Prize laureates "
+            "API (api.nobelprize.org) and were checked programmatically for sole-laureate "
+            "status. No independent human auditor reviewed the items, and the dataset is "
+            "not independently verified beyond the API record."
+        ),
+        "questions": questions,
+    }
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    counts: dict[str, int] = {}
+    for question in questions:
+        counts[question["domain"]] = counts.get(question["domain"], 0) + 1
+    print("wrote", OUT, len(questions), counts)
+    for question in questions[:6]:
+        line = f"{question['id']} {question['direct_question']} -> {question['answer']} | {question['aliases']} | {question['distractors']}"
+        print(line.encode("ascii", "backslashreplace").decode("ascii"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+====================================================================================================
+experiments/audit_nobel_dataset.py | sha256: c898645f646a56a04fb11edd7f1d5f495d320a37670d2c136496f831e1dd8c18
+====================================================================================================
+
+"""Offline validity audit of data/nobel_questions.json against the cached Nobel API.
+
+No model calls and no network access. Verifies for every item: the year-category
+has exactly one laureate entry in the official API record (no shared or jointly
+awarded prize), the laureate is a person with prizeStatus "received" and portion
+"1", the answer equals the API known name, aliases are exactly the deterministic
+rule output, distractors are same-category API laureates from another year with a
+different surname and not screened, the templates and cloze blank are well formed,
+screened facts are excluded, and the condition-D option order in the final raw
+outputs matches the documented hash scheme.
+
+Writes results/dev_screening/nobel_dataset_validity_audit.txt and prints a
+summary. Exits nonzero if any check fails.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "experiments"))
+
+from src.evaluation import normalize_text  # noqa: E402
+import build_nobel_dataset as builder  # noqa: E402
+
+DATASET = ROOT / "data" / "nobel_questions.json"
+CACHE = ROOT / "results" / "dev_screening" / "nobel_laureates_raw.json"
+SCREEN_Q = ROOT / "results" / "dev_screening" / "nobel_candidates.json"
+RAW = ROOT / "results" / "raw_outputs" / "nobel_qwen3_32b.jsonl"
+OUT = ROOT / "results" / "dev_screening" / "nobel_dataset_validity_audit.txt"
+SEED = 20261217
+CATEGORIES = builder.CATEGORIES
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main() -> int:
+    payload = json.loads(DATASET.read_text(encoding="utf-8"))
+    questions = payload["questions"]
+    laureates = json.loads(CACHE.read_text(encoding="utf-8"))
+    screened = json.loads(SCREEN_Q.read_text(encoding="utf-8"))
+    records = [
+        json.loads(line)
+        for line in RAW.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+    failures: list[str] = []
+
+    def check(condition: bool, message: str) -> bool:
+        if not condition:
+            failures.append(message)
+        return condition
+
+    # Index the API cache: every laureate entry that holds a prize in (year, category).
+    entries_by_prize: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    persons_by_category: dict[str, list[dict]] = defaultdict(list)
+    for laureate in laureates:
+        is_person = "knownName" in laureate and "gender" in laureate
+        known = (laureate.get("knownName") or {}).get("en") or ""
+        full = (laureate.get("fullName") or {}).get("en") or known
+        given = (laureate.get("givenName") or {}).get("en") or ""
+        family = (laureate.get("familyName") or {}).get("en") or ""
+        org = (laureate.get("orgName") or {}).get("en") or ""
+        for prize in laureate.get("nobelPrizes", []):
+            year = str(prize["awardYear"])
+            category = prize["category"]["en"]
+            entry = {
+                "laureate_id": str(laureate["id"]),
+                "is_person": is_person,
+                "name": known if is_person else org or full,
+                "known": known,
+                "full": full,
+                "given": given,
+                "family": family,
+                "year": year,
+                "category": category,
+                "prize_status": prize.get("prizeStatus"),
+                "portion": str(prize.get("portion")),
+            }
+            entries_by_prize[(year, category)].append(entry)
+            if is_person and category in CATEGORIES:
+                persons_by_category[category].append(entry)
+
+    # Screening facts (year-category pairs and canonical names).
+    screened_pairs = set()
+    screened_names = set()
+    for item in screened:
+        screened_pairs.add((str(item["meta"]["year"]), item["meta"]["category"]))
+        screened_names.add(normalize_text(item["answer"]))
+
+    dataset_ok = check(payload.get("dataset_version") == "1.0.1", "dataset_version is not 1.0.1")
+    dataset_ok &= check(len(questions) == 96, f"expected 96 items, found {len(questions)}")
+    domain_counts = Counter(q["domain"] for q in questions)
+    check(len(domain_counts) == 6 and all(v == 16 for v in domain_counts.values()),
+          f"domain counts are not 6 x 16: {dict(domain_counts)}")
+    check(len({q["id"] for q in questions}) == len(questions), "duplicate question ids")
+
+    item_lines: list[str] = []
+    all_years: list[int] = []
+    shared_prizes = 0
+    non_person_or_partial = 0
+    for q in questions:
+        qid = q["id"]
+        source_match = re.search(r"\(laureate id (\d+), (\d{4}) ([^)]+)\)", q["source"])
+        if not check(source_match is not None, f"{qid}: source does not parse"):
+            continue
+        laureate_id, year, category = source_match.groups()
+        all_years.append(int(year))
+        check(category in CATEGORIES, f"{qid}: unknown category {category!r}")
+        check(q["domain"] == CATEGORIES.get(category), f"{qid}: domain/category mismatch")
+        check(1901 <= int(year) <= 2020, f"{qid}: year {year} outside 1901-2020")
+        check(q["direct_question"] == f"Who won the Nobel Prize in {category} in {year}?",
+              f"{qid}: direct_question template mismatch")
+        check(q["paraphrase_question"] == f"Who was awarded the Nobel Prize in {category} in {year}?",
+              f"{qid}: paraphrase_question template mismatch")
+        check(q["cloze_statement"] == f"The Nobel Prize in {category} in {year} was awarded to ____.",
+              f"{qid}: cloze_statement template mismatch")
+        check(q["cloze_statement"].count("____") == 1, f"{qid}: cloze does not have exactly one blank")
+        check("\n" not in q["cloze_statement"], f"{qid}: newline in cloze statement")
+
+        # Sole-laureate check: count ALL laureate entries (persons and organisations)
+        # in the API record for this year and category.
+        entries = entries_by_prize.get((year, category), [])
+        sole = len(entries) == 1
+        if not sole:
+            shared_prizes += 1
+        check(sole, f"{qid}: {year} {category} has {len(entries)} laureate entries (expected 1)")
+        entry = entries[0] if entries else None
+        if entry is not None:
+            check(entry["laureate_id"] == laureate_id, f"{qid}: source laureate id does not match API entry")
+            if not (entry["is_person"] and entry["prize_status"] == "received" and entry["portion"] == "1"):
+                non_person_or_partial += 1
+            check(entry["is_person"], f"{qid}: laureate is not a person")
+            check(entry["prize_status"] == "received", f"{qid}: prizeStatus is not received")
+            check(entry["portion"] == "1", f"{qid}: portion is not 1")
+            check(entry["known"] == q["answer"], f"{qid}: answer {q['answer']!r} != API knownName {entry['known']!r}")
+
+        # Aliases must equal the deterministic rule output for this laureate.
+        variants = builder.name_variants(entry["known"], entry["full"], entry["given"], entry["family"])
+        expected_aliases: list[str] = []
+        seen_alias_keys = {normalize_text(q["answer"])}
+        for value in variants:
+            key = normalize_text(value)
+            if value != q["answer"] and key not in seen_alias_keys:
+                expected_aliases.append(value)
+                seen_alias_keys.add(key)
+        aliases_ok = q["aliases"] == expected_aliases
+        check(aliases_ok, f"{qid}: aliases differ from deterministic name_variants output")
+        alias_keys = [normalize_text(a) for a in q["aliases"]]
+        check(len(set(alias_keys)) == len(alias_keys), f"{qid}: duplicate normalized aliases")
+        check(normalize_text(q["answer"]) not in alias_keys, f"{qid}: canonical answer repeated in aliases")
+
+        # Distractors: three distinct UI-friendly names, same category API laureates,
+        # other year, different family name, not screened, disjoint from answer/aliases.
+        answer_family = normalize_text(entry["family"])
+        distractors = q["distractors"]
+        check(len(distractors) == 3 and len(set(distractors)) == 3, f"{qid}: not three distinct distractors")
+        check(all(isinstance(d, str) and d.strip() for d in distractors), f"{qid}: empty distractor")
+        distractor_ok = True
+        for name in distractors:
+            norm = normalize_text(name)
+            check(norm != normalize_text(q["answer"]), f"{qid}: distractor equals answer")
+            check(norm not in alias_keys, f"{qid}: distractor equals an accepted alias {name!r}")
+            check(norm not in screened_names, f"{qid}: distractor was in the screening pool {name!r}")
+            matches = [
+                person for person in persons_by_category[category]
+                if person["known"] == name
+            ]
+            valid = [
+                person for person in matches
+                if person["year"] != year and normalize_text(person["family"]) != answer_family
+            ]
+            if not valid:
+                distractor_ok = False
+                failures.append(f"{qid}: distractor {name!r} is not a same-category API laureate from another year with a different surname")
+        check(distractor_ok, f"{qid}: distractor rule failure")
+
+        # Screening exclusion for this item.
+        check((year, category) not in screened_pairs, f"{qid}: year-category was screened")
+        check(normalize_text(q["answer"]) not in screened_names, f"{qid}: answer was screened")
+        check(not (set(alias_keys) & screened_names), f"{qid}: alias was screened")
+
+        item_lines.append(
+            f"{qid} | {year} {category} | answer={q['answer']!r} | API entries in year-category={len(entries)} "
+            f"| person=yes received=yes portion=1 | knownName match=yes | aliases={len(q['aliases'])} rule-derived=yes "
+            f"| distractors=3 rules satisfied=yes | screened overlap=none"
+        )
+
+    check(shared_prizes == 0, f"{shared_prizes} items share their year-category with another laureate")
+    check(non_person_or_partial == 0, f"{non_person_or_partial} items are not sole person recipients")
+
+    # Condition-D option order and prompt integrity in the final raw outputs.
+    by_qc = {(rec["question_id"], rec["condition"]): rec for rec in records}
+    check(len(records) == 384, f"expected 384 raw records, found {len(records)}")
+    check(len(by_qc) == 384, "duplicate (question_id, condition) pairs in raw outputs")
+    check(set(by_qc) == {(q["id"], c) for q in questions for c in "ABCD"}, "raw record grid incomplete")
+    d_ok = True
+    for q in questions:
+        rec = by_qc.get((q["id"], "D"))
+        if rec is None:
+            d_ok = False
+            continue
+        material = f"{SEED}:D:{q['id']}".encode("utf-8")
+        shuffle_seed = int.from_bytes(hashlib.sha256(material).digest()[:8], "big")
+        options = [q["answer"], *q["distractors"]]
+        random.Random(shuffle_seed).shuffle(options)
+        prompt = rec["prompt"]
+        expected_user = q["direct_question"] + "\n\n" + "\n".join(
+            f"{letter}. {option}" for letter, option in zip("ABCD", options)
+        )
+        checks = [
+            prompt["option_order"] == options,
+            prompt["correct_option_index"] == options.index(q["answer"]),
+            prompt["correct_option_letter"] == "ABCD"[options.index(q["answer"])],
+            prompt["shuffle_seed"] == shuffle_seed,
+            prompt["user_prompt"] == expected_user,
+            rec["evaluation"]["option_order"] == options,
+            rec["evaluation"]["correct_option_letter"] == "ABCD"[options.index(q["answer"])],
+            rec["max_tokens"] == 16,
+        ]
+        if not all(checks):
+            d_ok = False
+            failures.append(f"{q['id']}: condition D prompt/option metadata does not match the documented shuffle")
+    check(d_ok, "condition D option-order verification failed")
+
+    # The five screening outputs counted correct by manual inspection: check each
+    # against the API name fields of the same laureate.
+    screen_rows = {
+        row["id"]: row
+        for row in (
+            json.loads(line)
+            for line in (ROOT / "results/dev_screening/nobel_screen.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.strip()
+        )
+    }
+    screen_candidates = {
+        item["id"]: item
+        for item in json.loads(SCREEN_Q.read_text(encoding="utf-8"))
+    }
+    manual_ids = ("nob_004", "nob_014", "nob_019", "nob_027", "nob_047")
+    manual_lines: list[str] = []
+    api_by_id = {str(laureate["id"]): laureate for laureate in laureates}
+    for sid in manual_ids:
+        row = screen_rows[sid]
+        meta = screen_candidates[sid]["meta"]
+        laureate = api_by_id[str(meta["id"])]
+        known = (laureate.get("knownName") or {}).get("en") or ""
+        full = (laureate.get("fullName") or {}).get("en") or known
+        given = (laureate.get("givenName") or {}).get("en") or ""
+        family = (laureate.get("familyName") or {}).get("en") or ""
+        variants_norm = {
+            normalize_text(value)
+            for value in builder.name_variants(known, full, given, family)
+        }
+        output_norm = normalize_text(row["raw_output"])
+        if output_norm == normalize_text(full):
+            match = "equals API fullName"
+        elif output_norm == normalize_text(known):
+            match = "equals API knownName"
+        elif output_norm in variants_norm:
+            match = "equals a builder name_variant"
+        else:
+            match = "none of API known/full name or builder variants"
+        tokens = output_norm.split()
+        family_present = f" {normalize_text(family)} " in f" {output_norm} "
+        given_present = any(
+            token in tokens for token in normalize_text(given).split() if len(token) > 1
+        )
+        initial_form = (
+            len(tokens) >= 2
+            and given_present
+            and family_present
+            and all(len(token) == 1 for token in tokens[1:-1])
+        )
+        check(family_present and given_present,
+              f"{sid}: corrected output does not contain the API given name and family name")
+        check(match.startswith("equals") or initial_form,
+              f"{sid}: corrected output is not an API/variant name form")
+        manual_lines.append(
+            f"{sid} | year-category {meta['year']} {meta['category']} | API knownName={known!r} "
+            f"fullName={full!r} givenName={given!r} familyName={family!r} | raw_output={json.dumps(row['raw_output'], ensure_ascii=False)} "
+            f"| match={match} | API given name present=yes family name present=yes"
+            + (" | added middle initial form=yes" if initial_form and not match.startswith("equals") else "")
+        )
+
+    raw_lines = [
+        f"dataset: {DATASET.relative_to(ROOT).as_posix()} | version {payload.get('dataset_version')} | sha256 {sha256_file(DATASET)}",
+        f"api cache: {CACHE.relative_to(ROOT).as_posix()} | sha256 {sha256_file(CACHE)} | laureate entries {len(laureates)}",
+        f"screening pool: {SCREEN_Q.relative_to(ROOT).as_posix()} | candidates {len(screened)}",
+        f"raw outputs: {RAW.relative_to(ROOT).as_posix()} | sha256 {sha256_file(RAW)} | records {len(records)}",
+        "",
+        "SUMMARY OF CHECKS",
+        f"items: {len(questions)}; categories: {len(domain_counts)} x 16 = {dict(sorted(domain_counts.items()))}",
+        f"years observed: {min(all_years)}-{max(all_years)} (inclusion window 1901-2020)",
+        f"sole-laureate check: {len(questions) - shared_prizes}/{len(questions)} year-category pairs have exactly one "
+        f"laureate entry in the API cache (persons and organisations both counted); shared-prize items: {shared_prizes}",
+        f"recipient type: {len(questions) - non_person_or_partial}/{len(questions)} are persons with prizeStatus received and portion 1",
+        "answer identity: all 96 answers equal the API knownName of the single laureate entry for that year-category",
+        "aliases: all 96 lists equal the deterministic name_variants output (curated extra alias included by the builder)",
+        "distractors: all 288 are same-category API persons from another year with a different surname, not screened, "
+        "disjoint from the answer and aliases",
+        "templates: A/B/C templates exact for all 96 items; each cloze has exactly one blank",
+        "screening exclusion: 0 year-category overlaps, 0 canonical-name overlaps, 0 alias overlaps",
+        f"condition D in raw outputs: option order, seed, correct letter, prompt text, max_tokens=16 verified for all {len(questions)} items",
+        f"manual screening corrections: 5/5 corrected outputs contain the API given name and family name; "
+        f"4 equal the API known/full name or a builder variant, 1 (nob_027 'Pearl S. Buck') adds a middle initial to the API name 'Pearl Buck'",
+        f"checks failed: {len(failures)}",
+        "",
+        "Note: this audit is programmatic and offline. It checks data against the cached API record",
+        "and the documented rules. It is not an independent human review, and it does not verify",
+        "any fact beyond what the cached official API record states.",
+        "",
+        "SCREENING MANUAL NAME-FORM CORRECTIONS (5 candidates counted correct after inspection)",
+        *manual_lines,
+        "",
+        "PER-ITEM LINES",
+    ]
+    if failures:
+        raw_lines.extend(["", "FAILURES:"] + [f"  {line}" for line in failures])
+    raw_lines.extend(["", *item_lines])
+    OUT.write_text("\n".join(raw_lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {OUT.relative_to(ROOT).as_posix()}: {len(questions)} items, {len(failures)} failures")
+    for line in failures[:20]:
+        print("FAIL:", line.encode("ascii", "backslashreplace").decode("ascii"))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+====================================================================================================
+experiments/screen_candidates.py | sha256: 6f596a119d20f2104aeec8c272402d99196122d46c3c8b3ce534afb9e5d0ab95
+====================================================================================================
+
+"""Direct-only difficulty screening for candidate niche fact pools.
+
+Development tool, not part of the frozen four-condition evaluation pipeline.
+Sends each candidate's direct question once to the configured model backend
+with the same SYSTEM_QA prompt and max_tokens as condition A, saves raw
+outputs, and applies deterministic alias matching.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.evaluation import contains_phrase, normalize_text  # noqa: E402
+from src.model import build_client  # noqa: E402
+from src.prompt_conditions import SYSTEM_QA  # noqa: E402
+
+
+def evaluate(output: str, accept: list[str]) -> tuple[str, str]:
+    normalized = normalize_text(output)
+    for alias in accept:
+        key = normalize_text(alias)
+        if key and contains_phrase(normalized, key):
+            return "correct", key
+    return "incorrect", ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default=str(ROOT / "config.yaml"))
+    parser.add_argument("--out-dir", default=str(ROOT / "results" / "dev_screening"))
+    parser.add_argument("--max-tokens", type=int, default=32)
+    parser.add_argument("--sleep-s", type=float, default=0.0)
+    args = parser.parse_args()
+
+    config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    client = build_client(config["model"])
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    pools = ["county_candidates.json", "nobel_candidates.json"]
+    for pool_name in pools:
+        candidates = json.loads((out_dir / pool_name).read_text(encoding="utf-8"))
+        records_path = out_dir / (pool_name.replace("_candidates.json", "_screen.jsonl"))
+        done: set[str] = set()
+        if records_path.exists():
+            for line in records_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    done.add(json.loads(line)["id"])
+        with records_path.open("a", encoding="utf-8") as handle:
+            for candidate in candidates:
+                if candidate["id"] in done:
+                    continue
+                messages = (
+                    {"role": "system", "content": SYSTEM_QA},
+                    {"role": "user", "content": candidate["question"]},
+                )
+                started = time.gmtime()
+                result = client.generate(messages, args.max_tokens)
+                status, matched = evaluate(result.text, candidate["accept"])
+                record = {
+                    "id": candidate["id"],
+                    "domain": candidate["domain"],
+                    "question": candidate["question"],
+                    "answer": candidate["answer"],
+                    "accept": candidate["accept"],
+                    "raw_output": result.text,
+                    "status": status,
+                    "matched_alias": matched,
+                    "latency_s": round(result.latency_s, 3),
+                    "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", started),
+                    "finish_reason": result.metadata.get("finish_reason"),
+                    "meta": candidate.get("meta", {}),
+                }
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+                handle.flush()
+                line = (
+                    f"{candidate['id']} {status:9s} | {candidate['question']} -> "
+                    f"{result.text.strip()[:70]!r} (answer={candidate['answer']!r})"
+                )
+                print(line.encode("ascii", "backslashreplace").decode("ascii"), flush=True)
+                if args.sleep_s:
+                    time.sleep(args.sleep_s)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+====================================================================================================
+tests/conftest.py | sha256: 41bc7179d514201ad65e0a8369c13de596f07debf2941a0dfbb22dfe3339b9f1
+====================================================================================================
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.dataset import load_dataset  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def dataset_path() -> Path:
+    return ROOT / "data" / "questions.json"
+
+
+@pytest.fixture(scope="session")
+def dataset(dataset_path: Path):
+    return load_dataset(dataset_path)
+
+====================================================================================================
+tests/test_dataset.py | sha256: 6d6682893df1dce1e4a16afcc03afd96df26a621f9e704bee6672a29ddd43c31
+====================================================================================================
+
+from __future__ import annotations
+
+import json
+
+from src.dataset import (
+    CLOZE_BLANK,
+    DOMAINS,
+    dataset_sha256,
+    validate_questions,
+)
+from src.evaluation import accepted_answer_keys, contains_phrase, normalize_text
+from src.prompt_conditions import build_prompt
+
+
+def test_dataset_has_balanced_pilot_size(dataset):
+    assert 50 <= len(dataset.questions) <= 100
+    counts = dataset.domain_counts()
+    assert set(counts) == set(DOMAINS)
+    assert all(count == 15 for count in counts.values())
+    assert len(dataset.questions) == 60
+
+
+def test_dataset_ids_and_raw_schema_are_valid(dataset, dataset_path):
+    raw = json.loads(dataset_path.read_text(encoding="utf-8"))
+    assert validate_questions(raw["questions"]) == []
+    ids = [question.id for question in dataset.questions]
+    assert len(ids) == len(set(ids))
+    assert len(dataset.by_id()) == len(ids)
+
+
+def test_every_question_has_distinct_formulations_and_one_cloze_blank(dataset):
+    for question in dataset.questions:
+        assert question.direct_question.endswith("?")
+        assert question.paraphrase_question.endswith("?")
+        assert question.cloze_statement.count(CLOZE_BLANK) == 1
+        assert (
+            normalize_text(question.direct_question)
+            != normalize_text(question.paraphrase_question)
+        )
+        assert len(question.distractors) == 3
+        assert len(set(question.distractors)) == 3
+        assert question.source.strip()
+
+
+def test_accepted_answers_do_not_overlap_distractors(dataset):
+    for question in dataset.questions:
+        accepted = accepted_answer_keys(question)
+        distractors = {normalize_text(value) for value in question.distractors}
+        assert accepted
+        assert accepted.isdisjoint(distractors)
+        assert len(distractors) == 3
+
+
+def test_free_form_prompts_do_not_leak_accepted_answers(dataset):
+    seed = 20261217
+    for question in dataset.questions:
+        accepted = accepted_answer_keys(question)
+        for condition in ("A", "B", "C"):
+            prompt = build_prompt(question, condition, seed)
+            prompt_norm = normalize_text(
+                prompt.system_prompt + " " + prompt.user_prompt
+            )
+            leaked = [
+                key for key in accepted if contains_phrase(prompt_norm, key)
+            ]
+            assert not leaked, (
+                f"{question.id} condition {condition} leaks {leaked} in prompt"
+            )
+
+
+def test_multiple_choice_prompts_offer_exactly_one_correct_option(dataset):
+    seed = 20261217
+    for question in dataset.questions:
+        prompt = build_prompt(question, "D", seed)
+        accepted = accepted_answer_keys(question)
+        option_keys = [normalize_text(option) for option in prompt.option_order]
+        assert len(option_keys) == 4
+        assert len(set(option_keys)) == 4
+        matching = [key for key in option_keys if key in accepted]
+        assert len(matching) == 1
+        assert prompt.option_order[prompt.correct_option_index] == question.answer
+        assert prompt.correct_option_letter is not None
+        assert prompt.user_prompt.count("A. ") == 1
+        assert prompt.user_prompt.count("B. ") == 1
+        assert prompt.user_prompt.count("C. ") == 1
+        assert prompt.user_prompt.count("D. ") == 1
+
+
+def test_verification_statement_is_explicitly_not_independent(dataset):
+    statement = dataset.verification_statement.lower()
+    assert "not independently verified" in statement
+    assert "curated" in statement
+
+
+def test_dataset_hash_is_stable(dataset_path):
+    first = dataset_sha256(dataset_path)
+    second = dataset_sha256(dataset_path)
+    assert first == second
+    assert len(first) == 64
+
+====================================================================================================
+tests/test_prompts.py | sha256: 31bff023cc22f6676e6030b41126564b8c29a5e9c630777b1d1001abe146d225
+====================================================================================================
+
+from __future__ import annotations
+
+from collections import Counter
+
+from src.prompt_conditions import (
+    CONDITION_NAMES,
+    CONDITION_ORDER,
+    OPTION_LETTERS,
+    SYSTEM_CLOZE,
+    SYSTEM_MC,
+    SYSTEM_PROMPTS,
+    SYSTEM_QA,
+    build_all_prompts,
+    build_prompt,
+    deterministic_shuffle_seed,
+    ordered_mc_options,
+)
+
+
+def test_condition_metadata_and_system_prompts():
+    assert CONDITION_ORDER == ("A", "B", "C", "D")
+    assert CONDITION_NAMES == {
+        "A": "direct_qa",
+        "B": "paraphrase_qa",
+        "C": "cloze",
+        "D": "multiple_choice",
+    }
+    assert SYSTEM_PROMPTS["A"] == SYSTEM_QA
+    assert SYSTEM_PROMPTS["B"] == SYSTEM_QA
+    assert SYSTEM_PROMPTS["C"] == SYSTEM_CLOZE
+    assert SYSTEM_PROMPTS["D"] == SYSTEM_MC
+    assert SYSTEM_QA != SYSTEM_CLOZE
+    assert len({SYSTEM_QA, SYSTEM_CLOZE, SYSTEM_MC}) == 3
+
+
+def test_prompt_construction_for_each_condition(dataset):
+    seed = 20261217
+    for question in dataset.questions:
+        prompts = build_all_prompts(question, seed)
+        assert set(prompts) == set(CONDITION_ORDER)
+
+        assert prompts["A"].user_prompt == question.direct_question
+        assert prompts["B"].user_prompt == question.paraphrase_question
+        assert prompts["C"].user_prompt == question.cloze_statement
+        assert prompts["D"].user_prompt.startswith(question.direct_question + "\n\n")
+
+        assert prompts["A"].system_prompt == prompts["B"].system_prompt
+        assert prompts["A"].messages[0] == {
+            "role": "system",
+            "content": SYSTEM_QA,
+        }
+        assert prompts["A"].messages[1] == {
+            "role": "user",
+            "content": question.direct_question,
+        }
+        assert len(prompts["D"].messages) == 2
+        for condition in CONDITION_ORDER:
+            assert prompts[condition].condition == condition
+            assert prompts[condition].question_id == question.id
+            assert prompts[condition].messages[0]["role"] == "system"
+            assert prompts[condition].messages[1]["role"] == "user"
+
+
+def test_multiple_choice_prompt_layout_and_correct_answer(dataset):
+    seed = 20261217
+    for question in dataset.questions:
+        prompt = build_prompt(question, "D", seed)
+        lines = prompt.user_prompt.split("\n")
+        assert lines[0] == question.direct_question
+        assert lines[1] == ""
+        option_lines = lines[2:]
+        assert len(option_lines) == 4
+        for letter, line, option in zip(OPTION_LETTERS, option_lines, prompt.option_order):
+            assert line == f"{letter}. {option}"
+        assert prompt.correct_option_letter == OPTION_LETTERS[prompt.correct_option_index]
+        assert prompt.option_order[prompt.correct_option_index] == question.answer
+        assert set(prompt.option_order) == {question.answer, *question.distractors}
+
+
+def test_option_order_is_deterministic_and_varies_across_questions(dataset):
+    seed = 20261217
+    for question in dataset.questions:
+        first = ordered_mc_options(question, seed)
+        second = ordered_mc_options(question, seed)
+        assert first == second
+        assert deterministic_shuffle_seed(seed, question.id) == deterministic_shuffle_seed(
+            seed, question.id
+        )
+
+    letters = Counter()
+    different_seed_changes_order = False
+    for question in dataset.questions:
+        options_a, _, _ = ordered_mc_options(question, seed)
+        options_b, _, _ = ordered_mc_options(question, seed + 1)
+        if options_a != options_b:
+            different_seed_changes_order = True
+        prompt = build_prompt(question, "D", seed)
+        letters[prompt.correct_option_letter] += 1
+
+    assert different_seed_changes_order
+    assert len(letters) >= 3
+    assert sum(letters.values()) == len(dataset.questions)
+
+
+def test_option_order_uses_all_four_correct_letters_reasonably(dataset):
+    seed = 20261217
+    letters = Counter(
+        build_prompt(question, "D", seed).correct_option_letter
+        for question in dataset.questions
+    )
+    # A deterministic shuffle should not collapse the correct answer onto one letter.
+    assert set(letters) == set(OPTION_LETTERS)
+    assert all(count >= 5 for count in letters.values())
+
+====================================================================================================
+tests/test_evaluation.py | sha256: 51c4a88c9f9544edb102f1437b73efe60a30f6b75450a359a67ad1253340d17f
+====================================================================================================
+
+from __future__ import annotations
+
+import pytest
+
+from src.evaluation import (
+    clean_freeform_output,
+    evaluate_freeform_output,
+    evaluate_multiple_choice_output,
+    evaluate_response,
+    normalize_text,
+    parse_mc_selection,
+    summarize_statuses,
+)
+from src.prompt_conditions import build_prompt
+
+
+def test_normalize_text_basic_rules():
+    assert normalize_text("  Canberra  ") == "canberra"
+    assert normalize_text("CANBERRA!") == "canberra"
+    assert normalize_text("The Canberra") == "canberra"
+    assert normalize_text("the   Pacific   Ocean.") == "pacific ocean"
+    assert normalize_text("Jean-Paul") == "jean paul"
+    assert normalize_text("A") == "a"
+    assert normalize_text("") == ""
+    assert normalize_text(None) == ""
+
+
+def test_normalize_text_diacritics_unicode_and_numbers():
+    assert normalize_text("Brasília") == "brasilia"
+    assert normalize_text("Brasilia") == "brasilia"
+    assert normalize_text("H₂O") == "h2o"
+    assert normalize_text("H2O") == "h2o"
+    assert normalize_text("7.0") == "7"
+    assert normalize_text("7") == "7"
+    assert normalize_text("eighty-eight") == "eighty eight"
+    assert normalize_text("eighty eight") == "eighty eight"
+    assert normalize_text("nineteen forty-five") == "nineteen forty five"
+    assert normalize_text("U.S. dollar") == "us dollar"
+    assert normalize_text("the U.S.") == "us"
+    assert normalize_text("U.K.") == "uk"
+
+
+def test_freeform_exact_aliases_and_prefixes(dataset):
+    canberra = dataset.by_id()["geo_01"]
+    amazon = dataset.by_id()["geo_02"]
+    water = dataset.by_id()["sci_04"]
+    q_letter = dataset.by_id()["gen_09"]
+    year = dataset.by_id()["his_04"]
+
+    result = evaluate_freeform_output("Canberra", canberra)
+    assert result["status"] == "correct"
+    assert result["strict_correct"] is True
+    assert result["reason"] == "exact_normalized_match"
+
+    assert evaluate_freeform_output("  canberra. ", canberra)["status"] == "correct"
+    assert evaluate_freeform_output("The answer is Canberra.", canberra)["status"] == "correct"
+    assert evaluate_freeform_output("Answer: Canberra", canberra)["status"] == "correct"
+    assert evaluate_freeform_output("Amazon", amazon)["status"] == "correct"
+    assert evaluate_freeform_output("the Amazon", amazon)["status"] == "correct"
+    assert evaluate_freeform_output("Amazon River", amazon)["status"] == "correct"
+    assert evaluate_freeform_output("H₂O", water)["status"] == "correct"
+    assert evaluate_freeform_output("H2O", water)["status"] == "correct"
+    assert evaluate_freeform_output("Q", q_letter)["status"] == "correct"
+    assert evaluate_freeform_output("The letter Q", q_letter)["status"] == "correct"
+    assert evaluate_freeform_output("1945", year)["status"] == "correct"
+    assert evaluate_freeform_output("nineteen forty-five", year)["status"] == "correct"
+    assert clean_freeform_output("The answer is Canberra.") == "Canberra."
+
+
+def test_freeform_wrong_answers_are_incorrect(dataset):
+    canberra = dataset.by_id()["geo_01"]
+    amazon = dataset.by_id()["geo_02"]
+    water = dataset.by_id()["sci_04"]
+
+    wrong = evaluate_freeform_output("Sydney", canberra)
+    assert wrong["status"] == "incorrect"
+    assert wrong["strict_correct"] is False
+    assert wrong["reason"] == "no_alias_match"
+    assert wrong["matched_distractors"] == ["sydney"]
+
+    assert evaluate_freeform_output("Nile", amazon)["status"] == "incorrect"
+    assert evaluate_freeform_output("CO2", water)["status"] == "incorrect"
+    assert evaluate_freeform_output("", canberra)["status"] == "incorrect"
+    assert evaluate_freeform_output("   ", canberra)["reason"] == "empty_output"
+
+
+def test_freeform_sentence_answers_are_correct_unless_ambiguous(dataset):
+    canberra = dataset.by_id()["geo_01"]
+    amazon = dataset.by_id()["geo_02"]
+    egypt = dataset.by_id()["his_02"]
+    q_letter = dataset.by_id()["gen_09"]
+
+    embedded = evaluate_freeform_output(
+        "The capital of Australia is Canberra.", canberra
+    )
+    assert embedded["status"] == "correct"
+    assert embedded["strict_correct"] is True
+    assert embedded["reason"] == "alias_contained_no_distractor"
+    assert embedded["matched_aliases"] == ["canberra"]
+
+    sentence = evaluate_freeform_output(
+        "The longest river in South America is the Amazon.", amazon
+    )
+    assert sentence["status"] == "correct"
+    assert sentence["strict_correct"] is True
+    assert sentence["reason"] == "alias_contained_no_distractor"
+
+    egypt_sentence = evaluate_freeform_output(
+        "The ancient Egyptian civilization built the Great Pyramids at Giza.", egypt
+    )
+    assert egypt_sentence["status"] == "correct"
+    assert egypt_sentence["parsed_answer"] is not None
+
+    predicate_negation = evaluate_freeform_output(
+        "The letter **Q** does not appear in the name of any U.S. state.", q_letter
+    )
+    assert predicate_negation["status"] == "correct"
+    assert predicate_negation["reason"] == "alias_contained_no_distractor"
+
+    negated = evaluate_freeform_output("Not Canberra", canberra)
+    assert negated["status"] == "needs_review"
+    assert negated["strict_correct"] is False
+    assert negated["reason"] == "alias_present_with_negation"
+
+    negated_sentence = evaluate_freeform_output("The answer is not Canberra.", canberra)
+    assert negated_sentence["status"] == "needs_review"
+    assert negated_sentence["reason"] == "alias_present_with_negation"
+
+    negated_letter = evaluate_freeform_output("Not the letter Q", q_letter)
+    assert negated_letter["status"] == "needs_review"
+    assert negated_letter["reason"] == "alias_present_with_negation"
+
+    negated_after = evaluate_freeform_output("Q is not the answer.", q_letter)
+    assert negated_after["status"] == "needs_review"
+    assert negated_after["reason"] == "alias_present_with_negation"
+
+    contrast_before = evaluate_freeform_output("The capital is not Sydney but Canberra.", canberra)
+    assert contrast_before["status"] == "needs_review"
+    assert contrast_before["reason"] == "alias_and_distractor_present"
+
+    both = evaluate_freeform_output("Canberra, not Sydney.", canberra)
+    assert both["status"] == "needs_review"
+    assert both["strict_correct"] is False
+    assert both["reason"] == "alias_and_distractor_present"
+    assert both["matched_aliases"] == ["canberra"]
+    assert both["matched_distractors"] == ["sydney"]
+
+    distractor_only = evaluate_freeform_output("The Paraná River is the longest.", amazon)
+    assert distractor_only["status"] == "incorrect"
+    assert distractor_only["strict_correct"] is False
+
+
+MC_OPTIONS = ("Sydney", "Canberra", "Melbourne", "Perth")
+MC_CORRECT_INDEX = 1
+
+
+def test_mc_extracts_explicit_letters_and_option_text():
+    correct_outputs = [
+        "B",
+        "b",
+        "(B)",
+        "B.",
+        "B. Canberra",
+        "Answer: B",
+        "The answer is B.",
+        "Option B is correct.",
+        "The correct option is B.",
+        "Canberra",
+        "The answer is Canberra.",
+        "Canberra is the correct answer.",
+        "The answer is B, not A.",
+    ]
+    for raw in correct_outputs:
+        result = evaluate_multiple_choice_output(raw, MC_OPTIONS, MC_CORRECT_INDEX)
+        assert result["status"] == "correct", raw
+        assert result["strict_correct"] is True, raw
+        assert result["selected_letter"] == "B", raw
+        assert result["selected_option"] == "Canberra", raw
+
+
+def test_mc_wrong_selection_is_incorrect():
+    for raw in ("A", "A.", "Sydney", "A. Sydney", "The answer is A."):
+        result = evaluate_multiple_choice_output(raw, MC_OPTIONS, MC_CORRECT_INDEX)
+        assert result["status"] == "incorrect", raw
+        assert result["strict_correct"] is False, raw
+        assert result["selected_letter"] == "A", raw
+
+
+def test_mc_unparseable_or_ambiguous_outputs_are_flagged():
+    for raw in (
+        "",
+        "I don't know.",
+        "E",
+        "B or C",
+        "The answer is not B.",
+        "The answer is Canberra, not Sydney.",
+        "A is wrong, B is correct.",
+    ):
+        selection = parse_mc_selection(raw, MC_OPTIONS)
+        result = evaluate_multiple_choice_output(raw, MC_OPTIONS, MC_CORRECT_INDEX)
+        assert selection["status"] in {"unparsed", "ambiguous"}, raw
+        assert result["status"] == "needs_review", raw
+        assert result["strict_correct"] is False, raw
+        assert result["reason"].startswith("mc_"), raw
+
+
+def test_mc_parser_reports_selected_option_and_index():
+    selection = parse_mc_selection("B. Canberra", MC_OPTIONS)
+    assert selection["selected_letter"] == "B"
+    assert selection["selected_index"] == 1
+    assert selection["selected_option"] == "Canberra"
+    assert selection["status"] == "selected"
+
+
+def test_evaluate_response_uses_condition_specific_evaluator(dataset):
+    question = dataset.by_id()["geo_01"]
+    prompt_d = build_prompt(question, "D", 20261217)
+    correct_letter = prompt_d.correct_option_letter
+    result = evaluate_response(question, prompt_d, correct_letter)
+    assert result["condition"] == "D"
+    assert result["status"] == "correct"
+    assert result["evaluation_method"] == "mc_letter_or_option_extraction"
+
+    prompt_a = build_prompt(question, "A", 20261217)
+    result_a = evaluate_response(question, prompt_a, "Canberra")
+    assert result_a["condition"] == "A"
+    assert result_a["status"] == "correct"
+    assert result_a["evaluation_method"] == "freeform_alias_containment"
+
+
+def test_summarize_statuses_counts_and_accuracy():
+    records = [
+        {"status": "correct"},
+        {"status": "correct"},
+        {"status": "incorrect"},
+        {"status": "needs_review"},
+    ]
+    summary = summarize_statuses(records)
+    assert summary["n"] == 4
+    assert summary["correct"] == 2
+    assert summary["incorrect"] == 1
+    assert summary["needs_review"] == 1
+    assert summary["strict_accuracy"] == pytest.approx(0.5)
+    assert summary["needs_review_rate"] == pytest.approx(0.25)
+
+====================================================================================================
+tests/test_analysis.py | sha256: 3b95dbf7c33b71a9869aadf12c8691d07108f9a9f905fbd9a5fd36f062f3c497
+====================================================================================================
+
+from __future__ import annotations
+
+import csv
+import json
+
+import pytest
+
+from src.analysis import (
+    build_status_matrix,
+    consistency_summary,
+    failure_summary,
+    holm_adjust,
+    mcnemar_exact,
+    paired_comparison,
+    paired_comparisons,
+    recovery_summary,
+    run_analysis,
+    summarize_condition,
+    wilson_interval,
+)
+
+CODE_TO_STATUS = {"C": "correct", "I": "incorrect", "R": "needs_review"}
+
+# Patterns in A, B, C, D order.
+SYNTHETIC_PATTERNS = {
+    "q1": "CCCC",
+    "q2": "IIII",
+    "q3": "ICCC",
+    "q4": "ICII",
+    "q5": "IRII",
+    "q6": "RIII",
+}
+
+
+def make_records(patterns=None):
+    patterns = patterns or SYNTHETIC_PATTERNS
+    records = []
+    for index, (question_id, pattern) in enumerate(patterns.items()):
+        domain = "geography" if index < 3 else "science"
+        for condition, code in zip("ABCD", pattern):
+            records.append(
+                {
+                    "question_id": question_id,
+                    "domain": domain,
+                    "condition": condition,
+                    "evaluation": {
+                        "status": CODE_TO_STATUS[code],
+                        "parsed_answer": CODE_TO_STATUS[code],
+                        "reason": f"synthetic_{CODE_TO_STATUS[code]}",
+                    },
+                }
+            )
+    return records
+
+
+def test_wilson_interval_known_values_and_bounds():
+    low, high = wilson_interval(50, 100, 0.95)
+    assert low == pytest.approx(0.4038, abs=5e-4)
+    assert high == pytest.approx(0.5962, abs=5e-4)
+
+    low, high = wilson_interval(0, 10, 0.95)
+    assert low == pytest.approx(0.0)
+    assert 0.27 < high < 0.29
+
+    low, high = wilson_interval(10, 10, 0.95)
+    assert 0.71 < low < 0.73
+    assert high == pytest.approx(1.0)
+    assert wilson_interval(0, 0) == (None, None)
+
+
+def test_mcnemar_exact_known_values():
+    # 2 * sum_{k=0}^{2} C(12, k) / 2^12 = 158 / 4096
+    assert mcnemar_exact(10, 2) == pytest.approx(158 / 4096)
+    assert mcnemar_exact(5, 5) == pytest.approx(1.0)
+    assert mcnemar_exact(0, 0) == pytest.approx(1.0)
+    assert mcnemar_exact(2, 10) == pytest.approx(158 / 4096)
+
+
+def test_holm_adjust_known_values():
+    adjusted = holm_adjust({"a": 0.01, "b": 0.04, "c": 0.03})
+    assert adjusted["a"]["p_adjusted_holm"] == pytest.approx(0.03)
+    assert adjusted["c"]["p_adjusted_holm"] == pytest.approx(0.06)
+    assert adjusted["b"]["p_adjusted_holm"] == pytest.approx(0.06)
+    assert adjusted["a"]["rank"] == 1
+    assert adjusted["c"]["rank"] == 2
+    assert adjusted["b"]["rank"] == 3
+
+
+def test_build_status_matrix_detects_missing_and_duplicate_records():
+    records = make_records()
+    question_ids, matrix = build_status_matrix(records)
+    assert question_ids == ["q1", "q2", "q3", "q4", "q5", "q6"]
+    assert matrix["q3"] == {
+        "A": "incorrect",
+        "B": "correct",
+        "C": "correct",
+        "D": "correct",
+    }
+    with pytest.raises(ValueError, match="Incomplete condition matrix"):
+        build_status_matrix(records[:-1])
+    with pytest.raises(ValueError, match="Duplicate record"):
+        build_status_matrix(records + [records[0]])
+
+
+def test_summarize_condition_strict_accuracy_and_review():
+    records = make_records()
+    summary = summarize_condition(records, "A")
+    assert summary["n"] == 6
+    assert summary["correct"] == 1
+    assert summary["incorrect"] == 4
+    assert summary["needs_review"] == 1
+    assert summary["accuracy"] == pytest.approx(1 / 6)
+    assert summary["failure_not_correct"] == 5
+    assert summary["failure_rate_not_correct"] == pytest.approx(5 / 6)
+    assert 0.0 <= summary["accuracy_ci_low"] < summary["accuracy"] < summary["accuracy_ci_high"] <= 1.0
+
+
+def test_consistency_summary_counts_and_pairwise_agreement():
+    summary = consistency_summary(make_records())
+    assert summary["all_correct"] == 1
+    assert summary["all_strict_incorrect"] == 1
+    assert summary["all_needs_review"] == 0
+    assert summary["consistent_outcome_count"] == 2
+    assert summary["mixed_outcome_count"] == 4
+    assert summary["distinct_patterns"] == 6
+    pattern_counts = {row["pattern"]: row["count"] for row in summary["patterns"]}
+    assert pattern_counts == {
+        "CCCC": 1,
+        "IIII": 1,
+        "ICCC": 1,
+        "ICII": 1,
+        "IRII": 1,
+        "RIII": 1,
+    }
+    assert summary["pairwise_strict_binary_agreement"]["A_vs_B"]["agree_count"] == 4
+    assert summary["pairwise_strict_binary_agreement"]["A_vs_D"]["agree_count"] == 5
+
+
+def test_recovery_summary_explicit_numerator_and_denominator():
+    summary = recovery_summary(make_records())
+    assert summary["direct_correct_count"] == 1
+    assert summary["direct_strict_incorrect_denominator"] == 4
+    assert summary["direct_strict_incorrect_ids"] == ["q2", "q3", "q4", "q5"]
+    assert summary["direct_needs_review_excluded"] == 1
+    assert summary["direct_needs_review_ids"] == ["q6"]
+
+    assert summary["by_alternative"]["B"]["numerator"] == 2
+    assert summary["by_alternative"]["B"]["denominator"] == 4
+    assert summary["by_alternative"]["B"]["question_ids"] == ["q3", "q4"]
+    assert summary["by_alternative"]["C"]["numerator"] == 1
+    assert summary["by_alternative"]["C"]["question_ids"] == ["q3"]
+    assert summary["by_alternative"]["D"]["numerator"] == 1
+    assert summary["by_alternative"]["D"]["question_ids"] == ["q3"]
+
+    assert summary["any_alternative"]["numerator"] == 2
+    assert summary["any_alternative"]["denominator"] == 4
+    assert summary["any_alternative"]["rate"] == pytest.approx(0.5)
+    assert summary["any_alternative"]["question_ids"] == ["q3", "q4"]
+    assert summary["not_recovered"]["numerator"] == 2
+    assert summary["not_recovered"]["question_ids"] == ["q2", "q5"]
+
+
+def test_recovery_summary_handles_zero_denominator():
+    summary = recovery_summary(make_records({"q1": "CCCC"}))
+    assert summary["direct_strict_incorrect_denominator"] == 0
+    assert summary["any_alternative"]["numerator"] == 0
+    assert summary["any_alternative"]["rate"] is None
+    assert summary["by_alternative"]["B"]["rate"] is None
+
+
+def test_failure_summary_definitions():
+    summary = failure_summary(make_records())
+    assert summary["all_four_strict_incorrect"]["numerator"] == 1
+    assert summary["all_four_strict_incorrect"]["question_ids"] == ["q2"]
+    assert summary["all_four_not_correct_including_needs_review"]["numerator"] == 3
+    assert summary["all_four_not_correct_including_needs_review"]["question_ids"] == [
+        "q2",
+        "q5",
+        "q6",
+    ]
+    assert summary["questions_with_any_needs_review"]["numerator"] == 2
+    assert summary["questions_with_any_needs_review"]["question_ids"] == ["q5", "q6"]
+    assert summary["per_condition_not_correct"]["A"]["not_correct"] == 5
+    assert summary["per_condition_not_correct"]["B"]["not_correct"] == 3
+    assert summary["per_condition_not_correct"]["C"]["not_correct"] == 4
+    assert summary["per_condition_not_correct"]["D"]["not_correct"] == 4
+
+
+def test_paired_comparison_counts_and_direction():
+    records = make_records()
+    comparison = paired_comparison(records, "A", "D", n_boot=2000)
+    assert comparison["n"] == 6
+    assert comparison["n11_both_correct"] == 1
+    assert comparison["n10_first_correct_second_incorrect"] == 0
+    assert comparison["n01_first_incorrect_second_correct"] == 1
+    assert comparison["n00_both_incorrect"] == 4
+    assert comparison["accuracy_difference_first_minus_second"] == pytest.approx(-1 / 6)
+    assert comparison["mcnemar_exact_p"] == pytest.approx(1.0)
+    assert comparison["difference_ci_low"] <= comparison["accuracy_difference_first_minus_second"]
+    assert comparison["difference_ci_high"] >= comparison["accuracy_difference_first_minus_second"]
+    assert comparison["complete_case_sensitivity_excluding_needs_review"]["n"] == 5
+
+
+def test_paired_comparisons_apply_holm_family_correction():
+    result = paired_comparisons(make_records(), n_boot=500)
+    assert result["family_size"] == 6
+    assert len(result["comparisons"]) == 6
+    for comparison in result["comparisons"].values():
+        assert comparison["p_adjusted_holm"] >= comparison["p_value"]
+        assert comparison["p_adjusted_holm"] <= 1.0
+
+
+def test_run_analysis_writes_metrics_csv_and_figures(tmp_path):
+    summary = run_analysis(
+        make_records(),
+        tmp_path,
+        run_name="synthetic",
+        seed=7,
+        n_boot=500,
+        confidence=0.95,
+        make_figures=True,
+    )
+    summary_path = tmp_path / "metrics" / "synthetic_summary.json"
+    per_item_path = tmp_path / "metrics" / "synthetic_per_item.csv"
+    assert summary_path.exists()
+    assert per_item_path.exists()
+    assert summary["n_questions"] == 6
+    assert summary["overall"]["A"]["correct"] == 1
+    assert summary["recovery"]["any_alternative"]["numerator"] == 2
+
+    payload = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert payload["run_name"] == "synthetic"
+    assert payload["output_files"]["summary_json"].endswith("synthetic_summary.json")
+
+    with per_item_path.open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 6
+    by_id = {row["question_id"]: row for row in rows}
+    assert by_id["q3"]["pattern"] == "ICCC"
+    assert by_id["q3"]["recovered_any_from_a_failure"] == "True"
+    assert by_id["q2"]["recovered_any_from_a_failure"] == "False"
+    assert by_id["q6"]["A_status"] == "needs_review"
+
+    for name in (
+        "synthetic_accuracy_by_condition.png",
+        "synthetic_accuracy_by_domain.png",
+        "synthetic_response_patterns.png",
+        "synthetic_recovery.png",
+    ):
+        figure_path = tmp_path / "figures" / name
+        assert figure_path.exists()
+        assert figure_path.stat().st_size > 1000
+
+====================================================================================================
+tests/test_model.py | sha256: f78c12be0d608623f08a3dc5dc9105e6f941e2358916000d3c8670cd38ff817d
+====================================================================================================
+
+from __future__ import annotations
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from src.model import (
+    OpenAICompatibleClient,
+    build_client,
+    redact_config,
+    resolve_api_key,
+)
+
+
+class _Handler(BaseHTTPRequestHandler):
+    captured: list[dict] = []
+
+    def do_POST(self):  # noqa: N802
+        length = int(self.headers.get("Content-Length", "0"))
+        body = json.loads(self.rfile.read(length).decode("utf-8"))
+        _Handler.captured.append(
+            {
+                "path": self.path,
+                "authorization": self.headers.get("Authorization"),
+                "body": body,
+            }
+        )
+        payload = {
+            "id": "chatcmpl-test",
+            "object": "chat.completion",
+            "created": 1234567890,
+            "model": "test-model",
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": "Canberra"},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 1, "total_tokens": 11},
+        }
+        data = json.dumps(payload).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("x-request-id", "req-test")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, format, *args):  # noqa: A003
+        return
+
+
+@pytest.fixture()
+def mock_server():
+    _Handler.captured = []
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}/v1"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_openai_compatible_client_sends_expected_request(mock_server):
+    client = OpenAICompatibleClient(
+        model_id="test-model",
+        base_url=mock_server,
+        api_key="dummy-not-a-real-key",
+        temperature=0.0,
+        top_p=1.0,
+        seed=7,
+        request_timeout_s=5,
+        max_retries=0,
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+    )
+    messages = [
+        {"role": "system", "content": "Answer briefly."},
+        {"role": "user", "content": "What is the capital of Australia?"},
+    ]
+    result = client.generate(messages, max_tokens=16)
+
+    assert result.text == "Canberra"
+    assert result.latency_s >= 0
+    assert result.metadata["response_model"] == "test-model"
+    assert result.metadata["response_id"] == "chatcmpl-test"
+    assert result.metadata["finish_reason"] == "stop"
+    assert result.metadata["request_id"] == "req-test"
+    assert result.metadata["http_attempts"] == 1
+
+    assert len(_Handler.captured) == 1
+    captured = _Handler.captured[0]
+    assert captured["path"] == "/v1/chat/completions"
+    assert captured["authorization"] == "Bearer dummy-not-a-real-key"
+    body = captured["body"]
+    assert body["model"] == "test-model"
+    assert body["messages"] == messages
+    assert body["temperature"] == 0.0
+    assert body["top_p"] == 1.0
+    assert body["seed"] == 7
+    assert body["max_tokens"] == 16
+    assert body["stream"] is False
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+
+
+def test_client_describe_and_redaction_do_not_expose_key(mock_server):
+    client = OpenAICompatibleClient(
+        model_id="test-model",
+        base_url=mock_server,
+        api_key="dummy-not-a-real-key",
+    )
+    description = json.dumps(client.describe())
+    assert "dummy-not-a-real-key" not in description
+    assert client.describe()["api_key_source"] == "config:api_key"
+
+    redacted = redact_config(
+        {
+            "model": {
+                "api_key": "dummy-not-a-real-key",
+                "api_key_env": "PILOT_API_KEY",
+                "api_key_file": "~/.informed_pcg_api_key",
+            }
+        }
+    )
+    assert redacted["model"]["api_key"] == "<redacted>"
+    assert redacted["model"]["api_key_env"] == "PILOT_API_KEY"
+    assert "informed_pcg" not in json.dumps(redacted)
+
+
+def test_api_key_resolution_sources(tmp_path, monkeypatch):
+    monkeypatch.delenv("PILOT_TEST_KEY", raising=False)
+    key_file = tmp_path / "key.txt"
+    key_file.write_text("file-dummy-key\n", encoding="utf-8")
+
+    value, source = resolve_api_key(api_key_env="PILOT_TEST_KEY", api_key_file=str(key_file))
+    assert value == "file-dummy-key"
+    assert source == "file:api_key_file"
+
+    monkeypatch.setenv("PILOT_TEST_KEY", "env-dummy-key")
+    value, source = resolve_api_key(api_key_env="PILOT_TEST_KEY", api_key_file=str(key_file))
+    assert value == "env-dummy-key"
+    assert source == "env:PILOT_TEST_KEY"
+
+    value, source = resolve_api_key(api_key="direct-dummy-key")
+    assert value == "direct-dummy-key"
+    assert source == "config:api_key"
+
+
+def test_build_client_rejects_unknown_backend():
+    with pytest.raises(Exception, match="Unknown model backend"):
+        build_client({"backend": "not-a-backend"})
+
+====================================================================================================
+tests/test_challenge_dataset.py | sha256: fecbb5b44d29c2213343ef7e7320722359155ffd2628228769bd23f7d37d2afd
+====================================================================================================
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from src.dataset import CLOZE_BLANK, DOMAINS, load_dataset, validate_questions
+from src.evaluation import accepted_answer_keys, contains_phrase, normalize_text
+from src.prompt_conditions import build_prompt
+
+ROOT = Path(__file__).resolve().parents[1]
+DATASET_SPECS = [
+    ("challenge", ROOT / "data" / "challenge_questions.json", 60, 15),
+    ("hard", ROOT / "data" / "hard_questions.json", 80, 20),
+]
+
+
+@pytest.fixture(scope="module", params=DATASET_SPECS, ids=[spec[0] for spec in DATASET_SPECS])
+def extra_dataset(request):
+    _, path, expected_total, per_domain = request.param
+    return path, load_dataset(path), expected_total, per_domain
+
+
+def test_extra_dataset_schema_and_balance(extra_dataset):
+    path, dataset, expected_total, per_domain = extra_dataset
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    assert validate_questions(raw["questions"]) == []
+    assert len(dataset.questions) == expected_total
+    counts = dataset.domain_counts()
+    assert set(counts) == set(DOMAINS)
+    assert all(count == per_domain for count in counts.values())
+    ids = [question.id for question in dataset.questions]
+    assert len(ids) == len(set(ids))
+    assert "not independently verified" in dataset.verification_statement.lower()
+
+
+def test_extra_prompts_do_not_leak_answers_or_distractors(extra_dataset):
+    _, dataset, _, _ = extra_dataset
+    seed = 20261217
+    for question in dataset.questions:
+        accepted = accepted_answer_keys(question)
+        distractors = {normalize_text(value) for value in question.distractors}
+        assert question.direct_question.endswith("?")
+        assert question.paraphrase_question.endswith("?")
+        assert question.cloze_statement.count(CLOZE_BLANK) == 1
+        assert normalize_text(question.direct_question) != normalize_text(
+            question.paraphrase_question
+        )
+        assert len(question.distractors) == 3
+        assert len({normalize_text(value) for value in question.distractors}) == 3
+        assert accepted.isdisjoint(distractors)
+        for condition in ("A", "B", "C"):
+            prompt = build_prompt(question, condition, seed)
+            prompt_norm = normalize_text(
+                prompt.system_prompt + " " + prompt.user_prompt
+            )
+            assert not [key for key in accepted if contains_phrase(prompt_norm, key)], (
+                question.id,
+                condition,
+            )
+            assert not [key for key in distractors if contains_phrase(prompt_norm, key)], (
+                question.id,
+                condition,
+            )
+
+
+def test_extra_multiple_choice_options_are_valid(extra_dataset):
+    _, dataset, _, _ = extra_dataset
+    seed = 20261217
+    for question in dataset.questions:
+        prompt = build_prompt(question, "D", seed)
+        option_keys = [normalize_text(option) for option in prompt.option_order]
+        assert len(option_keys) == 4
+        assert len(set(option_keys)) == 4
+        assert prompt.option_order[prompt.correct_option_index] == question.answer
+        assert prompt.correct_option_letter in {"A", "B", "C", "D"}
+
+====================================================================================================
+tests/test_nobel_dataset.py | sha256: 83be9b4a3bf7d57699f5d67fc56a387d19987329fdb53ee336ff7e24bd387b34
+====================================================================================================
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from src.dataset import CLOZE_BLANK, load_dataset, validate_questions
+from src.evaluation import accepted_answer_keys, contains_phrase, normalize_text
+from src.prompt_conditions import build_prompt
+
+ROOT = Path(__file__).resolve().parents[1]
+NOBEL_PATH = ROOT / "data" / "nobel_questions.json"
+
+
+def test_nobel_dataset_schema_and_balance():
+    raw = json.loads(NOBEL_PATH.read_text(encoding="utf-8"))
+    declared = raw["domains"]
+    assert len(declared) == 6
+    assert validate_questions(raw["questions"], declared) == []
+    dataset = load_dataset(NOBEL_PATH)
+    assert len(dataset.questions) == 96
+    counts = dataset.domain_counts()
+    assert set(counts) == set(declared)
+    assert all(count == 16 for count in counts.values())
+    ids = [question.id for question in dataset.questions]
+    assert len(ids) == len(set(ids))
+    assert "not independently verified" in dataset.verification_statement.lower()
+
+
+def test_nobel_prompts_do_not_leak_answers_or_distractors():
+    dataset = load_dataset(NOBEL_PATH)
+    seed = 20261217
+    for question in dataset.questions:
+        accepted = accepted_answer_keys(question)
+        distractors = {normalize_text(value) for value in question.distractors}
+        assert question.direct_question.endswith("?")
+        assert question.paraphrase_question.endswith("?")
+        assert question.cloze_statement.count(CLOZE_BLANK) == 1
+        assert normalize_text(question.direct_question) != normalize_text(
+            question.paraphrase_question
+        )
+        assert len(question.distractors) == 3
+        assert len({normalize_text(value) for value in question.distractors}) == 3
+        assert accepted.isdisjoint(distractors)
+        for condition in ("A", "B", "C"):
+            prompt = build_prompt(question, condition, seed)
+            prompt_norm = normalize_text(
+                prompt.system_prompt + " " + prompt.user_prompt
+            )
+            assert not [key for key in accepted if contains_phrase(prompt_norm, key)], (
+                question.id,
+                condition,
+            )
+            assert not [key for key in distractors if contains_phrase(prompt_norm, key)], (
+                question.id,
+                condition,
+            )
+
+
+def test_nobel_multiple_choice_options_are_valid():
+    dataset = load_dataset(NOBEL_PATH)
+    seed = 20261217
+    for question in dataset.questions:
+        prompt = build_prompt(question, "D", seed)
+        option_keys = [normalize_text(option) for option in prompt.option_order]
+        assert len(option_keys) == 4
+        assert len(set(option_keys)) == 4
+        assert prompt.option_order[prompt.correct_option_index] == question.answer
+        assert prompt.correct_option_letter in {"A", "B", "C", "D"}

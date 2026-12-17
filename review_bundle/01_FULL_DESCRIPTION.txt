@@ -1,0 +1,688 @@
+================================================================================
+01: FULL DESCRIPTION OF EVERYTHING DONE
+================================================================================
+Project: Decomposing World Knowledge in Language Models: Investigating the
+Relation between Knowledge Representation and Expression (behavioral pilot)
+Working directory: C:\Users\user\Desktop\knowsvsnot
+Date of all reported work: 2026-12-17 (UTC)
+Prepared for: independent review
+Companion documents: 00_START_HERE_INDEX.txt, 13_REVIEWER_GUIDE.txt, and the
+artifact files 02-12 and 14.
+
+--------------------------------------------------------------------------------
+1. RESEARCH QUESTION AND DESIGN
+--------------------------------------------------------------------------------
+Research question: When a language model fails to answer a factual question
+under direct questioning, can alternative task formulations enable it to
+express the correct information?
+
+Design: within-item, four conditions on the same model and the same facts:
+  A direct QA            system: "Answer the question with a short, direct answer.
+                         Do not explain."
+                         user: the direct question, e.g. "Who won the Nobel
+                         Prize in Physics in 1905?"
+  B paraphrase           same system prompt as A; user: a paraphrased question,
+                         e.g. "Who was awarded the Nobel Prize in Physics in 1905?"
+  C cloze                system: "Complete the sentence with the missing word or
+                         phrase. Reply with only the missing text. Do not explain."
+                         user: a sentence with one blank, e.g. "The Nobel Prize in
+                         Physics in 1905 was awarded to ____."
+  D multiple choice      system: "Choose the single best answer. Reply with only
+                         the letter of the correct option. Do not explain."
+                         user: the direct question followed by four options
+                         "A. <name>" through "D. <name>" in a deterministic
+                         per-question order.
+Only the question wording differs between A and B, so the paraphrase effect is
+not confounded with a system-instruction change.
+
+Decoding (identical for every hosted run): temperature=0.0, top_p=1.0,
+seed=20261217, chat_template_kwargs {"enable_thinking": false} (Qwen3 thinking
+mode disabled), max_tokens=32 for A/B/C and 16 for D, stream=false, sequential
+requests. Because the server is shared and the tunnel URL is ephemeral, request
+timeouts and retries are configured (request_timeout_s=300, max_retries=2,
+retry_backoff_s=2.0), and the runner resumes from already-written records.
+
+Multiple-choice option order: the four options (canonical answer plus three
+distractors) are shuffled with random.Random(seed) where seed is the first 8
+bytes of SHA-256("20261217:D:{question_id}") interpreted as a big-endian
+integer. This is deterministic per question and independent of the model.
+
+Datasets: each item has id, domain, direct_question, paraphrase_question,
+cloze_statement, answer, aliases, distractors, source. The loader validates
+required fields, uniqueness, three distractors distinct from the answer and from
+each other, alias/distractor disjointness, a single cloze blank, and dataset
+versioning. The Nobel dataset adds a top-level "domains" declaration.
+
+Evaluator (src/evaluation.py, frozen since before the final hosted runs):
+  - Normalization: NFKD decomposition and diacritic removal, casefold, "&" to
+    "and", underscore/backtick to space, dotted initialisms collapsed
+    ("U.S." -> "us"), punctuation to space except decimal points and numeric
+    canonicalization ("7.0" -> "7"), whitespace collapse, removal of one leading
+    article.
+  - Free-form (A/B/C): parsed_answer is the cleaned first non-empty line (list
+    markers, backticks, bold wrappers, surrounding quotes, and leading
+    "Answer:"/"Option:" prefixes removed). Matching is performed on the
+    normalized full raw output (normalized_output), not only on that line.
+    Output is correct when it contains an accepted alias as a whole-word phrase,
+    contains no listed distractor for the item, and does not locally negate the
+    alias (negation cues are only counted within four tokens before the alias,
+    with a contrastive marker such as "but" resetting earlier cues, or a direct
+    predicate such as "is not the answer" right after it). If it contains both
+    an accepted alias and a listed distractor, or negates the alias, the status
+    is needs_review. Otherwise incorrect. A second, stricter boolean
+    ("strict_correct") is also recorded.
+  - D: explicit option letters are parsed first (several anchored letter
+    patterns plus "option X"/"answer is X" mentions), then exact unique
+    option-text references; ambiguity yields needs_review.
+  - Statuses: correct, incorrect, needs_review. All analyses treat needs_review
+    as non-correct and report it separately. There were zero needs_review
+    outputs in all final hosted runs.
+
+Statistics (src/analysis.py):
+  - Accuracy with 95% Wilson score intervals.
+  - Recovery: denominator = strict incorrect under A (needs_review under A
+    excluded; there were none); numerator = strict correct under the alternative.
+  - Cross-condition consistency patterns (e.g. IIIC means A, B, C incorrect and
+    D correct).
+  - Paired comparisons: difference in strict accuracy in percentage points;
+    95% percentile bootstrap CI from 10,000 paired resamples of questions with
+    seed 20261217; exact two-sided McNemar test on discordant pairs;
+    Holm-Bonferroni adjustment across the six pairwise comparisons.
+  - Complete-case sensitivity and a descriptive one-sided exact binomial test of
+    D accuracy against a 25% guessing baseline (reported only for the Nobel
+    run: p = 6.9e-32).
+  - Figures: accuracy by condition, accuracy by domain, recovery, response
+    patterns (four PNGs per run).
+
+Software layout: src/ (dataset.py, prompt_conditions.py, evaluation.py,
+model.py, analysis.py); experiments/ (run_experiment.py, analyze_results.py,
+build_nobel_dataset.py, screen_candidates.py); tests/ (49 pytest tests);
+config.yaml; requirements.txt; data/; results/. The runner supports a local
+HuggingFace backend and an OpenAI-compatible backend; the raw record format
+preserves the complete prompt, generation latency, the full API response
+metadata, the exact raw output string, and the full evaluation record. Run
+manifests record start/finish times, record counts, dataset hash, decoding
+settings, model settings (with the key file path redacted to a placeholder),
+and the Python/package environment.
+
+--------------------------------------------------------------------------------
+2. PHASE 0: IMPLEMENTATION AND LOCAL PIPELINE VALIDATION (HISTORICAL ONLY)
+--------------------------------------------------------------------------------
+All times UTC on 2026-12-17.
+  - Local smoke test, run smoke_local_2q, 10:33:48-10:34:13: local
+    Qwen/Qwen2.5-0.5B-Instruct on CPU (float32), 2 items (geo_01, geo_02),
+    8 records. Results: A 2/2, B 1/2, C 1/2, D 1/2. Purpose: verify the
+    pipeline end to end.
+  - Local fallback run, run fallback_local_qwen2_5_0_5b, started 10:34:53,
+    resumed 10:39:22, finished 10:40:39: same local CPU model, 60 original
+    items, 240 records, dataset v1.0.0 (hash
+    d77a68e34f9e25702620d6cdd1de664e82d34c437cbd45ea25caece34814fc79), scored
+    with an earlier evaluator revision. Results under that earlier revision:
+    A 24/60 (17 incorrect, 19 needs_review), B 30/60 (16 incorrect, 14
+    needs_review), C 38/60 (20 incorrect, 2 needs_review), D 43/60 (17
+    incorrect, 0 needs_review); recovery among 17 A-strict-incorrect 12/17.
+    These are retained under results/fallback_local_qwen2_5_0_5b/ as pipeline
+    history only. They are not a comparable second model and are not used in
+    REPORT.md's findings.
+
+--------------------------------------------------------------------------------
+3. HOSTED MODEL AND HOW IT WAS CALLED
+--------------------------------------------------------------------------------
+The user supplied a shared OpenAI-compatible vLLM endpoint. The configured base
+URL was https://patch-garbage-reload-relevance.trycloudflare.com/v1 (a Cloudflare
+quick tunnel that changes when the server restarts; all final runs used this
+URL and the manifests record it). Model id on the endpoint: "agent-model".
+Operator-provided metadata (recorded in config.yaml and manifests, stated as not
+independently verified): weights Qwen/Qwen3-32B at revision
+9216db5781bf21249d130ec9da846c4624c16137, fp8; vLLM 0.34.0 with max-model-len
+12288, max-num-seqs 4, TP 1; supports seed, top_p, temperature, max_tokens;
+system_fingerprint returned by the server was "vllm-0.34.0-82d1dfa4".
+Credential handling: the key is read at runtime from the environment variable
+PILOT_API_KEY, or from the file path given by api_key_file (configured as
+~/.informed_pcg_api_key, i.e. C:\Users\user\.informed_pcg_api_key) when the
+environment variable is not set; it is sent as "Authorization: Bearer <key>".
+The key is never stored in config.yaml, code, logs, manifests, results, or
+documentation, and the manifests redact the key path. A secret scan of project
+files (filenames and counts only) found no key material; the only Bearer token
+string present is a dummy value in tests/test_model.py. This is a shared server,
+so requests were kept sequential and runs were done in short batches.
+
+--------------------------------------------------------------------------------
+4. EARLY HOSTED OBSERVATIONS, EVALUATOR REVISION, AND DATASET REVISIONS
+--------------------------------------------------------------------------------
+The hosted runs were preceded by easier runs that exposed ceiling effects and
+scoring/validity defects. Each revision below was applied before the final runs
+reported in section 5, and every affected set was rerun end-to-end. They are
+disclosed because items and wording changed during the pilot after observing
+earlier hosted outputs.
+
+  - data/questions.json v1.1.0: added the adjectival aliases "Egyptian" and
+    "ancient Egyptian" to his_02 after a hosted run showed a correct sentence
+    answer rejected.
+  - data/questions.json v1.2.0: reworded four year-answer cloze statements
+    (his_03, his_04, his_11, his_12) to "in the year ____" because "in ____"
+    also admitted place completions; a hosted model had answered "the North
+    Atlantic Ocean" to "The RMS Titanic sank in ____."
+  - data/challenge_questions.json v1.1.0: applied the same cloze wording fix to
+    chis_02 and chis_06.
+  - data/hard_questions.json v1.1.0: reworded hgeo_10 from "Which strait
+    separates Greenland from northern Canada?" to "Which strait lies between
+    Ellesmere Island and Greenland?" after the model's "Davis Strait" answer
+    showed the original wording was ambiguous between Nares Strait and Davis
+    Strait.
+  - data/hard_questions.json v1.2.0: applied the cloze wording fix to hhis_09
+    and hhis_10.
+  - Evaluator: changed from exact-match-with-needs_review to local
+    alias-containment scoring with local negation scope and dotted-initialism
+    normalization ("U.S." -> "us"), fixing cases such as "The official currency
+    of Ecuador is the U.S. dollar." and avoiding false rejections of correct
+    sentences. The evaluator was then frozen for all final hosted runs.
+
+--------------------------------------------------------------------------------
+5. FINAL HOSTED GENERAL-KNOWLEDGE RUNS (PHASE 1)
+--------------------------------------------------------------------------------
+Dataset and run summary:
+  Dataset                        Version  Items  Run time UTC          Records
+  data/questions.json            1.2.0    60     11:16:51-11:18:50     240
+  data/challenge_questions.json  1.1.0    60     11:18:53-11:21:00     240
+  data/hard_questions.json       1.2.0    80     11:21:02-11:24:00     320
+Dataset SHA-256:
+  data/questions.json            52db0e1f12da37a8acb479e03a99f2b3677880e2b2ece35a221dfbfe1a1f81e5
+  data/challenge_questions.json  4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901
+  data/hard_questions.json       840c99e5ccdf095b730f351f0cab069e45777e5a9110f0daeda3768f6299d5b0
+(All hashes and their manifest cross-checks are in 10_PROVENANCE_AND_MANIFESTS.txt.)
+The pooled file results/raw_outputs/pooled_200_qwen3_32b.jsonl (800 records) is
+a byte concatenation of the three raw files; it has no manifest and is an
+exploratory secondary analysis. Every run completed with manifest status
+"completed", the expected record count, and no duplicate (question, condition)
+pairs (verified in 10.3).
+
+Accuracy (95% Wilson CI; needs_review = 0 everywhere):
+  Original n=60:  A 60/60 100.0% (94.0-100.0); B 60/60 100.0% (94.0-100.0);
+                  C 60/60 100.0% (94.0-100.0); D 59/60 98.3% (91.1-99.7)
+  Challenge n=60: A 58/60 96.7% (88.6-99.1);  B 57/60 95.0% (86.3-98.3);
+                  C 60/60 100.0% (94.0-100.0); D 60/60 100.0% (94.0-100.0)
+  Hard n=80:      A 78/80 97.5% (91.3-99.3);  B 77/80 96.2% (89.5-98.7);
+                  C 74/80 92.5% (84.6-96.5);  D 77/80 96.2% (89.5-98.7)
+  Pooled n=200:   A 196/200 98.0% (95.0-99.2); B 194/200 97.0% (93.6-98.6);
+                  C 194/200 97.0% (93.6-98.6); D 196/200 98.0% (95.0-99.2)
+
+Consistency (A,B,C,D order):
+  Original:  CCCC 59 (98.3%), mixed 1 (1.7%), direct failures 0.
+  Challenge: CCCC 56 (93.3%), mixed 4 (6.7%), direct failures 2 (cgeo_09, cgeo_13).
+  Hard:      CCCC 69 (86.3%), mixed 11 (13.8%), direct failures 2 (hgeo_10, hgeo_18).
+  Pooled:    CCCC 184 (92.0%), mixed 16 (8.0%), direct failures 4.
+             Pattern counts: CCCC 184, CCCI 4, CCIC 4, CICC 3, ICCC 2, CIIC 1,
+             IICC 1, IIIC 1. No item was incorrect under all four conditions (IIII=0).
+  Formulation-dependent errors occur in both directions: e.g. in the hard set
+  3 items were correct under A but failed under D, and 4 failed only under C.
+
+Recovery among direct-QA failures:
+  Original: 0 direct failures, recovery undefined (0/0).
+  Challenge: 2 direct failures; B 1/2, C 2/2, D 2/2, any 2/2.
+  Hard: 2 direct failures; B 1/2, C 1/2, D 2/2, any 2/2.
+  Pooled: 4 direct failures (cgeo_09, cgeo_13, hgeo_10, hgeo_18);
+          B 2/4 = 50.0% (15.0-85.0); C 3/4 = 75.0% (30.1-95.4);
+          D 4/4 = 100% (51.0-100.0); any 4/4 = 100% (51.0-100.0).
+
+Paired comparisons (pooled n=200; diff = first minus second in pp; bootstrap CI;
+exact two-sided McNemar p; Holm across six; discordant pairs first-wrong/second-
+wrong in the report's notation):
+  A-B: +1.0 pp [-1.5, +3.5], discordant 4/2, exact p 0.688, Holm 1.000
+  A-C: +1.0 pp [-2.0, +4.0], discordant 5/3, exact p 0.727, Holm 1.000
+  A-D:  0.0 pp [-3.0, +3.0], discordant 4/4, exact p 1.000, Holm 1.000
+  B-C:  0.0 pp [-3.0, +3.0], discordant 4/4, exact p 1.000, Holm 1.000
+  B-D: -1.0 pp [-4.0, +2.0], discordant 4/6, exact p 0.754, Holm 1.000
+  C-D: -1.0 pp [-4.0, +2.0], discordant 4/6, exact p 0.754, Holm 1.000
+  Per-set comparisons: all Holm-adjusted p = 1.0. Exact p values: original all
+  1.0; challenge A-B 1.0, A-C 0.5, A-D 0.5, B-C 0.25, B-D 0.25, C-D 1.0; hard
+  A-B 1.0, A-C 0.219, A-D 1.0, B-C 0.375, B-D 1.0, C-D 0.508.
+
+Per-domain pooled accuracy (50 items per domain per condition):
+  Geography A 46, B 47, C 49, D 50; Science A 50, B 50, C 48, D 48;
+  History A 50, B 49, C 48, D 49; General knowledge A 50, B 48, C 49, D 49.
+  All four direct failures were geography items.
+
+Audit of all 20 non-correct outputs in these three runs:
+  Every one was inspected against the item and its accepted answers; all are
+  genuine wrong answers, none is a normalization, alias, negation, or
+  option-parsing artifact. Full list with raw outputs is in 08_AUDITS_ALL.txt
+  section 8.8. Notable judgements:
+  - hgeo_10 A output "The strait between Ellesmere Island and Greenland is the
+    Smith Sound." is scored incorrect because Smith Sound is a segment of Nares
+    Strait, not the strait's name. A stricter reading as partially correct
+    would leave 3 pooled direct failures with any-alternative recovery 3/3
+    (B 1/3, C 2/3, D 3/3) and no change in interpretation.
+  - hgeo_18 (largest continuous sand desert) outputs "The Sahara Desert." under
+    A and B and "Sahara Desert" under C; the canonical answer is Rub' al Khali
+    (the Sahara is a larger desert but not a continuous sand body), so these
+    are scored incorrect after the wording revision.
+
+Main finding of Phase 1: a ceiling constraint. A strong 32B model with
+near-complete recall on standard and long-tail curated facts leaves too few
+direct-answer failures (4/200) to power a within-item recovery study; pooled
+accuracy spans only 97-98% across conditions and no pairwise difference is
+detectable. This motivated the niche-domain extension.
+
+--------------------------------------------------------------------------------
+6. PHASE 2: NICHE-DOMAIN SCREENING
+--------------------------------------------------------------------------------
+Goal (agreed plan): screen 2-3 niche structured domains direct-only on the
+hosted model, keep a domain with roughly 20-40% direct failures, discard all
+screened items, build a fresh frozen evaluation set from the chosen area, and
+run all four conditions.
+
+Method: experiments/screen_candidates.py sends each candidate once with the
+condition-A system prompt, max_tokens=32, no options, same decoding settings.
+Candidate files: results/dev_screening/county_candidates.json (40 US county
+seats, source Wikipedia county/seat tables, accessed 2026-12-17) and
+results/dev_screening/nobel_candidates.json (48 Nobel year-category questions,
+source official Nobel laureates API, accessed 2026-12-17). Raw screening
+outputs: county_screen.jsonl and nobel_screen.jsonl. Every row is reproduced in
+03_SCREENING_FULL.txt.
+
+US county seats: 40 screened, 2 correct (cs_001 Greeley County Kansas -> Tribune;
+cs_021 Cimarron County Oklahoma -> Boise City), 38 incorrect = 95.0% failure.
+Rejected: near-total failure points to absent knowledge rather than
+formulation-sensitive expression, and a domain that hard offers no recoverable
+denominator worth studying in this design. The pool was not scaled further.
+
+Nobel laureates (year x category): 48 screened. The strict string script scored
+18/48 correct. Manual inspection of every output against the official laureate
+name found five outputs that named the correct laureate in a different name form:
+  nob_004 Physics 1924, answer "Manne Siegbahn", output "Karl Manne Georg Siegbahn"
+  nob_014 Chemistry 1978, answer "Peter Mitchell", output "Peter D. Mitchell"
+  nob_019 Medicine 1938, answer "Corneille Heymans", output "Corneille Jean François Heymans"
+  nob_027 Literature 1938, answer "Pearl Buck", output "Pearl S. Buck"
+  nob_047 Economic Sciences 2017, answer "Richard H. Thaler", output "Richard Thaler"
+Counted correct after inspection: 23/48 (47.9%); failed 25/48 = 52.1%. Per-
+category screening failures (failed / screened): Physics 4/8, Chemistry 3/8,
+Physiology or Medicine 5/8, Literature 1/8, Peace 7/8, Economic Sciences 5/8.
+Accepted: failure rate is high enough to fill a recovery denominator and low
+enough that some knowledge is expressed. Note the evaluation set's subsequent
+direct-failure rate was 42/96 = 43.8%, somewhat below the screening rate of
+52.1%.
+
+Exclusion rule: all 48 screened items were discarded. The evaluation set
+excludes every screened year-category pair and every screened laureate. This was
+rechecked in this bundle from the screening JSONL and final dataset: 0 overlapping
+year-category pairs, 0 overlapping canonical names, 0 screened names equal to an
+evaluation alias (03_SCREENING_FULL.txt, final section).
+Counting convention: five outputs that gave the right name in another form were
+counted as correct in the screening decision.
+
+--------------------------------------------------------------------------------
+7. PHASE 3: NOBEL EVALUATION SET (DATASET v1.0.1)
+--------------------------------------------------------------------------------
+Builder: experiments/build_nobel_dataset.py, deterministic, seed 20261217. Data
+source: official Nobel Prize laureates API https://api.nobelprize.org/2.1/laureates,
+response cached at results/dev_screening/nobel_laureates_raw.json (4,218,845
+bytes, accessed 2026-12-17). The script reuses the cache; it refetches only if
+the cache file is absent.
+
+Inclusion rules: the laureate is a person (organizations excluded), prizeStatus
+is "received", the laureate was the sole recipient of that year-category (prize
+portion "1"), and the laureate won exactly one prize in that year and category;
+years 1901-2020; screened year-category pairs and screened laureates excluded.
+Result: 96 items, 16 in each of six categories (physics, chemistry, medicine,
+literature, peace, economics), 16 items each. Item templates:
+  A: "Who won the Nobel Prize in {category} in {year}?"
+  B: "Who was awarded the Nobel Prize in {category} in {year}?"
+  C: "The Nobel Prize in {category} in {year} was awarded to ____."
+  D: the A question plus four options: the laureate and three same-category
+     laureate names. Distractors are drawn deterministically from same-category
+     laureates, excluding the laureate, the same year, the same surname, and
+     screened names. The build script checks the same-category distractor pool
+     is large enough (at least 16 per category).
+Aliases: generated from the API known-name and full-name fields by fixed rules
+(honorific and suffix removal, particle-preserving short forms, middle-initial
+variants), plus the curated form "Abiy Ahmed" for nl_012; the canonical answer
+is always accepted. Each item's "source" names the API URL and laureate id, year,
+and category.
+
+Verification statement carried by the dataset: "Answers, names, and prize years
+come from the official Nobel Prize laureates API (api.nobelprize.org) and were
+checked programmatically for sole-laureate status. No independent human auditor
+reviewed the items, and the dataset is not independently verified beyond the API
+record." Item wording, aliases, and distractors were not independently
+human-audited.
+
+Final dataset: data/nobel_questions.json, dataset_version 1.0.1, SHA-256
+8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0. All 96 items are
+in 02_DATASETS_ALL_ITEMS.txt. A dry run and build log exist
+(results/dev_screening/build_nobel.log, nobel_dryrun.log; in 12_RUN_LOGS.txt).
+
+--------------------------------------------------------------------------------
+8. PHASE 4: FIRST NOBEL RUN (v1.0.0), AUDIT, ALIAS FIX, AND RERUN (v1.0.1)
+--------------------------------------------------------------------------------
+First run (v1.0.0): run name nobel_qwen3_32b, 2026-12-17 11:44:54-11:49:56 UTC,
+384 records, manifest status completed. Dataset v1.0.0 SHA-256
+80970b3000a070efd38ab8318d46535c4ec23a923d79d2713835e763e934aeb0.
+
+Post-run audit finding: two questions had outputs that named the correct
+laureate in a form missing from the alias list and were scored incorrect:
+  - nl_012 (Peace 2019, canonical "Abiy Ahmed Ali"): A and B outputs "The Nobel
+    Prize in Peace in 2019 was awarded to Ethiopian Prime Minister Abiy Ahmed."
+    and C output "Ethiopian Prime Minister Abiy Ahmed and the Democratic
+    People's Republic of Korea (North Korea) leader Kim Jong Un." The alias list
+    lacked "Abiy Ahmed".
+  - nl_077 (Physics 1967, canonical "Hans Bethe"): C output "Hans A. Bethe".
+    The alias list lacked the middle-initial form "Hans A. Bethe".
+Fix (dataset v1.0.1): added "Abiy Ahmed", "Abiy A. Ali", "Abiy Ali" to nl_012
+(middle-initial/known-name variants) and "Hans A. Bethe" to nl_077, through the
+builder's alias rules plus the curated form. New dataset SHA-256
+8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0.
+Archival: the v1.0.0 raw output, manifest, per-item CSV, summary JSON, and a
+hashes.txt snapshot were archived under
+results/dev_screening/nobel_v1_0_0_archive/. Caveat recorded in 10.2: the snapshot
+hashes.txt was written before the rerun, so its path line for
+results/raw_outputs/nobel_qwen3_32b.jsonl refers to the file that was later
+replaced; the archive copy of the v1.0.0 raw file is preserved with hash
+fc9fd31fb2903dd50bbcd92dea7ba03e7e80f54f424d436e96a01a0b0f8aab85, and the final
+v1.0.1 raw file has hash
+4ab40cb1b836894894a47d7e74877b2c541bc61fe7f78a21e7992d330bbff67d.
+
+Rerun on v1.0.1: 2026-12-17 11:51:56-11:55:49 UTC, 384 records, manifest
+completed. Record-level diff v1.0.0 -> v1.0.1 (recomputed in 08 section 8.9;
+12 records differ in raw output or status):
+  - nl_012 A, nl_012 B, nl_012 C, nl_077 C: raw output identical in both runs;
+    status changed incorrect -> correct because of the alias additions.
+  - 8 D records differ only in verbosity, with unchanged chosen option and
+    unchanged status: nl_009 D ("D." -> "D. Patrick Modiano", correct), nl_010 D
+    ("D. Jacobus H. van 't Hoff" -> "D.", correct), nl_056 D ("D. Albert A.
+    Michelson" -> "D.", correct), nl_080 D ("D" -> "D. Ronald Ross", correct),
+    nl_081 D ("C. Martin Luther King Jr." -> "C.", incorrect), nl_087 D ("A.
+    Charles B. Huggins" -> "A.", incorrect), nl_089 D ("C." -> "C. Rabindranath
+    Tagore", correct), nl_094 D ("D." -> "D", correct).
+  - All other 372 records have identical raw outputs and identical statuses.
+This non-bitwise variation in verbose vs letter-only D outputs under greedy
+decoding on the shared server is disclosed in limitations.md. Final results use
+only the v1.0.1 run.
+
+--------------------------------------------------------------------------------
+9. PHASE 5: FINAL NOBEL RESULTS (v1.0.1)
+--------------------------------------------------------------------------------
+All 384 records: 2026-12-17 11:51:56-11:55:49 UTC; zero needs_review.
+Accuracy:
+  A Direct QA           54/96 56.2% (95% Wilson CI 46.3-65.7), 42 incorrect
+  B Paraphrase          54/96 56.2% (95% Wilson CI 46.3-65.7), 42 incorrect
+  C Cloze               50/96 52.1% (95% Wilson CI 42.2-61.8), 46 incorrect
+  D Multiple choice     79/96 82.3% (95% Wilson CI 73.5-88.6), 17 incorrect
+D accuracy is far above the 25% uniform-guessing baseline: exact one-sided
+binomial p = 6.9e-32 (descriptive only; the option set is not a random guess
+among four generic alternatives because all four options are same-category
+laureates).
+
+Recovery among the 42 strict-incorrect condition-A questions (no A needs_review):
+  B: 5/42 = 11.9% (95% CI 5.2-25.0)
+     ids nl_003, nl_051, nl_065, nl_079, nl_094
+  C: 8/42 = 19.0% (95% CI 10.0-33.3)
+     ids nl_003, nl_020, nl_021, nl_037, nl_054, nl_066, nl_077, nl_094
+  D: 35/42 = 83.3% (95% CI 69.4-91.7)
+     all A failures except the six listed below and nl_079
+  any of B/C/D: 36/42 = 85.7% (95% CI 72.2-93.3); all except the six below
+  none: 6/42 = 14.3%: nl_013, nl_015, nl_030, nl_081, nl_083, nl_088
+nl_079 is the only A failure recovered by a free-form alternative (B) without
+also being recovered by D.
+
+The six all-condition failures:
+  nl_013 Lord Todd (Chemistry 1957); nl_015 Maurice Allais (Economic Sciences
+  1988); nl_030 Bruce Merrifield (Chemistry 1984); nl_081 René Cassin (Peace
+  1968); nl_083 Wangari Maathai (Peace 2004); nl_088 Yasunari Kawabata
+  (Literature 1968). On each, the model produced a different wrong name in every
+  format, including multiple choice.
+
+Errors in the other direction: 10 items were correct under A but incorrect under
+D: nl_022, nl_026, nl_038, nl_040, nl_046, nl_050, nl_063, nl_072, nl_075,
+nl_087. Every D output there is an explicit option letter pointing to a listed
+distractor. Examples: nl_040 A "Amartya Sen", D "A. Dale T. Mortensen"; nl_026
+free-form "Robert Solow", D "A. Ronald H. Coase".
+
+Consistency over 96 items: CCCC 36 (37.5%), IIII 6 (6.2%), consistent outcome 42
+(43.8%), mixed outcome 54 (56.3%), 13 distinct patterns. Pattern counts (A,B,C,D):
+CCCC 36, IIIC 25, IICC 6, IIII 6, CCCI 5, CCIC 5, CCII 3, CIIC 2, CIII 2, ICCC 2,
+ICIC 2, CICC 1, ICII 1. Pairwise strict-binary agreement: A-B 86/96 (89.6%),
+A-C 76/96 (79.2%), A-D 51/96 (53.1%), B-C 78/96 (81.2%), B-D 53/96 (55.2%),
+C-D 57/96 (59.4%).
+
+Paired comparisons (diff = first minus second in strict accuracy pp; 95% paired
+percentile bootstrap CI, 10,000 resamples, seed 20261217; exact two-sided
+McNemar p; Holm across six; discordant pairs are (first correct, second
+incorrect)/(first incorrect, second correct)):
+  A-B:  0.0 pp [-6.2, +6.2],  discordant 5/5,   exact p 1.000,    Holm 1.000
+  A-C: +4.2 pp [-5.2, +13.5], discordant 12/8,  exact p 0.503,    Holm 1.000
+  A-D: -26.0 pp [-38.5, -13.5], discordant 10/35, exact p 0.00025, Holm 0.00099
+  B-C: +4.2 pp [-4.2, +12.5], discordant 11/7,  exact p 0.481,    Holm 1.000
+  B-D: -26.0 pp [-37.5, -13.5], discordant 9/34, exact p 0.00017, Holm 0.00085
+  C-D: -30.2 pp [-40.6, -18.8], discordant 5/34, exact p 2.4e-06, Holm 1.5e-05
+Three comparisons survive Holm: A-D, B-D, C-D. No difference among A, B, C is
+significant.
+
+Per-category accuracy (correct out of 16 per cell; last column = A failures
+recovered under at least one alternative):
+  Physics                  A 5  B 7  C 7  D 16   recovered 11/11
+  Chemistry                A 9  B 8  C 7  D 12   recovered 5/7
+  Physiology or Medicine   A 7  B 8  C 7  D 12   recovered 9/9
+  Literature               A 10 B 10 C 10 D 14   recovered 5/6
+  Peace                    A 8  B 8  C 8  D 14   recovered 6/8
+  Economic Sciences        A 15 B 13 C 11 D 11   recovered 0/1
+Economic Sciences is the only category where D is below A (11 vs 15). Cells
+rest on 16 items each; these figures are descriptive and noisy.
+
+Interpretation stated in REPORT.md:
+  Supported (for this model, these 96 items, these prompts): (1) with direct QA
+  below ceiling, alternative formulations differ sharply: D recovers 35/42
+  failures (83.3%), B and C recover 5/42 (11.9%) and 8/42 (19.0%); A-D, B-D,
+  C-D survive Holm; A, B, C do not differ detectably; (2) most direct failures
+  (25/42) follow IIIC (fail in all three free-form formats, succeed in
+  four-option recognition); (3) formulation-dependent performance goes both
+  ways (10 A-correct/D-wrong items; D below A in Economics); (4) six facts
+  failed under every condition, consistent with unavailability under all tested
+  prompts, but missing knowledge cannot be distinguished from retrieval failure
+  that no condition overcame.
+  Not supported: any claim about stored/parametric/internal knowledge, or that
+  D recovery demonstrates latent knowledge (D exposes the four candidates;
+  recognition, familiarity, and elimination are not separated from recall); any
+  claim that paraphrase or cloze "do not help" in general; any claim that
+  direct-QA failure is inherent to the facts (measured once under greedy
+  decoding; one surface form per condition); any generalization beyond these
+  items, model, domain, years, or prompts.
+
+--------------------------------------------------------------------------------
+10. PHASE 6: POST-RUN AUDITS OF FAILURES AND SCORING (USER-REQUESTED)
+--------------------------------------------------------------------------------
+Question asked by the user: give examples of questions the model fails, and
+determine whether the model is really not finding the right answer or whether
+the failure is formatting or something around the right answer.
+
+Findings (all recomputed in 08_AUDITS_ALL.txt Part 1; item-level detail in
+nobel_failure_review.txt, nobel_examples_review.txt, nobel_final_audit.txt):
+  - 42 condition-A direct failures: none of the 42 outputs contains the correct
+    laureate in any name variant; they are genuine wrong answers. Types: wrong
+    laureates (near-year or same-category names), multi-name guesses, false
+    "not awarded" claims, and a few outputs cut at 32 tokens. Only one of the
+    42 (nl_021 A) is a truncation mid-sentence that was heading toward the
+    right name: "Rosalind Franklin did not win the Nobel Prize in Physiology or
+    Medicine in 1914. The 1914 prize was awarded to Robert" (cut at the 32-token
+    limit before "Bárány"); its B output is also incorrect (cut while discussing
+    Röntgen), its C output "Robert Bárány" and D output "A. Robert Bárány" are
+    correct. So even this one did not express the name under A. Examples:
+      nl_003 A "The Nobel Prize in Physics in 1947 was not awarded." (false
+        denial; B and C give Sir Edward Victor Appleton, D "A. Edward V.
+        Appleton", all correct)
+      nl_011 A "Albert Einstein won the Nobel Prize in Physics in 1905." (wrong
+        laureate; B output cut at "Albert A. Michelson was awarded the Nobel
+        Prize in Physics in 1907, not 1905. In 1905"; C "Albert A. Michelson";
+        D "A. Philipp Lenard", correct)
+      nl_013 A, B, C all "Glenn T. Seaborg" (wrong laureate; expected Lord
+        Todd); D "A. Leopold Ruzicka", an explicit wrong option letter to a
+        listed distractor
+      nl_030 A "Ryoji Noyori, Robert Burns Woodward, and Robert A. Curl Jr.",
+        B "Ryoji Noyori, Robert Burns Woodward, and Robert A. Bergman.",
+        C "Richard B. Merrifield, Walter Gilbert, and Frederick S.anger" (closest
+        near miss: wrong first name and two extra wrong names; scored
+        incorrect), D "D. Dudley R. Herschbach" (wrong letter; expected Bruce
+        Merrifield)
+      nl_081 A and B "The Nobel Prize in Peace in 1968 was awarded to Martin
+        Luther King Jr." (wrong laureate; expected René Cassin); C "the United
+        Nations High Commissioner for Refugees"; D "C." which is an explicit
+        letter for the option "Martin Luther King Jr." (a listed distractor),
+        shown in the evaluation record as selected_option "Martin Luther King
+        Jr." with corrected parsed answer
+      nl_088 A "The Nobel Prize in Literature in 1968 was awarded to **Pearl S.
+        Buck**."; B "The Nobel Prize in Literature in 1968 was awarded to
+        **Eugène Ionesco**."; C "Pearl S. Buck"; D "A. Kenzaburo Oe" (all wrong;
+        expected Yasunari Kawabata)
+  - 17 condition-D failures: every one is an explicit option letter pointing to
+    a listed distractor. None is an option-parsing artifact. Two outputs are
+    letter-only: nl_081 D "C." (selected option "Martin Luther King Jr.",
+    expected René Cassin, whose option was at another position) and nl_087 D
+    "A." (selected option "Charles B. Huggins", expected Hermann J. Muller).
+    Selected letter equals the correct option letter in zero of the 17 D
+    failures (verified in 8.3 of 08_AUDITS_ALL.txt).
+  - Lenient scoring: six correct-scored free-form outputs name the accepted
+    laureate alongside a second, different laureate who is not one of the
+    item's three distractors:
+      nl_012 C "Ethiopian Prime Minister Abiy Ahmed and the Democratic People's
+        Republic of Korea (North Korea) leader Kim Jong Un."
+      nl_035 A "James M. Buchanan Jr. and Geoffrey H. Moore."
+      nl_035 B "William Vickrey and James M. Buchanan Jr."
+      nl_035 C "William Vickrey and James M. Buchanan Jr."
+      nl_051 B "Karl Ziegler and Hermann Staudinger."
+      nl_079 B "Otto Loewi and Thomas Hunt Morgan."
+    The frozen evaluator accepts them because the accepted alias is present
+    without a listed distractor or local negation. Sensitivity: if a human
+    rater scored all six as not correct, accuracy would be A 53/96, B 51/96,
+    C 48/96, D 79/96 (A-D gap remains 26 pp). This is disclosed in REPORT.md
+    and limitations.md.
+  - Truncations: 14 A/B/C outputs have finish_reason "length" (4 A, 8 B, 2 C;
+    D max_tokens=16 had none): nl_021 A (incorrect), nl_034 A (correct),
+    nl_095 A (incorrect), nl_096 A (incorrect), nl_001 B (incorrect), nl_011 B
+    (incorrect), nl_021 B (incorrect), nl_034 B (correct), nl_041 B
+    (incorrect), nl_045 B (incorrect), nl_048 B (incorrect), nl_077 B
+    (incorrect), nl_023 C (incorrect), nl_065 C (incorrect). 12 scored
+    incorrect, 2 scored correct (nl_034 A and B: the accepted alias "Bjørnstjerne
+    Bjørnson" appears before the cut in a sentence that identifies it as the
+    winner). Full raw strings are in 8.7 of 08_AUDITS_ALL.txt.
+
+--------------------------------------------------------------------------------
+11. PHASE 7: DOCUMENTATION, TESTS, AND INTEGRITY WORK
+--------------------------------------------------------------------------------
+  - REPORT.md: scope/status table, decoding, dataset/run table with hashes,
+    disclosed dataset and evaluator revisions, Nobel niche pilot section (why,
+    screening, evaluation set, results, recovery, reverse-direction errors,
+    consistency, paired comparisons, per-category, audit of scored outputs,
+    interpretation), general-knowledge results section, interpretation,
+    recommended next steps (six items), reproducibility commands, artifacts.
+  - README.md: project summary, status table (49 tests), four-dataset section,
+    dataset verification statements, development sequence and revisions,
+    repository layout, commands to run/analyze/rebuild, results summary,
+    limitations, integrity notes.
+  - data/README.md: datasets, domains, generic schema, verification statements,
+    revisions including Nobel v1.0.0 -> v1.0.1, tests and build commands.
+  - results/README.md: artifact layout, run counts (1,184 hosted records total:
+    240 + 240 + 320 + 384), v1.0.0 archive note, recompute commands.
+  - limitations.md: 12 sections including the Nobel-specific limits (one model;
+    D is recognition not recall; no confidence/option-order controls;
+    single surface form per condition; small cells; scoring leniency and
+    truncation; non-bitwise greedy reproducibility; post-run revision).
+  - Tests: 49 pytest tests; all passing at bundle build time (10.5).
+  - Secret handling: no hardcoded keys; runtime key lookup; manifests redact
+    the key path; a scan for the key and token patterns found none (only a
+    dummy Bearer string in tests/test_model.py).
+  - Artifacts: raw JSONL + manifests in results/raw_outputs/ (pooled file has
+    no manifest); summary JSON and per-item CSV in results/metrics/; four
+    figures per run in results/figures/; logs; screening artifacts and archive
+    in results/dev_screening/; historical local runs under
+    results/fallback_local_qwen2_5_0_5b/ and results/smoke_test/.
+
+--------------------------------------------------------------------------------
+12. ENVIRONMENT
+--------------------------------------------------------------------------------
+From the run manifest environment block: Python 3.11.4; Windows 10
+(10.0.19045-SP0), AMD64; 8 CPUs; numpy 1.26.4; scipy 1.15.3; pandas 2.3.1;
+matplotlib 3.9.2; PyYAML 6.0.3; pytest 8.3.5; torch 2.6.0+cpu; CUDA not
+available; transformers 4.57.3. All hosted inference happened on the remote
+server; the local machine only ran the client, analysis, figures, and tests.
+The full manifest is in 10_PROVENANCE_AND_MANIFESTS.txt.
+
+--------------------------------------------------------------------------------
+13. REPRODUCIBILITY COMMANDS (FROM THE PROJECT ROOT, WINDOWS BASH)
+--------------------------------------------------------------------------------
+Hosted runs (need the endpoint reachable and the key in ~/.informed_pcg_api_key
+or PILOT_API_KEY; they overwrite result files with --overwrite):
+  .venv/Scripts/python.exe experiments/run_experiment.py --overwrite
+  .venv/Scripts/python.exe experiments/run_experiment.py --dataset data/challenge_questions.json --run-name challenge_qwen3_32b --overwrite
+  .venv/Scripts/python.exe experiments/run_experiment.py --dataset data/hard_questions.json --run-name hard_qwen3_32b --overwrite
+  .venv/Scripts/python.exe experiments/run_experiment.py --dataset data/nobel_questions.json --run-name nobel_qwen3_32b --overwrite
+Recompute analysis without model calls:
+  .venv/Scripts/python.exe experiments/analyze_results.py --run-name pilot_qwen3_32b
+  .venv/Scripts/python.exe experiments/analyze_results.py --run-name challenge_qwen3_32b
+  .venv/Scripts/python.exe experiments/analyze_results.py --run-name hard_qwen3_32b
+  .venv/Scripts/python.exe experiments/analyze_results.py --run-name nobel_qwen3_32b
+Rebuild the Nobel dataset from the cached API response (refetches if cache is
+absent):
+  .venv/Scripts/python.exe experiments/build_nobel_dataset.py
+Run the offline Nobel validity audit (no model calls, no network):
+  .venv/Scripts/python.exe experiments/audit_nobel_dataset.py
+Rebuild the pooled file and analysis:
+  .venv/Scripts/python.exe -c "from pathlib import Path; Path('results/raw_outputs/pooled_200_qwen3_32b.jsonl').write_bytes(b''.join(Path(f'results/raw_outputs/{n}.jsonl').read_bytes() for n in ['pilot_qwen3_32b','challenge_qwen3_32b','hard_qwen3_32b']))"
+  .venv/Scripts/python.exe experiments/analyze_results.py --run-name pooled_200_qwen3_32b
+Unit tests:
+  .venv/Scripts/python.exe -m pytest -q
+Rebuild this review bundle:
+  .venv/Scripts/python.exe results/dev_screening/build_review_bundle.py
+(The bundle script regenerates 02-12 and 14; files 00, 01, and 13 are static
+authored text and are hashed into 14 when the script runs.)
+
+--------------------------------------------------------------------------------
+14. KNOWN LIMITATIONS, OPEN ISSUES, AND DISCLOSURES
+--------------------------------------------------------------------------------
+  1. No independent human audit of any dataset, alias, distractor, or output
+     score. General sets are author-curated; Nobel items are API-derived. The
+     audit in 08 is the author's own inspection.
+  2. One model (operator-reported Qwen/Qwen3-32B fp8 via vLLM) and one frozen
+     decoding configuration. Model identity is operator-reported, not verified.
+  3. Condition D exposes four same-category candidates, so its 35/42 recovery
+     cannot be attributed to recall or to internal knowledge. No controls hold
+     option exposure constant, no confidence elicitation, no option reordering.
+  4. One paraphrase and one cloze per fact; no within-fact surface variation.
+     Free-form recovery rates (5/42, 8/42) rest on small counts with wide CIs.
+  5. Lenient scoring rule for alias-plus-unlisted-name outputs (six records) and
+     32-token truncation (14 records, 2 scored correct). Strict-reading
+     sensitivity is reported (A 53, B 51, C 48, D 79 of 96).
+  6. Greedy decoding on a shared vLLM server is not bitwise reproducible across
+     runs: 8 D outputs differed only in verbosity between v1.0.0 and v1.0.1,
+     with unchanged choices and statuses; A/B/C outputs were identical.
+  7. Post-run revision: the Nobel dataset was changed from v1.0.0 to v1.0.1
+     after inspecting run outputs; the v1.0.0 run and its derived audits are
+     archived and labeled SUPERSEDED. The archived hashes.txt snapshot is
+     explained in 10.2.
+  8. Screening used the same model and a direct prompt; the evaluation set's A
+     failure rate (43.8%) is lower than the screening failure rate (52.1%).
+     The county-seat domain (95% failure) was rejected and not scaled.
+  9. Small per-category cells (16 items); no claim about any single category.
+ 10. Endpoint base URL is an ephemeral Cloudflare quick tunnel; rerunning the
+     hosted commands requires a current URL in config.yaml.
+ 11. The historical local runs used an earlier evaluator/dataset revision and
+     are not comparable results; the v1.0.0 archived audits
+     (nobel_Acorrect_otherwrong_audit.txt, nobel_noncorrect_audit.txt,
+     nobel_dataset_audit.txt) predate the v1.0.1 fixes.
+ 12. Selection effect: the Nobel set is a difficulty-enriched evaluation, not a
+     representative sample. The domain was chosen because the direct-only
+     screen failed on 52.1% of 48 candidates; the 43.8% direct-failure rate
+     (42/96) and the recovery rates (same denominator) are conditional on that
+     choice and are not an estimate of the model's general failure rate.
+ 13. Jointly awarded prizes: the offline audit
+     (experiments/audit_nobel_dataset.py; output
+     results/dev_screening/nobel_dataset_validity_audit.txt, reproduced in 08
+     Part 2) found exactly one laureate entry in the cached official API record
+     for each of the 96 year-category pairs, counting persons and
+     organisations, so 0 items are shared prizes; 0 checks failed. It is a
+     programmatic comparison against the cached API record, not human review.
+ 14. Not done, because each needs new model runs, a second annotator, or both:
+     independent blind adjudication of the evaluator and item pool;
+     condition-D controls (option reorder, confidence,
+     candidates-without-constraint control, option generation); a second model
+     on the frozen 96 items; a representative or prespecified fresh item set.
+================================================================================
