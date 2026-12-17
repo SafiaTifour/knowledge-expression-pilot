@@ -1,0 +1,14 @@
+# Core analysis and test dependencies. Tested with the versions in the comments.
+numpy>=1.26,<2.3          # tested 1.26.4
+pandas>=2.2,<3            # tested 2.3.1
+scipy>=1.13,<2            # tested 1.15.3
+matplotlib>=3.8,<4        # tested 3.9.2
+PyYAML>=6,<7              # tested 6.0.3
+pytest>=8,<9              # tested 8.3.5
+
+# Local Hugging Face backend (optional when using the OpenAI-compatible backend).
+# On CPU-only machines, install the CPU wheel of torch from the PyTorch index if
+# the default wheel pulls in CUDA libraries.
+torch>=2.2,<3             # tested 2.6.0+cpu
+transformers>=4.45,<5     # tested 4.57.3
+huggingface-hub>=0.34,<1.0  # tested 0.36.2
