@@ -1,4 +1,4 @@
-dataset: data/nobel_questions.json | version 1.0.1 | sha256 8478b0207fe85305a1b01ccfd8d77a9a408596cc4ad8a2de334f91f39f9ebbe0
+dataset: data/nobel_questions.json | version 1.0.1 | sha256 4185930504ae242a9beed43f9cce8185820c1d5421057024448791b556c959f9
 api cache: results/dev_screening/nobel_laureates_raw.json | sha256 3b1e43c89aa3ebefc56bc9472c8e4848a52c2961184bc46b646cdfd8fafb3b8c | laureate entries 1028
 screening pool: results/dev_screening/nobel_candidates.json | candidates 48
 raw outputs: results/raw_outputs/nobel_qwen3_32b.jsonl | sha256 4ab40cb1b836894894a47d7e74877b2c541bc61fe7f78a21e7992d330bbff67d | records 384

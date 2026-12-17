@@ -5,7 +5,7 @@
   "dataset": {
     "path": "data\\challenge_questions.json",
     "version": "1.1.0",
-    "sha256": "4eba8a6a980fb38815428bbbd1dd5ca313870b4d190040d748ff20c24791b901",
+    "sha256": "6d3a4229ca7c866151221733912f3ee51eadf7f82bed0b7ceefe815e1f137aa4",
     "n_selected_questions": 60,
     "domain_counts": {
       "geography": 15,
@@ -138,12 +138,7 @@
     "pandas_version": "2.3.1",
     "matplotlib_version": "3.9.2",
     "yaml_version": "6.0.3",
-    "pytest_version": "8.3.5",
-    "torch_version": "2.6.0+cpu",
-    "cuda_available": false,
-    "cuda_device_count": 0,
-    "cuda_devices": [],
-    "transformers_version": "4.57.3"
+    "pytest_version": "8.3.5"
   },
   "config_redacted": {
     "seed": 20261217,
@@ -176,11 +171,7 @@
         "chat_template_kwargs": {
           "enable_thinking": false
         }
-      },
-      "hf_model_id": "Qwen/Qwen2.5-0.5B-Instruct",
-      "hf_dtype": "float32",
-      "hf_device": "cpu",
-      "hf_num_threads": 4
+      }
     },
     "evaluation": {
       "confidence_level": 0.95

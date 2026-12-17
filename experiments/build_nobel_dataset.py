@@ -318,10 +318,9 @@ def main() -> int:
             "given name plus family name, and first given name plus family name. "
             "Distractors are three other sole laureates from the same category, sampled "
             "deterministically and never sharing the answer surname. Paraphrase swaps "
-            "'won' for 'was awarded'; cloze blanks the laureate name. Version 1.0.1 "
-            "adds middle-initial alias forms (for example 'Hans A. Bethe') and the "
-            "curated alias 'Abiy Ahmed' for Abiy Ahmed Ali, after the first v1.0.0 "
-            "run audit found these correct output forms were not being matched."
+            "'won' for 'was awarded'; cloze blanks the laureate name. Aliases include "
+            "deterministic middle-initial variant forms (for example 'Hans A. Bethe') "
+            "and the curated alias 'Abiy Ahmed' for Abiy Ahmed Ali."
         ),
         "verification_statement": (
             "Answers, names, and prize years come from the official Nobel Prize laureates "
